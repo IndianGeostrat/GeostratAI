@@ -1,0 +1,3026 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geostrat AI — Bengal's First Own AI • Powered by Indian Geostrat</title>
+  
+  <!-- Google Fonts for Trilingual Elegance (English, Bengali, Hindi) & Scientific Monospace -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Marked.js for Rich Markdown Parsing & Highlight.js for Syntax Highlighting -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['"Space Grotesk"', '"Noto Sans Bengali"', '"Noto Sans Devanagari"', 'sans-serif'],
+              sans: ['"Plus Jakarta Sans"', '"Noto Sans Bengali"', '"Noto Sans Devanagari"', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-primary: #060D1F;
+      --bg-secondary: #0B1630;
+      --bg-surface: rgba(13, 25, 54, 0.72);
+      --bg-surface-elevated: rgba(19, 36, 74, 0.85);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --border-color: rgba(148, 163, 184, 0.16);
+      --accent-primary: #FF8C1A;
+      --accent-secondary: #138808;
+      --accent-tertiary: #1D4ED8;
+      --accent-glow: rgba(255, 140, 26, 0.25);
+      --glass-blur: 16px;
+      --radius-card: 16px;
+      --base-font-size: 15px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', 'Noto Sans Devanagari', sans-serif;
+      font-size: var(--base-font-size);
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', 'Noto Sans Bengali', 'Noto Sans Devanagari', sans-serif;
+    }
+
+    .glass-panel {
+      background: var(--bg-surface);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      transition: background 0.3s ease, border-color 0.3s ease, border-radius 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-elevated {
+      background: var(--bg-surface-elevated);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+    }
+
+    .accent-btn {
+      background: linear-gradient(135deg, var(--accent-primary), #d96b00);
+      color: #ffffff;
+      box-shadow: 0 4px 20px var(--accent-glow);
+      transition: all 0.25s ease;
+    }
+
+    .accent-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 26px var(--accent-glow);
+      filter: brightness(1.08);
+    }
+
+    .tricolor-bar {
+      background: linear-gradient(90deg, #FF8C1A 0%, #FFFFFF 50%, #138808 100%);
+    }
+
+    .tricolor-text {
+      background: linear-gradient(90deg, #FF9933 0%, #FFFFFF 50%, #19B30B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    /* Markdown Typography Styling */
+    .markdown-body {
+      line-height: 1.7;
+      word-wrap: break-word;
+    }
+    .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
+      font-family: 'Space Grotesk', 'Noto Sans Bengali', 'Noto Sans Devanagari', sans-serif;
+      font-weight: 700;
+      margin-top: 1.1em;
+      margin-bottom: 0.45em;
+      color: var(--text-primary);
+    }
+    .markdown-body h1 { font-size: 1.45em; }
+    .markdown-body h2 { font-size: 1.25em; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25em; }
+    .markdown-body h3 { font-size: 1.1em; color: var(--accent-primary); }
+    .markdown-body p { margin-bottom: 0.85em; }
+    .markdown-body p:last-child { margin-bottom: 0; }
+    .markdown-body ul, .markdown-body ol {
+      margin: 0.65em 0;
+      padding-left: 1.5em;
+    }
+    .markdown-body ul { list-style-type: disc; }
+    .markdown-body ol { list-style-type: decimal; }
+    .markdown-body li { margin-bottom: 0.35em; }
+    .markdown-body blockquote {
+      border-left: 3px solid var(--accent-primary);
+      padding: 0.5em 1em;
+      margin: 0.8em 0;
+      background: rgba(255, 140, 26, 0.08);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+    }
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1em 0;
+      font-size: 0.9em;
+      overflow-x: auto;
+      display: block;
+    }
+    .markdown-body th, .markdown-body td {
+      border: 1px solid var(--border-color);
+      padding: 0.55em 0.8em;
+      text-align: left;
+    }
+    .markdown-body th {
+      background: rgba(255, 255, 255, 0.06);
+      font-weight: 600;
+    }
+    .markdown-body code:not(pre code) {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(148, 163, 184, 0.16);
+      padding: 0.15em 0.4em;
+      border-radius: 5px;
+      font-size: 0.88em;
+      color: var(--accent-primary);
+    }
+    .markdown-body pre {
+      margin: 0.9em 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background: #0D1117 !important;
+    }
+    .markdown-body pre code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86em;
+      padding: 1em !important;
+      display: block;
+      overflow-x: auto;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverseSlow {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .animate-orbit {
+      transform-origin: center;
+      animation: spinSlow 45s linear infinite;
+    }
+    .animate-orbit-reverse {
+      transform-origin: center;
+      animation: spinReverseSlow 60s linear infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+    .animate-pulse-dot {
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-500/30 selection:text-orange-200">
+
+  <!-- Animated Hexagonal Constellation & Radar-Coordinate Canvas Background -->
+  <canvas id="neural-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Ambient Geopolitical Glows -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full opacity-20 blur-3xl" style="background: radial-gradient(circle, #FF8C1A, transparent 70%);"></div>
+    <div class="absolute top-1/3 -right-32 w-96 h-96 rounded-full opacity-15 blur-3xl" style="background: radial-gradient(circle, #1D4ED8, transparent 70%);"></div>
+    <div class="absolute -bottom-32 left-1/3 w-96 h-96 rounded-full opacity-15 blur-3xl" style="background: radial-gradient(circle, #138808, transparent 70%);"></div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div class="relative z-10 flex h-screen w-full overflow-hidden">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+    <!-- LEFT COLLAPSIBLE SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 flex-shrink-0 flex flex-col glass-panel rounded-none lg:rounded-r-2xl border-y-0 border-l-0 transition-transform duration-300 -translate-x-full lg:translate-x-0">
+      
+      <!-- Brand Crest Header -->
+      <div class="p-4 border-b" style="border-color: var(--border-color);">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <!-- Bespoke Indian Geostrat / Geostrat AI Emblem -->
+            <div class="w-11 h-11 flex-shrink-0 relative flex items-center justify-center">
+              <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_12px_rgba(255,140,26,0.45)]">
+                <defs>
+                  <linearGradient id="tricolorRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FF8C1A"/>
+                    <stop offset="50%" stop-color="#FFFFFF"/>
+                    <stop offset="100%" stop-color="#138808"/>
+                  </linearGradient>
+                  <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#1D4ED8" stop-opacity="0.7"/>
+                    <stop offset="100%" stop-color="#060D1F" stop-opacity="0.95"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="60" cy="60" r="56" fill="url(#coreGlow)" stroke="url(#tricolorRing)" stroke-width="3"/>
+                <circle cx="60" cy="60" r="49" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3" class="animate-orbit"/>
+                <polygon points="60,16 98,38 98,82 60,104 22,82 22,38" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+                <polygon points="60,8 65,48 60,42 55,48" fill="#FF8C1A"/>
+                <polygon points="60,112 65,72 60,78 55,72" fill="#138808"/>
+                <polygon points="8,60 48,55 42,60 48,65" fill="#E2E8F0"/>
+                <polygon points="112,60 72,55 78,60 72,65" fill="#E2E8F0"/>
+                <line x1="25" y1="25" x2="95" y2="95" stroke="#FF8C1A" stroke-opacity="0.55" stroke-width="1.2"/>
+                <line x1="95" y1="25" x2="25" y2="95" stroke="#138808" stroke-opacity="0.55" stroke-width="1.2"/>
+                <circle cx="25" cy="25" r="2.5" fill="#FF8C1A"/>
+                <circle cx="95" cy="25" r="2.5" fill="#38BDF8"/>
+                <circle cx="95" cy="95" r="2.5" fill="#138808"/>
+                <circle cx="25" cy="95" r="2.5" fill="#FFFFFF"/>
+                <circle cx="60" cy="60" r="16" fill="#060D1F" stroke="url(#tricolorRing)" stroke-width="2"/>
+                <circle cx="60" cy="60" r="11" fill="none" stroke="#3B82F6" stroke-width="1.4"/>
+                <circle cx="60" cy="60" r="2.5" fill="#60A5FA"/>
+                <g stroke="#60A5FA" stroke-width="0.9">
+                  <line x1="60" y1="49" x2="60" y2="71"/>
+                  <line x1="49" y1="60" x2="71" y2="60"/>
+                  <line x1="52.2" y1="52.2" x2="67.8" y2="67.8"/>
+                  <line x1="67.8" y1="52.2" x2="52.2" y2="67.8"/>
+                  <line x1="54.5" y1="50.5" x2="65.5" y2="69.5"/>
+                  <line x1="65.5" y1="50.5" x2="54.5" y2="69.5"/>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-display font-bold text-lg tracking-tight">Geostrat AI</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/30">v3.1</span>
+              </div>
+              <p class="text-[11px] font-medium tracking-wide opacity-80" style="color: var(--accent-primary);" data-i18n="poweredBy">Powered by Indian Geostrat</p>
+            </div>
+          </div>
+          <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Tricolor Accent Divider -->
+        <div class="h-0.5 w-full tricolor-bar rounded-full mt-3 opacity-85"></div>
+
+        <!-- + New Session Button -->
+        <button onclick="createNewSession()" class="mt-3.5 w-full py-2.5 px-4 rounded-xl accent-btn font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span data-i18n="newSession">+ New Session</span>
+        </button>
+      </div>
+
+      <!-- Mode Selector Navigation -->
+      <div class="p-3">
+        <div class="px-2 pb-2 text-[11px] font-mono uppercase tracking-wider opacity-60" data-i18n="coreEngines">Core Intelligence Engines</div>
+        <nav class="space-y-1" id="mode-nav">
+          <button onclick="setMode('chat')" data-mode="chat" class="mode-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition-all">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-500/15 text-blue-400">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="truncate font-semibold" data-i18n="modeChatTitle">Omni Chat</div>
+              <div class="text-[11px] opacity-65 truncate" data-i18n="modeChatSub">Ask Anything • Deep Reasoning</div>
+            </div>
+          </button>
+
+          <button onclick="setMode('image')" data-mode="image" class="mode-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition-all">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-orange-500/15 text-orange-400">
+              <i data-lucide="image" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="truncate font-semibold" data-i18n="modeImageTitle">Picture Studio</div>
+              <div class="text-[11px] opacity-65 truncate" data-i18n="modeImageSub">AI Art & Scientific Visuals</div>
+            </div>
+          </button>
+
+          <button onclick="setMode('web')" data-mode="web" class="mode-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition-all">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-emerald-500/15 text-emerald-400">
+              <i data-lucide="globe" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="truncate font-semibold" data-i18n="modeWebTitle">Website Architect</div>
+              <div class="text-[11px] opacity-65 truncate" data-i18n="modeWebSub">Live Single-File Web Sandbox</div>
+            </div>
+          </button>
+
+          <button onclick="setMode('code')" data-mode="code" class="mode-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition-all">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-purple-500/15 text-purple-400">
+              <i data-lucide="terminal" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="truncate font-semibold" data-i18n="modeCodeTitle">Code Lab</div>
+              <div class="text-[11px] opacity-65 truncate" data-i18n="modeCodeSub">Multi-Language & Live Console</div>
+            </div>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Recent Sessions History -->
+      <div class="flex-1 flex flex-col min-h-0 px-3 pt-1 pb-2">
+        <div class="flex items-center justify-between px-2 pb-1.5">
+          <span class="text-[11px] font-mono uppercase tracking-wider opacity-60" data-i18n="recentSessions">Recent Sessions</span>
+          <button onclick="clearAllSessions()" title="Clear History" class="text-[11px] opacity-50 hover:opacity-100 hover:text-red-400 transition-opacity">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div id="session-list" class="flex-1 overflow-y-auto space-y-1 pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Sidebar Account & Live Scientific Telemetry Badge -->
+      <div class="p-3 border-t space-y-2.5" style="border-color: var(--border-color);">
+        <!-- Auth Guest State -->
+        <div id="sidebar-auth-guest" class="grid grid-cols-2 gap-1.5">
+          <button onclick="openAuthModal('login')" class="py-2 px-2.5 rounded-xl border text-xs font-semibold hover:bg-white/10 transition-all flex items-center justify-center gap-1.5 cursor-pointer" style="border-color: var(--border-color);">
+            <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+            <span data-i18n="loginBtn">Log In</span>
+          </button>
+          <button onclick="openAuthModal('signup')" class="py-2 px-2.5 rounded-xl accent-btn text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+            <span data-i18n="signupBtn">Sign Up</span>
+          </button>
+        </div>
+
+        <!-- Auth Logged-In Researcher Profile -->
+        <div id="sidebar-auth-user" class="hidden p-2.5 rounded-xl border bg-white/5 flex items-center justify-between gap-2" style="border-color: var(--border-color);">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="sidebar-user-avatar" class="w-8 h-8 rounded-lg accent-btn flex items-center justify-center font-display font-bold text-xs flex-shrink-0">IG</div>
+            <div class="min-w-0">
+              <div id="sidebar-user-name" class="text-xs font-bold truncate">Researcher</div>
+              <div id="sidebar-user-role" class="text-[10px] opacity-65 truncate">Indian Geostrat Lab</div>
+            </div>
+          </div>
+          <button onclick="handleLogout()" title="Sign Out" class="p-1.5 rounded-lg hover:bg-red-500/20 text-red-400 transition-colors flex-shrink-0">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-black/25 border border-emerald-500/25 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot shadow-[0_0_8px_#34D399]"></span>
+            <span class="font-mono text-[10px] tracking-wider text-emerald-300 font-semibold">BENGAL NODE • 22.57°N 88.36°E</span>
+          </div>
+          <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">ONLINE</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE AREA -->
+    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+
+      <!-- TOP HEADER BAR -->
+      <header class="flex-shrink-0 px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 glass-panel rounded-none border-x-0 border-t-0 z-20">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl hover:bg-white/10 border" style="border-color: var(--border-color);">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Brand Tagline Banner -->
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold text-base sm:text-lg tracking-tight" data-i18n="brandHeadline">Bengal's First Own AI</span>
+              <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-300">
+                <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
+                INDIAN GEOSTRAT
+              </span>
+            </div>
+            <p class="text-[11px] opacity-70 truncate max-w-[200px] sm:max-w-md" data-i18n="brandSubline">
+              বাংলার নিজস্ব প্রথম এআই • बंगाल का अपना पहला एआई
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Language Switcher + Desktop Key + Account + Design Studio -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Instant Trilingual Switcher -->
+          <div class="flex items-center p-1 rounded-xl border bg-black/20" style="border-color: var(--border-color);" role="group" aria-label="Language Switcher">
+            <button onclick="setLanguage('en')" data-lang="en" class="lang-btn px-2 py-1 rounded-lg text-xs font-semibold transition-all">English</button>
+            <button onclick="setLanguage('bn')" data-lang="bn" class="lang-btn px-2 py-1 rounded-lg text-xs font-semibold transition-all">বাংলা</button>
+            <button onclick="setLanguage('hi')" data-lang="hi" class="lang-btn px-2 py-1 rounded-lg text-xs font-semibold transition-all">हिन्दी</button>
+          </div>
+
+          <!-- Desktop API Key / Engine Setup Button -->
+          <button onclick="openDesktopSetupModal()" id="desktop-key-btn" title="Configure Desktop API Key or Offline Mode" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold hover:bg-white/10 transition-all cursor-pointer" style="border-color: var(--border-color);">
+            <i data-lucide="key-round" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span id="desktop-key-label" class="hidden xl:inline">API / Desktop</span>
+          </button>
+
+          <!-- Download Clean Standalone Desktop File -->
+          <button onclick="downloadStandaloneDesktopApp()" title="Download Clean Desktop HTML File" class="hidden sm:flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold hover:bg-white/10 transition-all cursor-pointer" style="border-color: var(--border-color);">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span class="hidden xl:inline" data-i18n="downloadApp">Save App</span>
+          </button>
+
+          <!-- Header Auth Controls -->
+          <div id="header-auth-guest" class="hidden md:flex items-center gap-1.5">
+            <button onclick="openAuthModal('login')" class="px-2.5 py-2 rounded-xl border text-xs font-semibold hover:bg-white/10 transition-all cursor-pointer" style="border-color: var(--border-color);" data-i18n="loginBtn">
+              Log In
+            </button>
+            <button onclick="openAuthModal('signup')" class="px-3 py-2 rounded-xl accent-btn text-xs font-semibold cursor-pointer" data-i18n="createAccountBtn">
+              Create Account
+            </button>
+          </div>
+
+          <div id="header-auth-user" class="hidden items-center gap-2 px-2.5 py-1.5 rounded-xl border bg-white/5" style="border-color: var(--border-color);">
+            <span id="header-user-avatar" class="w-6 h-6 rounded-lg accent-btn flex items-center justify-center font-display font-bold text-[11px]">IG</span>
+            <span id="header-user-name" class="text-xs font-semibold hidden sm:inline max-w-[110px] truncate">Researcher</span>
+            <button onclick="handleLogout()" title="Sign Out" class="text-xs opacity-70 hover:text-red-400 hover:opacity-100">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Design Studio Trigger -->
+          <button onclick="toggleDesignStudio(true)" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold hover:bg-white/10 transition-all cursor-pointer" style="border-color: var(--border-color);">
+            <i data-lucide="palette" class="w-4 h-4" style="color: var(--accent-primary);"></i>
+            <span class="hidden lg:inline" data-i18n="designStudio">Design Studio</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- DYNAMIC STAGE: SPLIT BETWEEN CONVERSATION & SPECIALIZED LAB VIEWPORT -->
+      <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden relative">
+
+        <!-- LEFT/CENTER CONVERSATION STREAM -->
+        <div id="chat-column" class="flex-1 flex flex-col min-h-0 min-w-0 transition-all duration-300">
+          
+          <!-- Mode Context Toolbar -->
+          <div class="px-4 py-2 border-b flex flex-wrap items-center justify-between gap-2 text-xs" style="border-color: var(--border-color); background: rgba(0,0,0,0.12);">
+            <div class="flex items-center gap-2">
+              <span id="active-mode-badge" class="px-2.5 py-1 rounded-lg font-mono font-semibold text-[11px] bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                OMNI CHAT
+              </span>
+              <span id="active-mode-desc" class="opacity-75 hidden sm:inline">Universal Scientific & Multilingual Intelligence</span>
+            </div>
+
+            <!-- Context-Specific Quick Options -->
+            <div class="flex items-center gap-2">
+              <!-- Reasoning Depth Toggle (Chat Mode) -->
+              <div id="reasoning-toggle-wrap" class="flex items-center gap-1.5 bg-black/25 p-1 rounded-lg border" style="border-color: var(--border-color);">
+                <button onclick="setReasoningMode('fast')" id="btn-fast" class="px-2 py-0.5 rounded text-[11px] font-medium transition-all">
+                  ⚡ <span data-i18n="fastMode">Fast</span>
+                </button>
+                <button onclick="setReasoningMode('deep')" id="btn-deep" class="px-2 py-0.5 rounded text-[11px] font-medium transition-all">
+                  🔬 <span data-i18n="deepMode">Deep Scientific</span>
+                </button>
+              </div>
+
+              <!-- Image Style Preset Selector (Image Mode) -->
+              <div id="image-style-wrap" class="hidden items-center gap-1.5">
+                <label class="opacity-70 text-[11px]" data-i18n="styleLabel">Style:</label>
+                <select id="image-style-select" class="bg-slate-900/90 border rounded-lg px-2 py-1 text-[11px] outline-none" style="border-color: var(--border-color);">
+                  <option value="Photorealistic, 8k ultra-detailed, cinematic lighting">Photorealistic 8K</option>
+                  <option value="Scientific visualization, precision telemetry diagram, clean dark lab aesthetic">Scientific Visualization</option>
+                  <option value="Bengal heritage art, Kolkata terracotta and Hooghly river golden hour painting, intricate details">Bengal Heritage Art</option>
+                  <option value="Futuristic Indian smart city architecture, sustainable green towers, hyper-modern">Futuristic Architecture</option>
+                  <option value="3D isometric cutaway render, studio lighting, crisp geometric details">3D Isometric</option>
+                  <option value="Cyberpunk Kolkata neon rain, futuristic trams, atmospheric volumetric glow">Cyberpunk</option>
+                </select>
+              </div>
+
+              <!-- Code Language Selector (Code Mode) -->
+              <div id="code-lang-wrap" class="hidden items-center gap-1.5">
+                <label class="opacity-70 text-[11px]" data-i18n="langLabel">Language:</label>
+                <select id="code-lang-select" class="bg-slate-900/90 border rounded-lg px-2 py-1 text-[11px] outline-none" style="border-color: var(--border-color);">
+                  <option value="Auto-Detect">Auto-Detect</option>
+                  <option value="Python">Python 3</option>
+                  <option value="JavaScript">JavaScript (ES2024)</option>
+                  <option value="C++">C++20</option>
+                  <option value="HTML/CSS/JS">HTML / CSS / JS</option>
+                  <option value="SQL">SQL</option>
+                  <option value="Rust">Rust</option>
+                </select>
+              </div>
+
+              <!-- Toggle Sandbox Panel Button -->
+              <button id="toggle-workbench-btn" onclick="toggleWorkbench()" class="hidden px-2.5 py-1 rounded-lg border text-[11px] font-semibold items-center gap-1.5 hover:bg-white/10" style="border-color: var(--border-color);">
+                <i data-lucide="layout-panel-left" class="w-3.5 h-3.5" style="color: var(--accent-primary);"></i>
+                <span data-i18n="toggleWorkbench">Studio Panel</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- MESSAGES & HERO WELCOME VIEWPORT -->
+          <div id="messages-container" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-6">
+            <!-- Hero Welcome State -->
+            <div id="welcome-hero" class="max-w-4xl mx-auto pt-2 pb-6 flex flex-col items-center text-center">
+              
+              <!-- Large Bespoke Animated Emblem -->
+              <div class="w-24 h-24 sm:w-28 sm:h-28 mb-4 relative">
+                <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-[0_0_24px_rgba(255,140,26,0.35)]">
+                  <defs>
+                    <linearGradient id="heroTricolor" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#FF8C1A"/>
+                      <stop offset="50%" stop-color="#FFFFFF"/>
+                      <stop offset="100%" stop-color="#138808"/>
+                    </linearGradient>
+                    <radialGradient id="heroBg" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#1E3A8A" stop-opacity="0.75"/>
+                      <stop offset="100%" stop-color="#060D1F" stop-opacity="0.98"/>
+                    </radialGradient>
+                  </defs>
+                  <circle cx="100" cy="100" r="94" fill="url(#heroBg)" stroke="url(#heroTricolor)" stroke-width="4"/>
+                  <circle cx="100" cy="100" r="84" fill="none" stroke="#38BDF8" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="4 4" class="animate-orbit"/>
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="#FF8C1A" stroke-opacity="0.25" stroke-width="1" stroke-dasharray="8 6" class="animate-orbit-reverse"/>
+                  
+                  <polygon points="100,24 166,62 166,138 100,176 34,138 34,62" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.2"/>
+                  <polygon points="100,38 154,69 154,131 100,162 46,131 46,69" fill="none" stroke="rgba(56,189,248,0.25)" stroke-width="1"/>
+
+                  <polygon points="100,10 109,76 100,66 91,76" fill="#FF8C1A"/>
+                  <polygon points="100,190 109,124 100,134 91,124" fill="#138808"/>
+                  <polygon points="10,100 76,91 66,100 76,109" fill="#F8FAFC"/>
+                  <polygon points="190,100 124,91 134,100 124,109" fill="#F8FAFC"/>
+
+                  <line x1="42" y1="42" x2="158" y2="158" stroke="#FF8C1A" stroke-opacity="0.5" stroke-width="1.5"/>
+                  <line x1="158" y1="42" x2="42" y2="158" stroke="#138808" stroke-opacity="0.5" stroke-width="1.5"/>
+                  <circle cx="42" cy="42" r="4" fill="#FF8C1A"/>
+                  <circle cx="158" cy="42" r="4" fill="#38BDF8"/>
+                  <circle cx="158" cy="158" r="4" fill="#138808"/>
+                  <circle cx="42" cy="158" r="4" fill="#FFFFFF"/>
+
+                  <circle cx="100" cy="100" r="28" fill="#060D1F" stroke="url(#heroTricolor)" stroke-width="3"/>
+                  <circle cx="100" cy="100" r="20" fill="none" stroke="#3B82F6" stroke-width="1.8"/>
+                  <circle cx="100" cy="100" r="4" fill="#60A5FA"/>
+                  <g stroke="#60A5FA" stroke-width="1.1">
+                    <line x1="100" y1="80" x2="100" y2="120"/>
+                    <line x1="80" y1="100" x2="120" y2="100"/>
+                    <line x1="85.8" y1="85.8" x2="114.2" y2="114.2"/>
+                    <line x1="114.2" y1="85.8" x2="85.8" y2="114.2"/>
+                    <line x1="90" y1="82.7" x2="110" y2="117.3"/>
+                    <line x1="110" y1="82.7" x2="90" y2="117.3"/>
+                    <line x1="82.7" y1="90" x2="117.3" y2="110"/>
+                    <line x1="117.3" y1="90" x2="82.7" y2="110"/>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Pill Badge -->
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full glass-panel text-xs font-medium mb-3">
+                <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+                <span data-i18n="heroBadge">Bengal's First Own AI • Powered by Indian Geostrat</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+
+              <!-- Main Title -->
+              <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-2">
+                <span class="tricolor-text">Geostrat AI</span>
+              </h1>
+
+              <!-- Trilingual Subtitle -->
+              <p class="text-sm sm:text-base opacity-80 max-w-2xl mb-1" data-i18n="heroSubtitle">
+                Ultra-scientific, trilingual intelligence engineered in Bengal for the world. Ask complex questions, generate 8K artwork, architect live websites, and execute code.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs opacity-65 mb-7 font-medium">
+                <span>বাংলার নিজস্ব প্রথম এআই • ইন্ডিয়ান জিওস্ট্র্যাট দ্বারা পরিচালিত</span>
+                <span class="hidden sm:inline">•</span>
+                <span>बंगाल का अपना पहला एआई • इंडियन जियोस्ट्रैट द्वारा संचालित</span>
+              </div>
+
+              <!-- Curated 4-Pillar Starter Prompt Grid -->
+              <div id="starter-grid" class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                <!-- Populated dynamically in active language -->
+              </div>
+            </div>
+
+            <!-- Dynamic Chat Messages Feed -->
+            <div id="chat-feed" class="max-w-4xl mx-auto space-y-5 hidden"></div>
+          </div>
+
+          <!-- COMPOSER INPUT BAR -->
+          <div class="flex-shrink-0 px-4 sm:px-6 pb-3 pt-2">
+            <div class="max-w-4xl mx-auto">
+              <div class="glass-elevated p-2.5 shadow-2xl transition-all focus-within:ring-2" style="--tw-ring-color: var(--accent-primary);">
+                <div class="flex items-end gap-2">
+                  <!-- Voice Input Button -->
+                  <button id="voice-btn" onclick="toggleVoiceInput()" title="Voice Input (English / বাংলা / हिन्दी)" class="p-2.5 rounded-xl hover:bg-white/10 transition-all flex-shrink-0 relative" style="color: var(--text-secondary);">
+                    <i data-lucide="mic" class="w-5 h-5"></i>
+                  </button>
+
+                  <!-- Auto-Expanding Prompt Textarea -->
+                  <textarea id="prompt-input" rows="1" placeholder="Ask Geostrat AI anything in English, বাংলা, or हिन्दी..." class="flex-1 bg-transparent border-0 outline-none resize-none py-2 px-1 text-sm sm:text-base max-h-40 leading-relaxed" style="color: var(--text-primary);"></textarea>
+
+                  <!-- Quick Enhance Prompt Button -->
+                  <button id="enhance-btn" onclick="enhanceCurrentPrompt()" title="AI Prompt Refiner" class="hidden sm:flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/15 border transition-all flex-shrink-0" style="border-color: var(--border-color);">
+                    <i data-lucide="wand-2" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span data-i18n="enhanceBtn">Enhance</span>
+                  </button>
+
+                  <!-- Submit Button -->
+                  <button id="send-btn" onclick="handleSend()" class="p-2.5 sm:px-4 sm:py-2.5 rounded-xl accent-btn font-semibold text-sm flex items-center gap-1.5 flex-shrink-0 cursor-pointer">
+                    <span class="hidden sm:inline" data-i18n="sendBtn">Send</span>
+                    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <!-- Bottom Helper Strip -->
+                <div class="flex items-center justify-between px-2 pt-1.5 mt-1 border-t text-[11px] opacity-65" style="border-color: var(--border-color);">
+                  <div class="flex items-center gap-3">
+                    <span id="voice-status" class="hidden text-red-400 font-semibold flex items-center gap-1">
+                      <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Listening...
+                    </span>
+                    <span data-i18n="inputHint">Enter to send • Shift+Enter for new line • Supports English, বাংলা & हिन्दी</span>
+                  </div>
+                  <span id="engine-status-badge" class="font-mono hidden md:inline">GEMINI-3-FLASH + 3.1-IMAGE</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT SPECIALIZED WORKBENCH PANEL -->
+        <div id="workbench-panel" class="hidden lg:w-[48%] xl:w-[50%] flex-col border-l glass-panel rounded-none border-y-0 border-r-0 z-10">
+          
+          <!-- Workbench Header -->
+          <div class="px-4 py-2.5 border-b flex items-center justify-between gap-2" style="border-color: var(--border-color);">
+            <div class="flex items-center gap-2">
+              <i id="workbench-icon" data-lucide="globe" class="w-4 h-4" style="color: var(--accent-primary);"></i>
+              <span id="workbench-title" class="font-display font-bold text-sm">Live Website Sandbox</span>
+            </div>
+
+            <!-- Workbench Controls -->
+            <div class="flex items-center gap-1.5">
+              <!-- Viewport Switcher -->
+              <div id="web-viewport-controls" class="flex items-center bg-black/25 p-1 rounded-lg border" style="border-color: var(--border-color);">
+                <button onclick="setPreviewViewport('100%')" title="Desktop View" class="vp-btn p-1.5 rounded hover:bg-white/10 text-orange-400"><i data-lucide="monitor" class="w-3.5 h-3.5"></i></button>
+                <button onclick="setPreviewViewport('768px')" title="Tablet View" class="vp-btn p-1.5 rounded hover:bg-white/10"><i data-lucide="tablet" class="w-3.5 h-3.5"></i></button>
+                <button onclick="setPreviewViewport('390px')" title="Mobile View" class="vp-btn p-1.5 rounded hover:bg-white/10"><i data-lucide="smartphone" class="w-3.5 h-3.5"></i></button>
+              </div>
+
+              <!-- Preview / Code Tab Switcher -->
+              <div id="web-tab-controls" class="flex items-center bg-black/25 p-1 rounded-lg border" style="border-color: var(--border-color);">
+                <button onclick="setWebTab('preview')" id="tab-web-preview" class="px-2 py-1 rounded text-[11px] font-semibold bg-white/15">Preview</button>
+                <button onclick="setWebTab('code')" id="tab-web-code" class="px-2 py-1 rounded text-[11px] font-semibold opacity-70">Code</button>
+              </div>
+
+              <!-- Download / Run Action -->
+              <button id="workbench-action-btn" onclick="triggerWorkbenchAction()" class="px-2.5 py-1.5 rounded-lg accent-btn text-[11px] font-semibold flex items-center gap-1 cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span id="workbench-action-label">Download HTML</span>
+              </button>
+
+              <!-- Close Workbench -->
+              <button onclick="closeWorkbench()" class="p-1.5 rounded-lg hover:bg-white/10 opacity-75 hover:opacity-100">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Workbench Content Body -->
+          <div class="flex-1 min-h-0 overflow-hidden flex flex-col bg-black/20">
+            
+            <!-- 1. WEBSITE SANDBOX VIEW -->
+            <div id="wb-web-view" class="flex-1 flex flex-col min-h-0">
+              <div id="wb-iframe-container" class="flex-1 flex items-center justify-center p-2 overflow-auto bg-slate-950/60">
+                <iframe id="web-preview-iframe" class="w-full h-full bg-white rounded-xl shadow-2xl border border-white/10 transition-all duration-300" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+              </div>
+              <div id="wb-web-code-container" class="hidden flex-1 overflow-auto p-4 bg-[#0D1117]">
+                <pre class="text-xs font-mono"><code id="web-source-code" class="language-html"></code></pre>
+              </div>
+            </div>
+
+            <!-- 2. CODE LAB EXECUTION VIEW -->
+            <div id="wb-code-view" class="hidden flex-1 flex flex-col min-h-0">
+              <div class="flex-1 overflow-auto p-4 bg-[#0D1117] border-b" style="border-color: var(--border-color);">
+                <div class="flex items-center justify-between mb-2">
+                  <span id="code-lab-lang-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">CODE BUFFER</span>
+                  <button onclick="copyWorkbenchCode()" class="text-xs flex items-center gap-1 opacity-75 hover:opacity-100">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+                  </button>
+                </div>
+                <pre class="text-xs font-mono"><code id="code-lab-buffer"></code></pre>
+              </div>
+              <!-- Interactive Console Output -->
+              <div class="h-48 flex flex-col bg-black/80">
+                <div class="px-3 py-1.5 border-b flex items-center justify-between text-[11px] font-mono" style="border-color: var(--border-color);">
+                  <span class="text-emerald-400 flex items-center gap-1.5"><i data-lucide="terminal" class="w-3.5 h-3.5"></i> LIVE EXECUTION CONSOLE (JS / HTML)</span>
+                  <button onclick="clearCodeConsole()" class="opacity-60 hover:opacity-100">Clear</button>
+                </div>
+                <div id="code-console-output" class="flex-1 overflow-y-auto p-3 font-mono text-xs text-slate-300 space-y-1">
+                  <div class="opacity-50">// Click "Run Code" to execute JavaScript or preview HTML in the Geostrat Sandbox...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. PICTURE GALLERY HISTORY VIEW -->
+            <div id="wb-image-view" class="hidden flex-1 overflow-y-auto p-4">
+              <div id="image-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Generated images populate here -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- PERSISTENT FOOTER CREDIT -->
+      <footer class="flex-shrink-0 px-4 py-1.5 border-t text-center text-[11px] opacity-75 glass-panel rounded-none border-x-0 border-b-0 flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-color);">
+        <span class="font-medium">Geostrat AI — <span data-i18n="footerCredit">Bengal's First Own AI • Powered by Indian Geostrat</span></span>
+        <span class="font-mono text-[10px] opacity-70 hidden sm:inline">KOLKATA • BENGAL • INDIA</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ULTRA-DESIGNABLE LIVE DESIGN STUDIO DRAWER -->
+  <div id="design-studio-backdrop" onclick="toggleDesignStudio(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden"></div>
+  <aside id="design-studio-drawer" class="fixed inset-y-0 right-0 z-50 w-80 sm:w-96 glass-elevated rounded-none sm:rounded-l-2xl border-y-0 border-r-0 flex flex-col translate-x-full transition-transform duration-300 shadow-2xl">
+    <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-orange-500/20 text-orange-400">
+          <i data-lucide="sliders" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h2 class="font-display font-bold text-base" data-i18n="designStudioTitle">Geostrat Design Studio</h2>
+          <p class="text-[11px] opacity-65" data-i18n="designStudioSub">Real-time UI & Telemetry Customization</p>
+        </div>
+      </div>
+      <button onclick="toggleDesignStudio(false)" class="p-1.5 rounded-lg hover:bg-white/10">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 space-y-6">
+      
+      <!-- 5 Curated Themes -->
+      <div>
+        <label class="block text-xs font-mono uppercase tracking-wider opacity-70 mb-2.5" data-i18n="curatedThemes">Curated Themes</label>
+        <div class="space-y-2" id="theme-presets-list">
+          <button onclick="applyThemePreset('geostrat')" data-theme="geostrat" class="theme-card w-full p-2.5 rounded-xl border flex items-center justify-between text-left transition-all hover:bg-white/5">
+            <div class="flex items-center gap-2.5">
+              <div class="flex -space-x-1">
+                <span class="w-4 h-4 rounded-full bg-[#060D1F] border border-white/30"></span>
+                <span class="w-4 h-4 rounded-full bg-[#FF8C1A]"></span>
+                <span class="w-4 h-4 rounded-full bg-[#138808]"></span>
+              </div>
+              <div>
+                <div class="text-xs font-semibold">Indian Geostrat Command</div>
+                <div class="text-[10px] opacity-60">Cosmic Navy & Tricolor</div>
+              </div>
+            </div>
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-orange-400 theme-check hidden"></i>
+          </button>
+
+          <button onclick="applyThemePreset('quantum')" data-theme="quantum" class="theme-card w-full p-2.5 rounded-xl border flex items-center justify-between text-left transition-all hover:bg-white/5">
+            <div class="flex items-center gap-2.5">
+              <div class="flex -space-x-1">
+                <span class="w-4 h-4 rounded-full bg-[#090518] border border-white/30"></span>
+                <span class="w-4 h-4 rounded-full bg-[#06B6D4]"></span>
+                <span class="w-4 h-4 rounded-full bg-[#8B5CF6]"></span>
+              </div>
+              <div>
+                <div class="text-xs font-semibold">Quantum Bengal Midnight</div>
+                <div class="text-[10px] opacity-60">Deep Indigo, Cyan & Violet</div>
+              </div>
+            </div>
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-400 theme-check hidden"></i>
+          </button>
+
+          <button onclick="applyThemePreset('hooghly')" data-theme="hooghly" class="theme-card w-full p-2.5 rounded-xl border flex items-center justify-between text-left transition-all hover:bg-white/5">
+            <div class="flex items-center gap-2.5">
+              <div class="flex -space-x-1">
+                <span class="w-4 h-4 rounded-full bg-[#180C0A] border border-white/30"></span>
+                <span class="w-4 h-4 rounded-full bg-[#E05A47]"></span>
+                <span class="w-4 h-4 rounded-full bg-[#F59E0B]"></span>
+              </div>
+              <div>
+                <div class="text-xs font-semibold">Hooghly Terracotta & Gold</div>
+                <div class="text-[10px] opacity-60">Heritage Bengal Warmth</div>
+              </div>
+            </div>
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 theme-check hidden"></i>
+          </button>
+
+          <button onclick="applyThemePreset('alabaster')" data-theme="alabaster" class="theme-card w-full p-2.5 rounded-xl border flex items-center justify-between text-left transition-all hover:bg-white/5">
+            <div class="flex items-center gap-2.5">
+              <div class="flex -space-x-1">
+                <span class="w-4 h-4 rounded-full bg-[#F1F5F9] border border-slate-400"></span>
+                <span class="w-4 h-4 rounded-full bg-[#1D4ED8]"></span>
+                <span class="w-4 h-4 rounded-full bg-[#EA580C]"></span>
+              </div>
+              <div>
+                <div class="text-xs font-semibold">Scientific Alabaster Light</div>
+                <div class="text-[10px] opacity-60">High-Contrast Daylight Lab</div>
+              </div>
+            </div>
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-600 theme-check hidden"></i>
+          </button>
+
+          <button onclick="applyThemePreset('emerald')" data-theme="emerald" class="theme-card w-full p-2.5 rounded-xl border flex items-center justify-between text-left transition-all hover:bg-white/5">
+            <div class="flex items-center gap-2.5">
+              <div class="flex -space-x-1">
+                <span class="w-4 h-4 rounded-full bg-[#04140E] border border-white/30"></span>
+                <span class="w-4 h-4 rounded-full bg-[#10B981]"></span>
+                <span class="w-4 h-4 rounded-full bg-[#34D399]"></span>
+              </div>
+              <div>
+                <div class="text-xs font-semibold">Emerald Matrix</div>
+                <div class="text-[10px] opacity-60">Sundarbans Cyber Bio-Grid</div>
+              </div>
+            </div>
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 theme-check hidden"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Custom Primary Accent Color -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-mono uppercase tracking-wider opacity-70" data-i18n="accentColor">Primary Accent Color</label>
+          <span id="accent-hex-label" class="text-xs font-mono">#FF8C1A</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <input type="color" id="custom-accent-picker" value="#FF8C1A" oninput="updateCustomDesign('accent', this.value)" class="w-10 h-10 rounded-lg bg-transparent border-0 cursor-pointer">
+          <div class="flex gap-1.5">
+            <button onclick="updateCustomDesign('accent', '#FF8C1A')" class="w-6 h-6 rounded-full bg-[#FF8C1A] border border-white/20"></button>
+            <button onclick="updateCustomDesign('accent', '#138808')" class="w-6 h-6 rounded-full bg-[#138808] border border-white/20"></button>
+            <button onclick="updateCustomDesign('accent', '#3B82F6')" class="w-6 h-6 rounded-full bg-[#3B82F6] border border-white/20"></button>
+            <button onclick="updateCustomDesign('accent', '#06B6D4')" class="w-6 h-6 rounded-full bg-[#06B6D4] border border-white/20"></button>
+            <button onclick="updateCustomDesign('accent', '#EC4899')" class="w-6 h-6 rounded-full bg-[#EC4899] border border-white/20"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Glassmorphism Blur Intensity -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-xs font-mono uppercase tracking-wider opacity-70" data-i18n="glassBlur">Glassmorphism Blur</label>
+          <span id="blur-val-label" class="text-xs font-mono">16px</span>
+        </div>
+        <input type="range" id="blur-slider" min="0" max="32" value="16" oninput="updateCustomDesign('blur', this.value)" class="w-full accent-orange-500 cursor-pointer">
+      </div>
+
+      <!-- Card Border Radius -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-xs font-mono uppercase tracking-wider opacity-70" data-i18n="borderRadius">Card Corner Radius</label>
+          <span id="radius-val-label" class="text-xs font-mono">16px</span>
+        </div>
+        <input type="range" id="radius-slider" min="4" max="28" value="16" oninput="updateCustomDesign('radius', this.value)" class="w-full accent-orange-500 cursor-pointer">
+      </div>
+
+      <!-- Font Size Toggle -->
+      <div>
+        <label class="block text-xs font-mono uppercase tracking-wider opacity-70 mb-2" data-i18n="fontSize">Typography Scale</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="updateCustomDesign('fontSize', '14px')" class="font-scale-btn py-1.5 rounded-lg border text-xs font-medium" data-size="14px">Compact</button>
+          <button onclick="updateCustomDesign('fontSize', '15px')" class="font-scale-btn py-1.5 rounded-lg border text-xs font-medium" data-size="15px">Standard</button>
+          <button onclick="updateCustomDesign('fontSize', '17px')" class="font-scale-btn py-1.5 rounded-lg border text-xs font-medium" data-size="17px">Large</button>
+        </div>
+      </div>
+
+      <!-- Neural Constellation Grid Toggle -->
+      <div class="flex items-center justify-between p-3 rounded-xl border" style="border-color: var(--border-color);">
+        <div>
+          <div class="text-xs font-semibold" data-i18n="neuralGrid">Neural Radar Grid</div>
+          <div class="text-[10px] opacity-65">Animated hexagonal background</div>
+        </div>
+        <input type="checkbox" id="neural-grid-toggle" checked onchange="updateCustomDesign('neuralGrid', this.checked)" class="w-4 h-4 accent-orange-500 cursor-pointer">
+      </div>
+
+    </div>
+
+    <div class="p-4 border-t" style="border-color: var(--border-color);">
+      <button onclick="resetDesignDefaults()" class="w-full py-2 rounded-xl border text-xs font-semibold hover:bg-white/10 transition-all" style="border-color: var(--border-color);" data-i18n="resetDesign">
+        Reset to Indian Geostrat Default
+      </button>
+    </div>
+  </aside>
+
+  <!-- DESKTOP RUNTIME & API KEY SETUP MODAL -->
+  <div id="desktop-setup-modal" onclick="closeDesktopSetupModal()" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-md hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="glass-elevated max-w-lg w-full p-6 shadow-2xl border border-orange-500/30 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center border border-orange-500/30">
+            <i data-lucide="cpu" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base">Desktop Runtime & API Configuration</h3>
+            <p class="text-xs opacity-70">Run Geostrat AI on any desktop browser with Live Gemini API or Local Engine</p>
+          </div>
+        </div>
+        <button onclick="closeDesktopSetupModal()" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/25 text-xs leading-relaxed">
+        <strong>Why did desktop need setup?</strong> Inside the web preview, the Gemini API key is supplied automatically. When you open this HTML file locally on your desktop, enter a free <strong>Google Gemini API Key</strong> below—or enable <strong>Built-in Local Sandbox Mode</strong> to test immediately without a key.
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-mono uppercase tracking-wider opacity-75">Google Gemini API Key (Optional on Canvas, Required for Live Desktop AI)</label>
+        <div class="flex gap-2">
+          <input id="desktop-api-key-input" type="password" placeholder="AIzaSy..." class="flex-1 px-3 py-2 rounded-xl bg-black/35 border text-xs font-mono outline-none focus:border-orange-400" style="border-color: var(--border-color);">
+          <button onclick="saveDesktopApiKey()" class="px-4 py-2 rounded-xl accent-btn text-xs font-semibold cursor-pointer">Save Key</button>
+        </div>
+        <p class="text-[11px] opacity-65">
+          Get a free key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-orange-400 underline">Google AI Studio</a>. Stored only in active session memory.
+        </p>
+      </div>
+
+      <div class="pt-2 border-t flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-color);">
+        <button onclick="enableLocalFallbackMode()" class="px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/25 transition-all cursor-pointer flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Use Built-in Local Engine (No Key Needed)
+        </button>
+        <button onclick="downloadStandaloneDesktopApp()" class="px-3.5 py-2 rounded-xl border text-xs font-semibold hover:bg-white/10 transition-all cursor-pointer flex items-center gap-1.5" style="border-color: var(--border-color);">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-sky-400"></i> Download Clean .html
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE ACCOUNT / SIGN UP / LOG IN MODAL -->
+  <div id="auth-modal" onclick="closeAuthModal()" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-md hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="glass-elevated max-w-md w-full p-6 shadow-2xl border border-orange-500/30">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl accent-btn flex items-center justify-center font-display font-bold text-sm">G</div>
+          <div>
+            <h3 class="font-display font-bold text-base" data-i18n="authModalTitle">Geostrat AI Researcher Portal</h3>
+            <p class="text-[11px] opacity-70" data-i18n="poweredBy">Powered by Indian Geostrat</p>
+          </div>
+        </div>
+        <button onclick="closeAuthModal()" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-black/30 border mb-4" style="border-color: var(--border-color);">
+        <button id="auth-tab-login" onclick="switchAuthTab('login')" class="py-1.5 rounded-lg text-xs font-semibold transition-all" data-i18n="loginBtn">Log In</button>
+        <button id="auth-tab-signup" onclick="switchAuthTab('signup')" class="py-1.5 rounded-lg text-xs font-semibold transition-all" data-i18n="createAccountBtn">Create Account</button>
+      </div>
+
+      <div id="auth-error-box" class="hidden mb-3 p-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium mb-1 opacity-80" data-i18n="emailLabel">Email Address</label>
+          <input id="login-email" type="email" required placeholder="researcher@indiangeostrat.in" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border text-xs outline-none focus:border-orange-400" style="border-color: var(--border-color);">
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1 opacity-80" data-i18n="passwordLabel">Password</label>
+          <div class="relative">
+            <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border text-xs outline-none focus:border-orange-400 pr-9" style="border-color: var(--border-color);">
+            <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute right-2.5 top-2.5 opacity-60 hover:opacity-100">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl accent-btn text-xs font-semibold cursor-pointer mt-2" data-i18n="loginSubmitBtn">
+          Sign In to Geostrat AI
+        </button>
+      </form>
+
+      <!-- SIGN UP / CREATE ACCOUNT FORM -->
+      <form id="signup-form" onsubmit="handleSignupSubmit(event)" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-medium mb-1 opacity-80" data-i18n="fullNameLabel">Full Name</label>
+          <input id="signup-name" type="text" required placeholder="Dr. Arijit Sen" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border text-xs outline-none focus:border-orange-400" style="border-color: var(--border-color);">
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1 opacity-80" data-i18n="emailLabel">Email Address</label>
+          <input id="signup-email" type="email" required placeholder="arijit@indiangeostrat.in" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border text-xs outline-none focus:border-orange-400" style="border-color: var(--border-color);">
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1 opacity-80" data-i18n="specializationLabel">Research Division</label>
+          <select id="signup-role" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border text-xs outline-none" style="border-color: var(--border-color);">
+            <option value="Geopolitical & Strategic Studies">Geopolitical & Strategic Studies</option>
+            <option value="Quantum & Space Sciences">Quantum & Space Sciences</option>
+            <option value="Full-Stack & AI Engineering">Full-Stack & AI Engineering</option>
+            <option value="Bengal Heritage & Linguistics">Bengal Heritage & Linguistics</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1 opacity-80" data-i18n="passwordLabel">Password</label>
+          <div class="relative">
+            <input id="signup-password" type="password" required minlength="6" oninput="updatePasswordStrength(this.value)" placeholder="Min. 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border text-xs outline-none focus:border-orange-400 pr-9" style="border-color: var(--border-color);">
+            <button type="button" onclick="togglePasswordVisibility('signup-password')" class="absolute right-2.5 top-2.5 opacity-60 hover:opacity-100">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="h-1 w-full bg-white/10 rounded-full mt-1.5 overflow-hidden">
+            <div id="password-strength-bar" class="h-full w-0 bg-orange-400 transition-all duration-300"></div>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl accent-btn text-xs font-semibold cursor-pointer mt-2" data-i18n="createAccountSubmitBtn">
+          Create Geostrat Account
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-t text-center" style="border-color: var(--border-color);">
+        <button onclick="closeAuthModal()" class="text-xs opacity-70 hover:opacity-100 underline" data-i18n="continueGuest">
+          Continue as Guest Researcher
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX ZOOM MODAL FOR GENERATED IMAGES -->
+  <div id="image-lightbox" onclick="closeLightbox()" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full flex flex-col items-center">
+      <button onclick="closeLightbox()" class="absolute -top-10 right-0 text-white/80 hover:text-white flex items-center gap-1 text-sm">
+        <i data-lucide="x" class="w-5 h-5"></i> Close
+      </button>
+      <img id="lightbox-img" src="" alt="Generated Artwork" class="max-h-[80vh] w-auto rounded-2xl shadow-2xl border border-white/15">
+      <div class="mt-3 flex items-center justify-between w-full max-w-2xl glass-elevated px-4 py-2.5">
+        <p id="lightbox-caption" class="text-xs opacity-85 truncate pr-4"></p>
+        <a id="lightbox-download" href="#" download="geostrat-ai-art.png" class="px-3 py-1.5 rounded-lg accent-btn text-xs font-semibold flex items-center gap-1.5 flex-shrink-0">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Download PNG
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <script>
+    // =========================================================================
+    // 1. TRILINGUAL LOCALIZATION DICTIONARY (ENGLISH, BENGALI, HINDI)
+    // =========================================================================
+    const I18N = {
+      en: {
+        poweredBy: "Powered by Indian Geostrat",
+        newSession: "+ New Session",
+        coreEngines: "Core Intelligence Engines",
+        modeChatTitle: "Omni Chat",
+        modeChatSub: "Ask Anything • Deep Reasoning",
+        modeImageTitle: "Picture Studio",
+        modeImageSub: "AI Art & Scientific Visuals",
+        modeWebTitle: "Website Architect",
+        modeWebSub: "Live Single-File Web Sandbox",
+        modeCodeTitle: "Code Lab",
+        modeCodeSub: "Multi-Language & Live Console",
+        recentSessions: "Recent Sessions",
+        brandHeadline: "Bengal's First Own AI",
+        brandSubline: "বাংলার নিজস্ব প্রথম এআই • बंगाल का अपना पहला एआई",
+        designStudio: "Design Studio",
+        downloadApp: "Save App",
+        loginBtn: "Log In",
+        signupBtn: "Sign Up",
+        createAccountBtn: "Create Account",
+        authModalTitle: "Geostrat AI Researcher Portal",
+        emailLabel: "Email Address",
+        passwordLabel: "Password",
+        fullNameLabel: "Full Name",
+        specializationLabel: "Research Division",
+        loginSubmitBtn: "Sign In to Geostrat AI",
+        createAccountSubmitBtn: "Create Geostrat Account",
+        continueGuest: "Continue as Guest Researcher",
+        fastMode: "Fast",
+        deepMode: "Deep Scientific",
+        styleLabel: "Style:",
+        langLabel: "Language:",
+        toggleWorkbench: "Studio Panel",
+        heroBadge: "Bengal's First Own AI • Powered by Indian Geostrat",
+        heroSubtitle: "Ultra-scientific, trilingual intelligence engineered in Bengal for the world. Ask complex questions, generate 8K artwork, architect live websites, and execute code.",
+        enhanceBtn: "Enhance",
+        sendBtn: "Send",
+        inputHint: "Enter to send • Shift+Enter for new line • Supports English, বাংলা & हिन्दी",
+        footerCredit: "Bengal's First Own AI • Powered by Indian Geostrat",
+        designStudioTitle: "Geostrat Design Studio",
+        designStudioSub: "Real-time UI & Telemetry Customization",
+        curatedThemes: "Curated Themes",
+        accentColor: "Primary Accent Color",
+        glassBlur: "Glassmorphism Blur",
+        borderRadius: "Card Corner Radius",
+        fontSize: "Typography Scale",
+        neuralGrid: "Neural Radar Grid",
+        resetDesign: "Reset to Indian Geostrat Default",
+        placeholderChat: "Ask Geostrat AI anything in English, বাংলা, or हिन्दी...",
+        placeholderImage: "Describe any picture, scientific diagram, or Bengal artwork to generate...",
+        placeholderWeb: "Describe a complete website to build & preview live (e.g. Space Research Portal)...",
+        placeholderCode: "Describe an algorithm, Python script, C++ program, or JS app to write & run...",
+        starters: [
+          {
+            mode: "chat",
+            badge: "Scientific Reasoning",
+            color: "text-blue-400",
+            title: "Quantum Computing & Geopolitics",
+            prompt: "Explain how quantum cryptography will reshape global geopolitical security and India's National Quantum Mission."
+          },
+          {
+            mode: "image",
+            badge: "Picture Studio",
+            color: "text-orange-400",
+            title: "Futuristic Kolkata 2050",
+            prompt: "A breathtaking futuristic smart city in Kolkata along the Hooghly River at golden hour, solar-powered Howrah Bridge, lush vertical gardens, hyper-realistic 8k"
+          },
+          {
+            mode: "web",
+            badge: "Website Architect",
+            color: "text-emerald-400",
+            title: "Build Space Telemetry Website",
+            prompt: "Build a sleek, modern dark-mode website for Indian Geostrat Space & Satellite Research with live telemetry cards, mission timeline, and interactive orbital calculator."
+          },
+          {
+            mode: "code",
+            badge: "Code Lab",
+            color: "text-purple-400",
+            title: "Orbital Velocity Simulator (JS)",
+            prompt: "Write a clean JavaScript simulation that calculates and prints orbital velocity and escape velocity for Earth, Moon, and Mars with formatted console tables."
+          }
+        ]
+      },
+      bn: {
+        poweredBy: "ইন্ডিয়ান জিওস্ট্র্যাট দ্বারা পরিচালিত",
+        newSession: "+ নতুন সেশন",
+        coreEngines: "মূল বুদ্ধিমত্তা ইঞ্জিন",
+        modeChatTitle: "অমনি চ্যাট",
+        modeChatSub: "যেকোনো প্রশ্ন • গভীর বৈজ্ঞানিক বিশ্লেষণ",
+        modeImageTitle: "পিকচার স্টুডিও",
+        modeImageSub: "এআই ছবি ও বৈজ্ঞানিক চিত্র",
+        modeWebTitle: "ওয়েবসাইট আর্কিটেক্ট",
+        modeWebSub: "লাইভ ওয়েবসাইট তৈরি ও প্রিভিউ",
+        modeCodeTitle: "কোড ল্যাব",
+        modeCodeSub: "প্রোগ্রামিং কোড ও লাইভ কনসোল",
+        recentSessions: "সাম্প্রতিক সেশন",
+        brandHeadline: "বাংলার নিজস্ব প্রথম এআই",
+        brandSubline: "Bengal's First Own AI • Powered by Indian Geostrat",
+        designStudio: "ডিজাইন স্টুডিও",
+        downloadApp: "অ্যাপ সেভ করুন",
+        loginBtn: "লগ ইন",
+        signupBtn: "সাইন আপ",
+        createAccountBtn: "অ্যাকাউন্ট তৈরি করুন",
+        authModalTitle: "জিওস্ট্র্যাট এআই রিসার্চার পোর্টাল",
+        emailLabel: "ইমেল ঠিকানা",
+        passwordLabel: "পাসওয়ার্ড",
+        fullNameLabel: "পূর্ণ নাম",
+        specializationLabel: "গবেষণা বিভাগ",
+        loginSubmitBtn: "জিওস্ট্র্যাট এআই-তে প্রবেশ করুন",
+        createAccountSubmitBtn: "নতুন অ্যাকাউন্ট তৈরি করুন",
+        continueGuest: "অতিথি গবেষক হিসেবে চালিয়ে যান",
+        fastMode: "দ্রুত উত্তর",
+        deepMode: "গভীর বৈজ্ঞানিক",
+        styleLabel: "শৈলী:",
+        langLabel: "ভাষা:",
+        toggleWorkbench: "স্টুডিও প্যানেল",
+        heroBadge: "বাংলার নিজস্ব প্রথম এআই • ইন্ডিয়ান জিওস্ট্র্যাট দ্বারা পরিচালিত",
+        heroSubtitle: "বাংলার প্রযুক্তিতে নির্মিত অত্যাধুনিক ত্রিভাষিক কৃত্রিম বুদ্ধিমত্তা। যেকোনো বৈজ্ঞানিক প্রশ্ন করুন, ছবি তৈরি করুন, লাইভ ওয়েবসাইট বানান এবং কোড লিখুন।",
+        enhanceBtn: "উন্নত করুন",
+        sendBtn: "পাঠান",
+        inputHint: "পাঠাতে Enter চাপুন • বাংলা, English বা हिन्दी-তে লিখুন",
+        footerCredit: "বাংলার নিজস্ব প্রথম এআই • ইন্ডিয়ান জিওস্ট্র্যাট দ্বারা পরিচালিত",
+        designStudioTitle: "জিওস্ট্র্যাট ডিজাইন স্টুডিও",
+        designStudioSub: "রিয়েল-টাইম ইন্টারফেস কাস্টমাইজেশন",
+        curatedThemes: "থিম নির্বাচন করুন",
+        accentColor: "প্রধান অ্যাকসেন্ট রঙ",
+        glassBlur: "গ্লাসমরফিজম ব্লার",
+        borderRadius: "কার্ড কর্নার রেডিয়াস",
+        fontSize: "ফন্টের আকার",
+        neuralGrid: "নিউরাল রাডার গ্রিড",
+        resetDesign: "ডিফল্ট ডিজাইনে ফিরে যান",
+        placeholderChat: "বাংলা, English বা हिन्दी-তে জিওস্ট্র্যাট এআই-কে যেকোনো প্রশ্ন করুন...",
+        placeholderImage: "আপনি কেমন ছবি বা বৈজ্ঞানিক চিত্র তৈরি করতে চান তা বর্ণনা করুন...",
+        placeholderWeb: "একটি সম্পূর্ণ ওয়েবসাইটের বর্ণনা দিন যা এখনই তৈরি ও প্রিভিউ হবে...",
+        placeholderCode: "যেকোনো প্রোগ্রাম বা অ্যালগরিদম লিখতে ও চালাতে বর্ণনা দিন...",
+        starters: [
+          {
+            mode: "chat",
+            badge: "বৈজ্ঞানিক বিশ্লেষণ",
+            color: "text-blue-400",
+            title: "কোয়ান্টাম কম্পিউটিং ও ভারতের ভবিষ্যৎ",
+            prompt: "কোয়ান্টাম কম্পিউটিং কীভাবে আধুনিক বিজ্ঞান ও সাইবার নিরাপত্তাকে বদলে দিচ্ছে এবং ভারতের ন্যাশনাল কোয়ান্টাম মিশনের গুরুত্ব কী? বাংলায় বিস্তারিত ব্যাখ্যা করো।"
+          },
+          {
+            mode: "image",
+            badge: "পিকচার স্টুডিও",
+            color: "text-orange-400",
+            title: "ভবিষ্যতের আধুনিক কলকাতা ২০৫০",
+            prompt: "A futuristic eco-friendly Kolkata city beside the Hooghly river at sunset, glowing modern Howrah bridge, clean green architecture, 8k cinematic art"
+          },
+          {
+            mode: "web",
+            badge: "ওয়েবসাইট আর্কিটেক্ট",
+            color: "text-emerald-400",
+            title: "বাংলার ঐতিহ্য ও বিজ্ঞান পোর্টাল",
+            prompt: "Build a modern Bengali & English science and culture portal website showcasing Bengal's Nobel laureates, scientific institutes, and interactive timeline."
+          },
+          {
+            mode: "code",
+            badge: "কোড ল্যাব",
+            color: "text-purple-400",
+            title: "পাইথন ডেটা অ্যানালাইসিস কোড",
+            prompt: "Write a clean Python script with comments to analyze temperature trends across Kolkata, Darjeeling, and Sundarbans using statistics."
+          }
+        ]
+      },
+      hi: {
+        poweredBy: "इंडियन जियोस्ट्रैट द्वारा संचालित",
+        newSession: "+ नया सत्र",
+        coreEngines: "मुख्य इंटेलिजेंस इंजन",
+        modeChatTitle: "ओमनी चैट",
+        modeChatSub: "कुछ भी पूछें • गहन वैज्ञानिक तर्क",
+        modeImageTitle: "पिक्चर स्टूडियो",
+        modeImageSub: "एआई चित्र और वैज्ञानिक विज़ुअल्स",
+        modeWebTitle: "वेबसाइट आर्किटेक्ट",
+        modeWebSub: "लाइव वेबसाइट निर्माण और सैंडबॉक्स",
+        modeCodeTitle: "कोड लैब",
+        modeCodeSub: "प्रोग्रामिंग कोड और लाइव कंसोल",
+        recentSessions: "हाल के सत्र",
+        brandHeadline: "बंगाल का अपना पहला एआई",
+        brandSubline: "Bengal's First Own AI • Powered by Indian Geostrat",
+        designStudio: "डिज़ाइन स्टूडियो",
+        downloadApp: "ऐप सेव करें",
+        loginBtn: "लॉग इन",
+        signupBtn: "साइन अप",
+        createAccountBtn: "खाता बनाएं",
+        authModalTitle: "जियोस्ट्रैट एआई रिसर्चर पोर्टल",
+        emailLabel: "ईमेल पता",
+        passwordLabel: "पासवर्ड",
+        fullNameLabel: "पूरा नाम",
+        specializationLabel: "अनुसंधान विभाग",
+        loginSubmitBtn: "जियोस्ट्रैट एआई में साइन इन करें",
+        createAccountSubmitBtn: "जियोस्ट्रैट खाता बनाएं",
+        continueGuest: "अतिथि शोधकर्ता के रूप में जारी रखें",
+        fastMode: "त्वरित उत्तर",
+        deepMode: "गहन वैज्ञानिक",
+        styleLabel: "शैली:",
+        langLabel: "भाषा:",
+        toggleWorkbench: "स्टूडियो पैनल",
+        heroBadge: "बंगाल का अपना पहला एआई • इंडियन जियोस्ट्रैट द्वारा संचालित",
+        heroSubtitle: "बंगाल में निर्मित अत्याधुनिक त्रिभाषी कृत्रिम बुद्धिमत्ता। जटिल प्रश्न पूछें, 8K चित्र बनाएं, लाइव वेबसाइट डिज़ाइन करें और कोड चलाएं।",
+        enhanceBtn: "सुधारें",
+        sendBtn: "भेजें",
+        inputHint: "भेजने के लिए Enter दबाएं • हिन्दी, বাংলা या English में लिखें",
+        footerCredit: "बंगाल का अपना पहला एआई • इंडियन जियोस्ट्रैट द्वारा संचालित",
+        designStudioTitle: "जियोस्ट्रैट डिज़ाइन स्टूडियो",
+        designStudioSub: "रीयल-टाइम यूआई और थीम अनुकूलन",
+        curatedThemes: "चुनिंदा थीम",
+        accentColor: "मुख्य एक्सेंट रंग",
+        glassBlur: "ग्लासमॉर्फिज्म ब्लर",
+        borderRadius: "कार्ड कॉर्नर रेडियस",
+        fontSize: "फ़ॉन्ट आकार",
+        neuralGrid: "न्यूरल रडार ग्रिड",
+        resetDesign: "डिफ़ॉल्ट डिज़ाइन पर रीसेट करें",
+        placeholderChat: "हिन्दी, বাংলা या English में जियोस्ट्रैट एआई से कुछ भी पूछें...",
+        placeholderImage: "कोई भी चित्र या वैज्ञानिक आरेख बनाने के लिए वर्णन करें...",
+        placeholderWeb: "लाइव प्रीव्यू के साथ एक संपूर्ण वेबसाइट बनाने का वर्णन करें...",
+        placeholderCode: "कोई भी एल्गोरिदम या प्रोग्राम लिखने और चलाने के लिए वर्णन करें...",
+        starters: [
+          {
+            mode: "chat",
+            badge: "वैज्ञानिक विश्लेषण",
+            color: "text-blue-400",
+            title: "भू-राजनीति और अंतरिक्ष प्रौद्योगिकी",
+            prompt: "आधुनिक भू-राजनीति (Geopolitics) में उपग्रह प्रौद्योगिकी और कृत्रिम बुद्धिमत्ता की भूमिका को विस्तार से समझाएं।"
+          },
+          {
+            mode: "image",
+            badge: "पिक्चर स्टूडियो",
+            color: "text-orange-400",
+            title: "भविष्य का स्मार्ट भारत 2050",
+            prompt: "Futuristic Indian space command center overlooking the Himalayas and Ganges delta at sunrise, ultra-modern glass architecture, 8k photorealistic"
+          },
+          {
+            mode: "web",
+            badge: "वेबसाइट आर्किटेक्ट",
+            color: "text-emerald-400",
+            title: "जियोस्ट्रैट रिसर्च वेबसाइट बनाएं",
+            prompt: "Build an ultra-modern scientific research & geopolitical analytics dashboard website with interactive charts and clean cards."
+          },
+          {
+            mode: "code",
+            badge: "कोड लैब",
+            color: "text-purple-400",
+            title: "जावास्क्रिप्ट क्रिप्टोग्राफी सिमुलेशन",
+            prompt: "Write a clean JavaScript program demonstrating SHA-style hashing and prime number generation with console output."
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. THEME PRESETS FOR ULTRA-DESIGNABLE STUDIO
+    // =========================================================================
+    const THEME_PRESETS = {
+      geostrat: {
+        name: "Indian Geostrat Command",
+        bgPrimary: "#060D1F",
+        bgSecondary: "#0B1630",
+        bgSurface: "rgba(13, 25, 54, 0.72)",
+        bgSurfaceElevated: "rgba(19, 36, 74, 0.88)",
+        textPrimary: "#F8FAFC",
+        textSecondary: "#94A3B8",
+        borderColor: "rgba(148, 163, 184, 0.18)",
+        accent: "#FF8C1A"
+      },
+      quantum: {
+        name: "Quantum Bengal Midnight",
+        bgPrimary: "#090518",
+        bgSecondary: "#120B2E",
+        bgSurface: "rgba(22, 14, 56, 0.72)",
+        bgSurfaceElevated: "rgba(32, 20, 78, 0.88)",
+        textPrimary: "#F5F3FF",
+        textSecondary: "#A78BFA",
+        borderColor: "rgba(139, 92, 246, 0.22)",
+        accent: "#06B6D4"
+      },
+      hooghly: {
+        name: "Hooghly Terracotta & Gold",
+        bgPrimary: "#180C0A",
+        bgSecondary: "#261310",
+        bgSurface: "rgba(44, 22, 18, 0.74)",
+        bgSurfaceElevated: "rgba(62, 31, 25, 0.88)",
+        textPrimary: "#FFF7ED",
+        textSecondary: "#FDBA74",
+        borderColor: "rgba(251, 146, 60, 0.22)",
+        accent: "#E05A47"
+      },
+      alabaster: {
+        name: "Scientific Alabaster Light",
+        bgPrimary: "#F1F5F9",
+        bgSecondary: "#E2E8F0",
+        bgSurface: "rgba(255, 255, 255, 0.82)",
+        bgSurfaceElevated: "rgba(255, 255, 255, 0.95)",
+        textPrimary: "#0F172A",
+        textSecondary: "#475569",
+        borderColor: "rgba(15, 23, 42, 0.12)",
+        accent: "#1D4ED8"
+      },
+      emerald: {
+        name: "Emerald Matrix",
+        bgPrimary: "#04140E",
+        bgSecondary: "#072218",
+        bgSurface: "rgba(9, 38, 27, 0.74)",
+        bgSurfaceElevated: "rgba(13, 54, 39, 0.88)",
+        textPrimary: "#ECFDF5",
+        textSecondary: "#6EE7B7",
+        borderColor: "rgba(16, 185, 129, 0.22)",
+        accent: "#10B981"
+      }
+    };
+
+    // =========================================================================
+    // 3. PURE IN-MEMORY STATE (SAFE ON DESKTOP FILE:// & SANDBOXES)
+    // =========================================================================
+    const apiKey = ""; // Leave empty string so Canvas provides key automatically at runtime
+
+    let state = {
+      lang: "en",
+      mode: "chat",
+      reasoning: "fast",
+      sessions: [],
+      currentSessionId: null,
+      isGenerating: false,
+      workbenchOpen: false,
+      workbenchType: "web",
+      latestWebCode: "",
+      latestCodeSnippet: "",
+      latestCodeLang: "javascript",
+      generatedImages: [],
+      desktopApiKey: "",
+      localFallbackMode: false,
+      currentUser: null,
+      registeredUsers: [
+        {
+          name: "Dr. Subhasis Chatterjee",
+          email: "researcher@indiangeostrat.in",
+          password: "password123",
+          role: "Geopolitical & Strategic Studies"
+        }
+      ],
+      design: {
+        theme: "geostrat",
+        accent: "#FF8C1A",
+        blur: 16,
+        radius: 16,
+        fontSize: "15px",
+        neuralGrid: true
+      }
+    };
+
+    // Safely configure Marked.js if CDN loaded
+    if (typeof marked !== "undefined") {
+      marked.setOptions({
+        breaks: true,
+        gfm: true,
+        highlight: function(code, lang) {
+          if (typeof hljs !== "undefined") {
+            if (lang && hljs.getLanguage(lang)) {
+              return hljs.highlight(code, { language: lang }).value;
+            }
+            return hljs.highlightAuto(code).value;
+          }
+          return code;
+        }
+      });
+    }
+
+    function refreshIcons() {
+      if (typeof lucide !== "undefined" && typeof lucide.createIcons === "function") {
+        lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 4. INITIALIZATION
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      applyDesignToDOM();
+      createNewSession(false);
+      renderSessionList();
+      setLanguage(state.lang, false);
+      setMode("chat");
+      setReasoningMode("fast");
+      updateAuthUI();
+      initNeuralCanvas();
+      setupTextareaAutoResize();
+      refreshIcons();
+    });
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const toast = document.createElement("div");
+      const borderCol = type === "error" ? "border-red-500/50 text-red-200" : "border-orange-500/40 text-slate-100";
+      toast.className = `glass-elevated px-4 py-2.5 text-xs font-medium shadow-xl flex items-center gap-2 border ${borderCol} transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-red-400' : 'bg-orange-400'}"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    // =========================================================================
+    // 5. TRILINGUAL SWITCHING & UI RENDERING
+    // =========================================================================
+    function setLanguage(lang, notify = true) {
+      state.lang = lang;
+      const dict = I18N[lang] || I18N.en;
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        if (btn.dataset.lang === lang) {
+          btn.style.background = "var(--accent-primary)";
+          btn.style.color = "#ffffff";
+        } else {
+          btn.style.background = "transparent";
+          btn.style.color = "var(--text-primary)";
+        }
+      });
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      updateInputPlaceholder();
+      renderStarterCards();
+
+      if (notify) {
+        const names = { en: "English", bn: "বাংলা (Bengali)", hi: "हिन्दी (Hindi)" };
+        showToast(`Language switched to ${names[lang]}`);
+      }
+    }
+
+    function updateInputPlaceholder() {
+      const dict = I18N[state.lang] || I18N.en;
+      const input = document.getElementById("prompt-input");
+      if (!input) return;
+      if (state.mode === "image") input.placeholder = dict.placeholderImage;
+      else if (state.mode === "web") input.placeholder = dict.placeholderWeb;
+      else if (state.mode === "code") input.placeholder = dict.placeholderCode;
+      else input.placeholder = dict.placeholderChat;
+    }
+
+    function renderStarterCards() {
+      const dict = I18N[state.lang] || I18N.en;
+      const grid = document.getElementById("starter-grid");
+      if (!grid) return;
+      grid.innerHTML = dict.starters.map((item, idx) => `
+        <button onclick="useStarterPrompt(${idx})" class="glass-panel p-4 text-left hover:border-orange-500/40 hover:bg-white/5 transition-all group cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-mono uppercase tracking-wider ${item.color} font-semibold">${item.badge}</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"></i>
+            </div>
+            <div class="font-display font-bold text-sm mb-1">${item.title}</div>
+            <p class="text-xs opacity-70 line-clamp-2">${item.prompt}</p>
+          </div>
+        </button>
+      `).join("");
+      refreshIcons();
+    }
+
+    function useStarterPrompt(index) {
+      const dict = I18N[state.lang] || I18N.en;
+      const item = dict.starters[index];
+      if (!item) return;
+      setMode(item.mode);
+      const input = document.getElementById("prompt-input");
+      input.value = item.prompt;
+      input.dispatchEvent(new Event("input"));
+      handleSend();
+    }
+
+    // =========================================================================
+    // 6. MODE & WORKBENCH MANAGEMENT
+    // =========================================================================
+    function setMode(mode) {
+      state.mode = mode;
+
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        if (btn.dataset.mode === mode) {
+          btn.style.background = "rgba(255, 255, 255, 0.09)";
+          btn.style.borderLeft = "3px solid var(--accent-primary)";
+        } else {
+          btn.style.background = "transparent";
+          btn.style.borderLeft = "3px solid transparent";
+        }
+      });
+
+      const badge = document.getElementById("active-mode-badge");
+      const desc = document.getElementById("active-mode-desc");
+      const reasoningWrap = document.getElementById("reasoning-toggle-wrap");
+      const imageStyleWrap = document.getElementById("image-style-wrap");
+      const codeLangWrap = document.getElementById("code-lang-wrap");
+      const enhanceBtn = document.getElementById("enhance-btn");
+
+      reasoningWrap.classList.add("hidden");
+      imageStyleWrap.classList.add("hidden");
+      codeLangWrap.classList.add("hidden");
+      enhanceBtn.classList.add("hidden");
+
+      if (mode === "chat") {
+        badge.textContent = "OMNI CHAT";
+        badge.className = "px-2.5 py-1 rounded-lg font-mono font-semibold text-[11px] bg-blue-500/20 text-blue-300 border border-blue-500/30";
+        desc.textContent = "Universal Scientific & Multilingual Intelligence";
+        reasoningWrap.classList.remove("hidden");
+      } else if (mode === "image") {
+        badge.textContent = "PICTURE STUDIO";
+        badge.className = "px-2.5 py-1 rounded-lg font-mono font-semibold text-[11px] bg-orange-500/20 text-orange-300 border border-orange-500/30";
+        desc.textContent = "High-Resolution AI Image & Scientific Diagram Generator";
+        imageStyleWrap.classList.remove("hidden");
+        imageStyleWrap.classList.add("flex");
+        enhanceBtn.classList.remove("hidden");
+        if (state.generatedImages.length > 0) openWorkbench("image");
+      } else if (mode === "web") {
+        badge.textContent = "WEBSITE ARCHITECT";
+        badge.className = "px-2.5 py-1 rounded-lg font-mono font-semibold text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+        desc.textContent = "Full-Stack Single-File Web Builder & Live Sandbox";
+        enhanceBtn.classList.remove("hidden");
+        if (state.latestWebCode) openWorkbench("web");
+      } else if (mode === "code") {
+        badge.textContent = "CODE LAB";
+        badge.className = "px-2.5 py-1 rounded-lg font-mono font-semibold text-[11px] bg-purple-500/20 text-purple-300 border border-purple-500/30";
+        desc.textContent = "Precision Code Generation & Live Execution Console";
+        codeLangWrap.classList.remove("hidden");
+        codeLangWrap.classList.add("flex");
+        if (state.latestCodeSnippet) openWorkbench("code");
+      }
+
+      updateInputPlaceholder();
+      toggleSidebar(false);
+    }
+
+    function setReasoningMode(type) {
+      state.reasoning = type;
+      const btnFast = document.getElementById("btn-fast");
+      const btnDeep = document.getElementById("btn-deep");
+      if (type === "fast") {
+        btnFast.style.background = "var(--accent-primary)";
+        btnFast.style.color = "#fff";
+        btnDeep.style.background = "transparent";
+        btnDeep.style.color = "var(--text-primary)";
+      } else {
+        btnDeep.style.background = "var(--accent-primary)";
+        btnDeep.style.color = "#fff";
+        btnFast.style.background = "transparent";
+        btnFast.style.color = "var(--text-primary)";
+      }
+    }
+
+    function openWorkbench(type) {
+      state.workbenchOpen = true;
+      state.workbenchType = type;
+
+      const panel = document.getElementById("workbench-panel");
+      panel.classList.remove("hidden");
+      panel.classList.add("flex");
+      if (window.innerWidth < 1024) {
+        panel.classList.add("fixed", "inset-0", "z-30");
+      }
+
+      document.getElementById("toggle-workbench-btn").classList.remove("hidden");
+      document.getElementById("toggle-workbench-btn").classList.add("flex");
+
+      const webView = document.getElementById("wb-web-view");
+      const codeView = document.getElementById("wb-code-view");
+      const imageView = document.getElementById("wb-image-view");
+      const vpControls = document.getElementById("web-viewport-controls");
+      const tabControls = document.getElementById("web-tab-controls");
+      const actionBtn = document.getElementById("workbench-action-btn");
+      const actionLabel = document.getElementById("workbench-action-label");
+      const titleEl = document.getElementById("workbench-title");
+
+      webView.classList.add("hidden");
+      codeView.classList.add("hidden");
+      imageView.classList.add("hidden");
+      vpControls.classList.add("hidden");
+      tabControls.classList.add("hidden");
+      actionBtn.classList.remove("hidden");
+
+      if (type === "web") {
+        titleEl.textContent = "Live Website Sandbox";
+        webView.classList.remove("hidden");
+        vpControls.classList.remove("hidden");
+        tabControls.classList.remove("hidden");
+        actionLabel.textContent = "Download .html";
+      } else if (type === "code") {
+        titleEl.textContent = "Geostrat Code Lab";
+        codeView.classList.remove("hidden");
+        actionLabel.textContent = "Run Code";
+      } else if (type === "image") {
+        titleEl.textContent = "Picture Studio Gallery";
+        imageView.classList.remove("hidden");
+        actionBtn.classList.add("hidden");
+        renderImageGallery();
+      }
+      refreshIcons();
+    }
+
+    function closeWorkbench() {
+      state.workbenchOpen = false;
+      const panel = document.getElementById("workbench-panel");
+      panel.classList.add("hidden");
+      panel.classList.remove("flex", "fixed", "inset-0", "z-30");
+    }
+
+    function toggleWorkbench() {
+      if (state.workbenchOpen) closeWorkbench();
+      else openWorkbench(state.workbenchType);
+    }
+
+    function setPreviewViewport(width) {
+      const iframe = document.getElementById("web-preview-iframe");
+      iframe.style.width = width;
+    }
+
+    function setWebTab(tab) {
+      const iframeCont = document.getElementById("wb-iframe-container");
+      const codeCont = document.getElementById("wb-web-code-container");
+      const btnPrev = document.getElementById("tab-web-preview");
+      const btnCode = document.getElementById("tab-web-code");
+
+      if (tab === "preview") {
+        iframeCont.classList.remove("hidden");
+        codeCont.classList.add("hidden");
+        btnPrev.classList.add("bg-white/15");
+        btnPrev.classList.remove("opacity-70");
+        btnCode.classList.remove("bg-white/15");
+        btnCode.classList.add("opacity-70");
+      } else {
+        iframeCont.classList.add("hidden");
+        codeCont.classList.remove("hidden");
+        btnCode.classList.add("bg-white/15");
+        btnCode.classList.remove("opacity-70");
+        btnPrev.classList.remove("bg-white/15");
+        btnPrev.classList.add("opacity-70");
+      }
+    }
+
+    function triggerWorkbenchAction() {
+      if (state.workbenchType === "web") {
+        if (!state.latestWebCode) return;
+        const blob = new Blob([state.latestWebCode], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "geostrat-ai-website.html";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Downloaded geostrat-ai-website.html");
+      } else if (state.workbenchType === "code") {
+        executeWorkbenchCode();
+      }
+    }
+
+    function executeWorkbenchCode() {
+      const consoleOut = document.getElementById("code-console-output");
+      const code = state.latestCodeSnippet;
+      const lang = (state.latestCodeLang || "").toLowerCase();
+
+      if (!code) {
+        showToast("No code loaded in buffer.", "error");
+        return;
+      }
+
+      const timestamp = new Date().toLocaleTimeString();
+      const header = document.createElement("div");
+      header.className = "text-orange-400 pt-1 border-t border-white/10";
+      header.textContent = `[${timestamp}] Executing (${lang || 'script'})...`;
+      consoleOut.appendChild(header);
+
+      if (lang.includes("html")) {
+        state.latestWebCode = code;
+        loadWebsiteIntoSandbox(code);
+        openWorkbench("web");
+        showToast("Rendered HTML in Live Sandbox");
+        return;
+      }
+
+      if (lang.includes("javascript") || lang.includes("js") || (!lang.includes("python") && !lang.includes("c++") && !lang.includes("sql") && !lang.includes("rust"))) {
+        try {
+          const logs = [];
+          const customConsole = {
+            log: (...args) => logs.push(args.map(a => typeof a === "object" ? JSON.stringify(a, null, 2) : String(a)).join(" ")),
+            warn: (...args) => logs.push("⚠️ " + args.join(" ")),
+            error: (...args) => logs.push("❌ " + args.join(" ")),
+            table: (data) => logs.push(JSON.stringify(data, null, 2))
+          };
+          const fn = new Function("console", code);
+          const result = fn(customConsole);
+          if (logs.length === 0 && result !== undefined) {
+            logs.push(String(result));
+          }
+          if (logs.length === 0) {
+            logs.push("✓ Execution finished with no console output.");
+          }
+          logs.forEach(line => {
+            const lineEl = document.createElement("pre");
+            lineEl.className = "text-emerald-300 whitespace-pre-wrap";
+            lineEl.textContent = line;
+            consoleOut.appendChild(lineEl);
+          });
+        } catch (err) {
+          const errEl = document.createElement("pre");
+          errEl.className = "text-red-400 whitespace-pre-wrap";
+          errEl.textContent = "Runtime Error: " + err.message;
+          consoleOut.appendChild(errEl);
+        }
+      } else {
+        const infoEl = document.createElement("div");
+        infoEl.className = "text-amber-300";
+        infoEl.textContent = `ℹ️ Browser sandbox executes JavaScript & HTML natively. Copy the ${lang.toUpperCase()} code to run in your local compiler/interpreter.`;
+        consoleOut.appendChild(infoEl);
+      }
+
+      consoleOut.scrollTop = consoleOut.scrollHeight;
+    }
+
+    function clearCodeConsole() {
+      document.getElementById("code-console-output").innerHTML = "";
+    }
+
+    function copyWorkbenchCode() {
+      if (!state.latestCodeSnippet) return;
+      copyTextToClipboard(state.latestCodeSnippet);
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copied to clipboard!");
+      } catch (e) {
+        showToast("Copy failed", "error");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 7. SESSION MANAGEMENT & CHAT RENDERING
+    // =========================================================================
+    function createNewSession(render = true) {
+      const newSession = {
+        id: "sess_" + Date.now(),
+        title: "New Geostrat Session",
+        updatedAt: Date.now(),
+        messages: []
+      };
+      state.sessions.unshift(newSession);
+      state.currentSessionId = newSession.id;
+      if (render) {
+        renderSessionList();
+        renderCurrentSessionMessages();
+        toggleSidebar(false);
+      }
+    }
+
+    function switchSession(id) {
+      state.currentSessionId = id;
+      renderSessionList();
+      renderCurrentSessionMessages();
+      toggleSidebar(false);
+    }
+
+    function clearAllSessions() {
+      state.sessions = [];
+      createNewSession(true);
+      showToast("Session history cleared");
+    }
+
+    function getCurrentSession() {
+      return state.sessions.find(s => s.id === state.currentSessionId) || state.sessions[0];
+    }
+
+    function renderSessionList() {
+      const list = document.getElementById("session-list");
+      if (!list) return;
+      list.innerHTML = state.sessions.map(s => {
+        const active = s.id === state.currentSessionId;
+        return `
+          <button onclick="switchSession('${s.id}')" class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center gap-2 transition-all truncate ${active ? 'bg-white/12 font-semibold' : 'opacity-70 hover:opacity-100 hover:bg-white/5'}">
+            <i data-lucide="message-square" class="w-3.5 h-3.5 flex-shrink-0 ${active ? 'text-orange-400' : ''}"></i>
+            <span class="truncate">${escapeHtml(s.title)}</span>
+          </button>
+        `;
+      }).join("");
+      refreshIcons();
+    }
+
+    function renderCurrentSessionMessages() {
+      const session = getCurrentSession();
+      const hero = document.getElementById("welcome-hero");
+      const feed = document.getElementById("chat-feed");
+
+      if (!session || session.messages.length === 0) {
+        hero.classList.remove("hidden");
+        feed.classList.add("hidden");
+        feed.innerHTML = "";
+        return;
+      }
+
+      hero.classList.add("hidden");
+      feed.classList.remove("hidden");
+      feed.innerHTML = "";
+
+      session.messages.forEach(msg => appendMessageElement(msg));
+      scrollToBottom();
+    }
+
+    function renderSafeMarkdown(text) {
+      if (typeof marked !== "undefined" && typeof marked.parse === "function") {
+        return marked.parse(text || "");
+      }
+      return `<div class="whitespace-pre-wrap">${escapeHtml(text || "")}</div>`;
+    }
+
+    function appendMessageElement(msg) {
+      const feed = document.getElementById("chat-feed");
+      const wrapper = document.createElement("div");
+
+      if (msg.role === "user") {
+        wrapper.className = "flex justify-end";
+        wrapper.innerHTML = `
+          <div class="max-w-[85%] sm:max-w-[75%] glass-elevated px-4 py-3 text-sm sm:text-base shadow-lg border-orange-500/25">
+            <div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(msg.text)}</div>
+          </div>
+        `;
+      } else {
+        wrapper.className = "flex items-start gap-3";
+        let bodyHtml = "";
+
+        if (msg.isLoading) {
+          bodyHtml = `
+            <div class="flex items-center gap-2.5 py-1 text-xs font-mono opacity-80">
+              <div class="w-4 h-4 rounded-full border-2 border-orange-400 border-t-transparent animate-spin"></div>
+              <span>${escapeHtml(msg.text || "Geostrat AI Neural Core synthesizing...")}</span>
+            </div>
+          `;
+        } else if (msg.imageUrl && msg.imageUrl.startsWith("data:")) {
+          bodyHtml = `
+            <div class="space-y-3">
+              <p class="text-xs opacity-80">${escapeHtml(msg.text)}</p>
+              <div class="relative group inline-block max-w-md rounded-xl overflow-hidden border border-white/15 shadow-2xl">
+                <img src="${msg.imageUrl}" alt="Geostrat AI Generated" class="w-full h-auto block cursor-pointer" onclick="openLightbox('${msg.imageUrl}', '${escapeAttr(msg.prompt || msg.text)}')">
+                <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                  <button onclick="openLightbox('${msg.imageUrl}', '${escapeAttr(msg.prompt || msg.text)}')" class="px-3 py-1.5 rounded-lg bg-white/20 backdrop-blur text-white text-xs font-semibold flex items-center gap-1">
+                    <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> Zoom
+                  </button>
+                  <a href="${msg.imageUrl}" download="geostrat-ai-image.png" class="px-3 py-1.5 rounded-lg accent-btn text-xs font-semibold flex items-center gap-1">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> PNG
+                  </a>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          const parsedMarkdown = renderSafeMarkdown(msg.text || "");
+          bodyHtml = `<div class="markdown-body text-sm sm:text-base">${parsedMarkdown}</div>`;
+        }
+
+        const actionsHtml = !msg.isLoading ? `
+          <div class="mt-3 pt-2 border-t flex flex-wrap items-center justify-between gap-2 text-[11px] opacity-70" style="border-color: var(--border-color);">
+            <div class="flex items-center gap-2">
+              <button onclick="copyTextToClipboard(decodeURIComponent('${encodeURIComponent(msg.text || "")}'))" class="hover:opacity-100 flex items-center gap-1">
+                <i data-lucide="copy" class="w-3 h-3"></i> Copy
+              </button>
+              ${msg.hasWebCode ? `
+                <button onclick="reopenWebFromMessage(decodeURIComponent('${encodeURIComponent(msg.webCode)}'))" class="text-emerald-400 hover:underline flex items-center gap-1 font-semibold">
+                  <i data-lucide="globe" class="w-3 h-3"></i> Open Live Preview
+                </button>
+              ` : ""}
+              ${msg.hasRunnableCode ? `
+                <button onclick="reopenCodeFromMessage(decodeURIComponent('${encodeURIComponent(msg.codeSnippet)}'), '${escapeAttr(msg.codeLang)}')" class="text-purple-400 hover:underline flex items-center gap-1 font-semibold">
+                  <i data-lucide="play" class="w-3 h-3"></i> Open in Code Lab
+                </button>
+              ` : ""}
+            </div>
+            <span class="font-mono text-[10px]">Geostrat AI • Indian Geostrat</span>
+          </div>
+        ` : "";
+
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center bg-gradient-to-br from-orange-500/20 via-blue-500/20 to-emerald-500/20 border border-orange-500/30 mt-0.5">
+            <span class="font-display font-bold text-xs text-orange-400">G</span>
+          </div>
+          <div class="flex-1 min-w-0 glass-panel px-4 py-3.5 shadow-md">
+            ${bodyHtml}
+            ${actionsHtml}
+          </div>
+        `;
+      }
+
+      if (msg.id) wrapper.id = msg.id;
+      feed.appendChild(wrapper);
+      enhanceCodeBlocksWithCopyButtons(wrapper);
+      refreshIcons();
+    }
+
+    function enhanceCodeBlocksWithCopyButtons(container) {
+      container.querySelectorAll("pre").forEach(pre => {
+        if (pre.querySelector(".code-copy-btn")) return;
+        pre.style.position = "relative";
+        const btn = document.createElement("button");
+        btn.className = "code-copy-btn absolute top-2 right-2 px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-mono text-slate-200 backdrop-blur transition-all";
+        btn.textContent = "Copy";
+        btn.onclick = () => {
+          const codeText = pre.querySelector("code")?.innerText || pre.innerText;
+          copyTextToClipboard(codeText);
+        };
+        pre.appendChild(btn);
+      });
+    }
+
+    function scrollToBottom() {
+      const container = document.getElementById("messages-container");
+      if (container) container.scrollTop = container.scrollHeight;
+    }
+
+    // =========================================================================
+    // 8. GEMINI API INTEGRATION + DESKTOP RUNTIME & LOCAL ENGINE FALLBACK
+    // =========================================================================
+    function getActiveApiKey() {
+      return state.desktopApiKey || apiKey;
+    }
+
+    async function fetchWithBackoff(url, payload, maxRetries = 2) {
+      let delay = 800;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            const errBody = await response.text().catch(() => "");
+            const error = new Error(`HTTP ${response.status}`);
+            error.status = response.status;
+            error.details = errBody;
+            throw error;
+          }
+          return await response.json();
+        } catch (err) {
+          if (err.status === 400 || err.status === 403 || attempt === maxRetries) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    function detectImageIntent(prompt) {
+      if (state.mode === "image") return true;
+      const lower = prompt.toLowerCase();
+      return /^(generate|draw|create|paint|render|make)\s+(an?\s+)?(image|picture|photo|illustration|artwork|logo|diagram|portrait|wallpaper)/i.test(lower)
+        || /(ছবি আঁকো|ছবি তৈরি করো|চিত্র তৈরি করো|तस्वीर बनाओ|चित्र बनाओ)/i.test(prompt);
+    }
+
+    async function handleSend() {
+      if (state.isGenerating) return;
+      const input = document.getElementById("prompt-input");
+      const rawPrompt = input.value.trim();
+      if (!rawPrompt) return;
+
+      input.value = "";
+      input.style.height = "auto";
+
+      const session = getCurrentSession();
+      if (session.messages.length === 0) {
+        session.title = rawPrompt.slice(0, 38) + (rawPrompt.length > 38 ? "..." : "");
+        renderSessionList();
+      }
+
+      const userMsg = { role: "user", text: rawPrompt, timestamp: Date.now() };
+      session.messages.push(userMsg);
+      document.getElementById("welcome-hero").classList.add("hidden");
+      document.getElementById("chat-feed").classList.remove("hidden");
+      appendMessageElement(userMsg);
+      scrollToBottom();
+
+      state.isGenerating = true;
+      const loadingId = "msg_load_" + Date.now();
+      const isImg = detectImageIntent(rawPrompt);
+      const loadingMsg = {
+        id: loadingId,
+        role: "assistant",
+        isLoading: true,
+        text: isImg
+          ? "Geostrat Picture Studio synthesizing 8K visual..."
+          : state.mode === "web"
+          ? "Geostrat Website Architect compiling responsive single-file app..."
+          : state.reasoning === "deep"
+          ? "Engaging Deep Scientific Reasoning & Geostrat Knowledge Matrix..."
+          : "Geostrat AI thinking..."
+      };
+      appendMessageElement(loadingMsg);
+      scrollToBottom();
+
+      try {
+        if (state.localFallbackMode) {
+          await runLocalFallbackEngine(rawPrompt, isImg, loadingId, session);
+        } else if (isImg) {
+          await generatePictureResponse(rawPrompt, loadingId, session);
+        } else if (state.mode === "web") {
+          await generateWebsiteResponse(rawPrompt, loadingId, session);
+        } else if (state.mode === "code") {
+          await generateCodeResponse(rawPrompt, loadingId, session);
+        } else {
+          await generateOmniChatResponse(rawPrompt, loadingId, session);
+        }
+      } catch (err) {
+        const loadEl = document.getElementById(loadingId);
+        if (loadEl) loadEl.remove();
+
+        const isDesktopAuthIssue = err.status === 400 || err.status === 403 || String(err.message).includes("Failed to fetch");
+        const errMsg = {
+          role: "assistant",
+          text: isDesktopAuthIssue
+            ? `### 🖥️ Desktop API Key Required\n\nYou are running **Geostrat AI** outside the hosted Canvas preview (e.g., directly from your desktop), where Google's Gemini API requires your own free API key.\n\n- Click **API / Desktop** in the top header bar to paste your free [Google AI Studio Key](https://aistudio.google.com/apikey), **or**\n- Enable **Built-in Local Engine** in that same menu to run Omni Chat, Live Website Architect, Code Lab, and Picture Studio offline on your desktop right now!`
+            : `⚠️ **Geostrat Telemetry Notice:** Unable to reach neural synthesis endpoint right now (${err.message}). Please try again.`
+        };
+        session.messages.push(errMsg);
+        appendMessageElement(errMsg);
+        if (isDesktopAuthIssue) {
+          openDesktopSetupModal();
+        }
+      } finally {
+        state.isGenerating = false;
+        scrollToBottom();
+      }
+    }
+
+    // 8A. Universal Omni Chat
+    async function generateOmniChatResponse(prompt, loadingId, session) {
+      const langInstruction = {
+        en: "Respond primarily in crisp, articulate English unless the user explicitly writes in Bengali or Hindi (in which case match their language).",
+        bn: "ব্যবহারকারী বাংলা ভাষা নির্বাচন করেছেন। অনুগ্রহ করে সাবলীল, মার্জিত ও বৈজ্ঞানিক বাংলায় (Bengali) উত্তর দিন (প্রয়োজনীয় প্রযুক্তিগত শব্দ ইংরেজিতে ব্র্যাকেটে রাখতে পারেন)।",
+        hi: "उपयोगकर्ता ने हिन्दी भाषा चुनी है। कृपया स्पष्ट, शुद्ध और वैज्ञानिक हिन्दी (Devanagari) में उत्तर दें।"
+      }[state.lang];
+
+      const depthInstruction = state.reasoning === "deep"
+        ? "Provide an exhaustive, deeply analytical, multi-layered scientific and geopolitical explanation using structured Markdown headings, bullet points, comparison tables where helpful, and rigorous first-principles reasoning."
+        : "Provide a clear, insightful, well-structured response using clean Markdown formatting.";
+
+      const systemPrompt = `You are Geostrat AI, Bengal's First Own AI, powered by Indian Geostrat. You are ultra-advanced, ultra-scientific, authoritative, polite, and culturally proud of Bengal and India while maintaining global scientific objectivity. You are fluent in English, Bengali (বাংলা), and Hindi (हिन्दी). ${langInstruction} ${depthInstruction}`;
+
+      const historyContents = session.messages
+        .filter(m => !m.isLoading && m.text)
+        .slice(-8)
+        .map(m => ({
+          role: m.role === "user" ? "user" : "model",
+          parts: [{ text: m.text }]
+        }));
+
+      const activeKey = getActiveApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeKey}`;
+      const payload = {
+        contents: historyContents,
+        tools: [{ google_search: {} }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      const result = await fetchWithBackoff(apiUrl, payload);
+      const candidate = result?.candidates?.[0];
+      let replyText = candidate?.content?.parts?.[0]?.text || "No response synthesized.";
+
+      const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
+      const sources = attributions
+        .map(a => ({ title: a.web?.title, uri: a.web?.uri }))
+        .filter(s => s.title && s.uri)
+        .slice(0, 4);
+
+      if (sources.length > 0) {
+        replyText += `\n\n---\n**Verified Telemetry Sources:**\n` + sources.map(s => `- [${s.title}](${s.uri})`).join("\n");
+      }
+
+      const htmlMatch = replyText.match(/```html\s*([\s\S]*?)```/i);
+      const codeMatch = replyText.match(/```(\w+)?\s*([\s\S]*?)```/);
+
+      const loadEl = document.getElementById(loadingId);
+      if (loadEl) loadEl.remove();
+
+      const aiMsg = {
+        role: "assistant",
+        text: replyText,
+        hasWebCode: Boolean(htmlMatch),
+        webCode: htmlMatch ? htmlMatch[1].trim() : "",
+        hasRunnableCode: Boolean(codeMatch && !htmlMatch),
+        codeSnippet: codeMatch ? codeMatch[2].trim() : "",
+        codeLang: codeMatch ? (codeMatch[1] || "javascript") : ""
+      };
+
+      session.messages.push(aiMsg);
+      appendMessageElement(aiMsg);
+    }
+
+    // 8B. AI Picture Studio
+    async function generatePictureResponse(prompt, loadingId, session) {
+      const stylePreset = document.getElementById("image-style-select")?.value || "Photorealistic, 8k ultra-detailed";
+      const enhancedPrompt = `${prompt}. Visual style: ${stylePreset}. High aesthetic precision, balanced composition.`;
+
+      const activeKey = getActiveApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${activeKey}`;
+      const payload = {
+        contents: [{
+          role: "user",
+          parts: [{ text: enhancedPrompt }]
+        }],
+        generationConfig: {
+          responseModalities: ["IMAGE"]
+        }
+      };
+
+      const result = await fetchWithBackoff(apiUrl, payload);
+      const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+
+      const loadEl = document.getElementById(loadingId);
+      if (loadEl) loadEl.remove();
+
+      if (!part || !part.inlineData?.data) {
+        throw new Error("Image synthesis returned empty payload.");
+      }
+
+      const mimeType = part.inlineData.mimeType || "image/png";
+      const imageUrl = `data:${mimeType};base64,${part.inlineData.data}`;
+
+      state.generatedImages.unshift({
+        url: imageUrl,
+        prompt: prompt,
+        style: stylePreset,
+        time: new Date().toLocaleTimeString()
+      });
+
+      const aiMsg = {
+        role: "assistant",
+        text: `Generated visual for: "${prompt}"`,
+        prompt: prompt,
+        imageUrl: imageUrl
+      };
+      session.messages.push(aiMsg);
+      appendMessageElement(aiMsg);
+      openWorkbench("image");
+    }
+
+    // 8C. Live Website Architect
+    async function generateWebsiteResponse(prompt, loadingId, session) {
+      const systemPrompt = `You are Geostrat AI Website Architect, Bengal's First Own AI powered by Indian Geostrat.
+Build a complete, ultra-modern, responsive, single-file HTML5 website with embedded Tailwind CSS (<script src="https://cdn.tailwindcss.com"><\/script>) and rich interactive JavaScript.
+Return a brief 2-line architectural summary followed by ONE complete \`\`\`html ... \`\`\` code block containing the entire self-contained website. Do not omit anything or use placeholders.`;
+
+      const activeKey = getActiveApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeKey}`;
+      const payload = {
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      const result = await fetchWithBackoff(apiUrl, payload);
+      const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const htmlMatch = replyText.match(/```html\s*([\s\S]*?)```/i) || replyText.match(/```\s*([\s\S]*?)```/);
+      const extractedHtml = htmlMatch ? htmlMatch[1].trim() : replyText;
+
+      const loadEl = document.getElementById(loadingId);
+      if (loadEl) loadEl.remove();
+
+      state.latestWebCode = extractedHtml;
+      loadWebsiteIntoSandbox(extractedHtml);
+      openWorkbench("web");
+
+      const aiMsg = {
+        role: "assistant",
+        text: replyText,
+        hasWebCode: true,
+        webCode: extractedHtml
+      };
+      session.messages.push(aiMsg);
+      appendMessageElement(aiMsg);
+    }
+
+    function loadWebsiteIntoSandbox(htmlCode) {
+      const iframe = document.getElementById("web-preview-iframe");
+      iframe.srcdoc = htmlCode;
+      const sourceEl = document.getElementById("web-source-code");
+      sourceEl.textContent = htmlCode;
+      if (typeof hljs !== "undefined") {
+        hljs.highlightElement(sourceEl);
+      }
+    }
+
+    function reopenWebFromMessage(htmlCode) {
+      state.latestWebCode = htmlCode;
+      loadWebsiteIntoSandbox(htmlCode);
+      openWorkbench("web");
+    }
+
+    // 8D. Code Lab
+    async function generateCodeResponse(prompt, loadingId, session) {
+      const targetLang = document.getElementById("code-lang-select")?.value || "Auto-Detect";
+      const systemPrompt = `You are Geostrat AI Code Lab, Bengal's First Own AI powered by Indian Geostrat.
+Target Language Preference: ${targetLang}.
+Write clean, production-grade, thoroughly commented code. Include a concise technical explanation and ONE primary fenced code block (\`\`\`language ... \`\`\`). If writing JavaScript, include console.log outputs so the user can immediately execute and inspect results in the browser sandbox.`;
+
+      const activeKey = getActiveApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeKey}`;
+      const payload = {
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      const result = await fetchWithBackoff(apiUrl, payload);
+      const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const codeMatch = replyText.match(/```(\w+)?\s*([\s\S]*?)```/);
+      const lang = codeMatch?.[1] || "javascript";
+      const snippet = codeMatch?.[2]?.trim() || "";
+
+      const loadEl = document.getElementById(loadingId);
+      if (loadEl) loadEl.remove();
+
+      if (snippet) {
+        loadCodeIntoLab(snippet, lang);
+        openWorkbench("code");
+      }
+
+      const aiMsg = {
+        role: "assistant",
+        text: replyText,
+        hasRunnableCode: Boolean(snippet),
+        codeSnippet: snippet,
+        codeLang: lang
+      };
+      session.messages.push(aiMsg);
+      appendMessageElement(aiMsg);
+    }
+
+    function loadCodeIntoLab(snippet, lang) {
+      state.latestCodeSnippet = snippet;
+      state.latestCodeLang = lang;
+      document.getElementById("code-lab-lang-badge").textContent = (lang || "CODE").toUpperCase();
+      const bufferEl = document.getElementById("code-lab-buffer");
+      bufferEl.className = `language-${lang.toLowerCase()}`;
+      bufferEl.textContent = snippet;
+      if (typeof hljs !== "undefined") {
+        hljs.highlightElement(bufferEl);
+      }
+    }
+
+    function reopenCodeFromMessage(snippet, lang) {
+      loadCodeIntoLab(snippet, lang);
+      openWorkbench("code");
+    }
+
+    // 8E. Built-in Local / Offline Engine for Desktop Testing without API Key
+    async function runLocalFallbackEngine(prompt, isImg, loadingId, session) {
+      await new Promise(r => setTimeout(r, 450));
+      const loadEl = document.getElementById(loadingId);
+      if (loadEl) loadEl.remove();
+
+      if (isImg) {
+        const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+          <defs>
+            <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#060D1F"/><stop offset="50%" stop-color="#0F234A"/><stop offset="100%" stop-color="#060D1F"/>
+            </linearGradient>
+            <linearGradient id="tri" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FF8C1A"/><stop offset="50%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#138808"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#bg)"/>
+          <circle cx="400" cy="235" r="145" fill="none" stroke="url(#tri)" stroke-width="4"/>
+          <circle cx="400" cy="235" r="110" fill="none" stroke="#38BDF8" stroke-opacity="0.4" stroke-dasharray="6 6" stroke-width="2"/>
+          <polygon points="400,70 412,215 400,200 388,215" fill="#FF8C1A"/>
+          <polygon points="400,400 412,255 400,270 388,255" fill="#138808"/>
+          <circle cx="400" cy="235" r="32" fill="#060D1F" stroke="#3B82F6" stroke-width="3"/>
+          <text x="400" y="445" fill="#F8FAFC" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle">GEOSTRAT AI SCIENTIFIC RENDER</text>
+          <text x="400" y="472" fill="#94A3B8" font-family="monospace" font-size="12" text-anchor="middle">${escapeHtml(prompt.slice(0, 68))}</text>
+        </svg>`;
+        const dataUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgContent)));
+        state.generatedImages.unshift({
+          url: dataUrl,
+          prompt: prompt,
+          style: "Local Telemetry Render",
+          time: new Date().toLocaleTimeString()
+        });
+        const aiMsg = {
+          role: "assistant",
+          text: `Local Telemetry Visual generated for: "${prompt}"`,
+          prompt: prompt,
+          imageUrl: dataUrl
+        };
+        session.messages.push(aiMsg);
+        appendMessageElement(aiMsg);
+        openWorkbench("image");
+        return;
+      }
+
+      if (state.mode === "web") {
+        const sampleSite = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(prompt)}</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-8">
+  <div class="max-w-4xl mx-auto space-y-6">
+    <div class="inline-block px-3 py-1 rounded-full bg-orange-500/20 text-orange-300 text-xs font-mono">BUILT BY GEOSTRAT AI • INDIAN GEOSTRAT</div>
+    <h1 class="text-4xl font-bold bg-gradient-to-r from-orange-400 via-white to-emerald-400 bg-clip-text text-transparent">${escapeHtml(prompt)}</h1>
+    <p class="text-slate-400">Live responsive prototype compiled in Geostrat Website Architect Sandbox.</p>
+    <div class="grid sm:grid-cols-3 gap-4 pt-4">
+      <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800"><div class="text-orange-400 font-mono text-xs">BENGAL NODE</div><div class="text-2xl font-bold mt-1">99.98%</div><div class="text-xs text-slate-400 mt-1">Telemetry Uptime</div></div>
+      <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800"><div class="text-sky-400 font-mono text-xs">ORBITAL VELOCITY</div><div class="text-2xl font-bold mt-1">7.67 km/s</div><div class="text-xs text-slate-400 mt-1">LEO Satellite Track</div></div>
+      <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800"><div class="text-emerald-400 font-mono text-xs">TRILINGUAL AI</div><div class="text-2xl font-bold mt-1">EN • বাং • हि</div><div class="text-xs text-slate-400 mt-1">Active Neural Matrix</div></div>
+    </div>
+  </div>
+</body>
+</html>`;
+        state.latestWebCode = sampleSite;
+        loadWebsiteIntoSandbox(sampleSite);
+        openWorkbench("web");
+        const aiMsg = {
+          role: "assistant",
+          text: `Built responsive web prototype for **"${prompt}"** in the Live Website Sandbox.`,
+          hasWebCode: true,
+          webCode: sampleSite
+        };
+        session.messages.push(aiMsg);
+        appendMessageElement(aiMsg);
+        return;
+      }
+
+      if (state.mode === "code") {
+        const sampleJs = `// Geostrat AI Scientific Telemetry Simulation
+const bodies = [
+  { name: "Earth", massKg: 5.972e24, radiusM: 6.371e6 },
+  { name: "Moon", massKg: 7.342e22, radiusM: 1.737e6 },
+  { name: "Mars", massKg: 6.39e23, radiusM: 3.389e6 }
+];
+const G = 6.6743e-11;
+
+bodies.forEach(b => {
+  const vOrbital = Math.sqrt((G * b.massKg) / b.radiusM) / 1000;
+  const vEscape = vOrbital * Math.SQRT2;
+  console.log(\`\${b.name}: Orbital = \${vOrbital.toFixed(2)} km/s | Escape = \${vEscape.toFixed(2)} km/s\`);
+});`;
+        loadCodeIntoLab(sampleJs, "javascript");
+        openWorkbench("code");
+        const aiMsg = {
+          role: "assistant",
+          text: `### Geostrat Code Lab Synthesis\n\nGenerated executable JavaScript simulation for **"${prompt}"**. Click **Run Code** in the panel to execute!\n\n\`\`\`javascript\n${sampleJs}\n\`\`\``,
+          hasRunnableCode: true,
+          codeSnippet: sampleJs,
+          codeLang: "javascript"
+        };
+        session.messages.push(aiMsg);
+        appendMessageElement(aiMsg);
+        return;
+      }
+
+      const localReplies = {
+        en: `### Geostrat AI • Local Desktop Synthesis\n\n**Query:** ${prompt}\n\n**Indian Geostrat Scientific Brief:**\n- **Bengal's First Own AI** is running in **Local Desktop Mode** on your machine.\n- All trilingual UI controls (**English**, **বাংলা**, **हिन्दी**), **Design Studio** themes, **Code Lab** JavaScript execution, and **Website Architect** live sandboxing are fully operational.\n- For live web-grounded Gemini responses, add your free Google AI Studio key via **API / Desktop** in the top bar.`,
+        bn: `### জিওস্ট্র্যাট এআই • লোকাল ডেস্কটপ বিশ্লেষণ\n\n**আপনার প্রশ্ন:** ${prompt}\n\n**ইন্ডিয়ান জিওস্ট্র্যাট বৈজ্ঞানিক সারসংক্ষেপ:**\n- **বাংলার নিজস্ব প্রথম এআই** এখন আপনার ডেস্কটপে **লোকাল মোডে** সক্রিয় রয়েছে।\n- লাইভ জেমিনি এআই উত্তর পেতে উপরের **API / Desktop** বোতামে ক্লিক করে আপনার বিনামূল্যের Google AI Studio কী যোগ করুন।`,
+        hi: `### जियोस्ट्रैट एआई • लोकल डेस्कटॉप विश्लेषण\n\n**आपका प्रश्न:** ${prompt}\n\n**इंडियन जियोस्ट्रैट वैज्ञानिक सारांश:**\n- **बंगाल का अपना पहला एआई** आपके डेस्कटॉप पर **लोकल मोड** में सक्रिय है।\n- लाइव जेमिनी एआई उत्तरों के लिए ऊपर **API / Desktop** बटन पर क्लिक करके अपनी निःशुल्क Google AI Studio कुंजी जोड़ें।`
+      };
+      const aiMsg = {
+        role: "assistant",
+        text: localReplies[state.lang] || localReplies.en
+      };
+      session.messages.push(aiMsg);
+      appendMessageElement(aiMsg);
+    }
+
+    async function enhanceCurrentPrompt() {
+      const input = document.getElementById("prompt-input");
+      const current = input.value.trim();
+      if (!current) {
+        showToast("Type a short idea first to enhance!", "error");
+        return;
+      }
+      if (state.localFallbackMode) {
+        input.value = `${current} — ultra-modern dark scientific aesthetic, precision typography, responsive layout, 8K clarity`;
+        input.dispatchEvent(new Event("input"));
+        showToast("Prompt enhanced!");
+        return;
+      }
+      const btn = document.getElementById("enhance-btn");
+      btn.disabled = true;
+      btn.classList.add("opacity-50");
+
+      try {
+        const systemPrompt = state.mode === "image"
+          ? "Rewrite the user's image prompt into a vivid, richly detailed 8K visual art prompt (lighting, composition, textures). Return ONLY the enhanced prompt text, nothing else."
+          : "Rewrite the user's website request into a comprehensive, detailed specification for a modern interactive single-file web application. Return ONLY the enhanced prompt text, nothing else.";
+
+        const activeKey = getActiveApiKey();
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeKey}`;
+        const result = await fetchWithBackoff(apiUrl, {
+          contents: [{ role: "user", parts: [{ text: current }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        });
+        const enhanced = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (enhanced) {
+          input.value = enhanced;
+          input.dispatchEvent(new Event("input"));
+          showToast("Prompt enhanced by Geostrat AI!");
+        }
+      } catch (e) {
+        showToast("Enter Desktop API Key or enable Local Engine first", "error");
+        openDesktopSetupModal();
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-50");
+      }
+    }
+
+    // =========================================================================
+    // 9. DESKTOP SETUP MODAL & CLEAN STANDALONE DOWNLOAD
+    // =========================================================================
+    function openDesktopSetupModal() {
+      const modal = document.getElementById("desktop-setup-modal");
+      document.getElementById("desktop-api-key-input").value = state.desktopApiKey || "";
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      refreshIcons();
+    }
+
+    function closeDesktopSetupModal() {
+      const modal = document.getElementById("desktop-setup-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveDesktopApiKey() {
+      const val = document.getElementById("desktop-api-key-input").value.trim();
+      state.desktopApiKey = val;
+      state.localFallbackMode = false;
+      document.getElementById("desktop-key-label").textContent = val ? "Key Active" : "API / Desktop";
+      document.getElementById("engine-status-badge").textContent = val ? "DESKTOP GEMINI LIVE" : "GEMINI-3-FLASH + 3.1-IMAGE";
+      closeDesktopSetupModal();
+      showToast(val ? "Desktop Gemini API Key activated!" : "Using default runtime key");
+    }
+
+    function enableLocalFallbackMode() {
+      state.localFallbackMode = true;
+      document.getElementById("desktop-key-label").textContent = "Local Engine";
+      document.getElementById("engine-status-badge").textContent = "LOCAL DESKTOP ENGINE";
+      closeDesktopSetupModal();
+      showToast("Built-in Local Desktop Engine enabled!");
+    }
+
+    function downloadStandaloneDesktopApp() {
+      const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Geostrat-AI-Desktop.html";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Saved clean Geostrat-AI-Desktop.html!");
+    }
+
+    // =========================================================================
+    // 10. CREATE ACCOUNT, SIGN UP & LOG IN PORTAL
+    // =========================================================================
+    function openAuthModal(tab = "login") {
+      switchAuthTab(tab);
+      document.getElementById("auth-error-box").classList.add("hidden");
+      const modal = document.getElementById("auth-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      refreshIcons();
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById("auth-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById("login-form");
+      const signupForm = document.getElementById("signup-form");
+      const tabLogin = document.getElementById("auth-tab-login");
+      const tabSignup = document.getElementById("auth-tab-signup");
+      document.getElementById("auth-error-box").classList.add("hidden");
+
+      if (tab === "login") {
+        loginForm.classList.remove("hidden");
+        signupForm.classList.add("hidden");
+        tabLogin.style.background = "var(--accent-primary)";
+        tabLogin.style.color = "#ffffff";
+        tabSignup.style.background = "transparent";
+        tabSignup.style.color = "var(--text-primary)";
+      } else {
+        signupForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+        tabSignup.style.background = "var(--accent-primary)";
+        tabSignup.style.color = "#ffffff";
+        tabLogin.style.background = "transparent";
+        tabLogin.style.color = "var(--text-primary)";
+      }
+    }
+
+    function togglePasswordVisibility(inputId) {
+      const inp = document.getElementById(inputId);
+      if (inp) inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function updatePasswordStrength(val) {
+      const bar = document.getElementById("password-strength-bar");
+      if (!bar) return;
+      let pct = Math.min(100, val.length * 12);
+      bar.style.width = pct + "%";
+      bar.style.background = val.length >= 10 ? "#10B981" : val.length >= 6 ? "#FF8C1A" : "#EF4444";
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+      const found = state.registeredUsers.find(u => u.email.toLowerCase() === email && u.password === password);
+
+      if (!found) {
+        const errBox = document.getElementById("auth-error-box");
+        errBox.textContent = "Invalid credentials. Use your registered account or click 'Create Account'.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      state.currentUser = found;
+      updateAuthUI();
+      closeAuthModal();
+      showToast(`Welcome back, ${found.name}!`);
+    }
+
+    function handleSignupSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("signup-name").value.trim();
+      const email = document.getElementById("signup-email").value.trim().toLowerCase();
+      const role = document.getElementById("signup-role").value;
+      const password = document.getElementById("signup-password").value;
+
+      if (state.registeredUsers.some(u => u.email.toLowerCase() === email)) {
+        const errBox = document.getElementById("auth-error-box");
+        errBox.textContent = "An account with this email already exists. Please Log In.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const newUser = { name, email, password, role };
+      state.registeredUsers.push(newUser);
+      state.currentUser = newUser;
+      updateAuthUI();
+      closeAuthModal();
+      showToast(`Account created! Welcome to Geostrat AI, ${name}`);
+    }
+
+    function handleLogout() {
+      state.currentUser = null;
+      updateAuthUI();
+      showToast("Signed out of Geostrat AI");
+    }
+
+    function updateAuthUI() {
+      const user = state.currentUser;
+      const sbGuest = document.getElementById("sidebar-auth-guest");
+      const sbUser = document.getElementById("sidebar-auth-user");
+      const hdGuest = document.getElementById("header-auth-guest");
+      const hdUser = document.getElementById("header-auth-user");
+
+      if (user) {
+        const initials = user.name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
+        sbGuest.classList.add("hidden");
+        sbUser.classList.remove("hidden");
+        document.getElementById("sidebar-user-avatar").textContent = initials;
+        document.getElementById("sidebar-user-name").textContent = user.name;
+        document.getElementById("sidebar-user-role").textContent = user.role;
+
+        hdGuest.classList.add("hidden");
+        hdUser.classList.remove("hidden");
+        hdUser.classList.add("flex");
+        document.getElementById("header-user-avatar").textContent = initials;
+        document.getElementById("header-user-name").textContent = user.name;
+      } else {
+        sbGuest.classList.remove("hidden");
+        sbUser.classList.add("hidden");
+        hdGuest.classList.remove("hidden");
+        hdUser.classList.add("hidden");
+        hdUser.classList.remove("flex");
+      }
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // 11. PICTURE GALLERY & LIGHTBOX
+    // =========================================================================
+    function renderImageGallery() {
+      const grid = document.getElementById("image-gallery-grid");
+      if (state.generatedImages.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 text-center py-12 opacity-60 text-xs">No images generated yet in this session.</div>`;
+        return;
+      }
+      grid.innerHTML = state.generatedImages.map(img => `
+        <div class="glass-panel overflow-hidden group flex flex-col">
+          <div class="relative aspect-square bg-black/40 overflow-hidden">
+            <img src="${img.url}" alt="${escapeAttr(img.prompt)}" class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-500" onclick="openLightbox('${img.url}', '${escapeAttr(img.prompt)}')">
+          </div>
+          <div class="p-2.5 flex items-center justify-between gap-2">
+            <p class="text-[11px] opacity-80 truncate">${escapeHtml(img.prompt)}</p>
+            <a href="${img.url}" download="geostrat-ai-art.png" class="p-1.5 rounded-lg bg-white/10 hover:bg-orange-500 text-white transition-colors flex-shrink-0" title="Download PNG">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+      `).join("");
+      refreshIcons();
+    }
+
+    function openLightbox(url, caption) {
+      const lb = document.getElementById("image-lightbox");
+      document.getElementById("lightbox-img").src = url;
+      document.getElementById("lightbox-caption").textContent = caption || "Geostrat AI Visual Synthesis";
+      document.getElementById("lightbox-download").href = url;
+      lb.classList.remove("hidden");
+      lb.classList.add("flex");
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById("image-lightbox");
+      lb.classList.add("hidden");
+      lb.classList.remove("flex");
+    }
+
+    // =========================================================================
+    // 12. VOICE INPUT (WEB SPEECH API: en-IN, bn-IN, hi-IN)
+    // =========================================================================
+    let recognition = null;
+    let isListening = false;
+
+    function toggleVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast("Voice input is not supported in this browser.", "error");
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      const langMap = { en: "en-IN", bn: "bn-IN", hi: "hi-IN" };
+      recognition.lang = langMap[state.lang] || "en-IN";
+      recognition.interimResults = true;
+
+      const voiceBtn = document.getElementById("voice-btn");
+      const voiceStatus = document.getElementById("voice-status");
+      const input = document.getElementById("prompt-input");
+
+      recognition.onstart = () => {
+        isListening = true;
+        voiceBtn.classList.add("text-red-400", "bg-red-500/15");
+        voiceStatus.classList.remove("hidden");
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        input.value = transcript;
+        input.dispatchEvent(new Event("input"));
+      };
+
+      recognition.onerror = () => {
+        isListening = false;
+        voiceBtn.classList.remove("text-red-400", "bg-red-500/15");
+        voiceStatus.classList.add("hidden");
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        voiceBtn.classList.remove("text-red-400", "bg-red-500/15");
+        voiceStatus.classList.add("hidden");
+      };
+
+      recognition.start();
+    }
+
+    // =========================================================================
+    // 13. ULTRA-DESIGNABLE STUDIO CONTROLS
+    // =========================================================================
+    function toggleDesignStudio(open) {
+      const drawer = document.getElementById("design-studio-drawer");
+      const backdrop = document.getElementById("design-studio-backdrop");
+      if (open) {
+        drawer.classList.remove("translate-x-full");
+        backdrop.classList.remove("hidden");
+      } else {
+        drawer.classList.add("translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebar-backdrop");
+      if (open) {
+        sidebar.classList.remove("-translate-x-full");
+        backdrop.classList.remove("hidden");
+      } else {
+        sidebar.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+    }
+
+    function applyThemePreset(presetKey) {
+      const preset = THEME_PRESETS[presetKey];
+      if (!preset) return;
+      state.design.theme = presetKey;
+      state.design.accent = preset.accent;
+      applyDesignToDOM();
+      showToast(`Theme applied: ${preset.name}`);
+    }
+
+    function updateCustomDesign(key, value) {
+      state.design[key] = value;
+      applyDesignToDOM();
+    }
+
+    function resetDesignDefaults() {
+      state.design = {
+        theme: "geostrat",
+        accent: "#FF8C1A",
+        blur: 16,
+        radius: 16,
+        fontSize: "15px",
+        neuralGrid: true
+      };
+      applyDesignToDOM();
+      showToast("Reset to Indian Geostrat Command theme");
+    }
+
+    function applyDesignToDOM() {
+      const root = document.documentElement;
+      const preset = THEME_PRESETS[state.design.theme] || THEME_PRESETS.geostrat;
+
+      root.style.setProperty("--bg-primary", preset.bgPrimary);
+      root.style.setProperty("--bg-secondary", preset.bgSecondary);
+      root.style.setProperty("--bg-surface", preset.bgSurface);
+      root.style.setProperty("--bg-surface-elevated", preset.bgSurfaceElevated);
+      root.style.setProperty("--text-primary", preset.textPrimary);
+      root.style.setProperty("--text-secondary", preset.textSecondary);
+      root.style.setProperty("--border-color", preset.borderColor);
+      root.style.setProperty("--accent-primary", state.design.accent);
+      root.style.setProperty("--accent-glow", state.design.accent + "40");
+      root.style.setProperty("--glass-blur", state.design.blur + "px");
+      root.style.setProperty("--radius-card", state.design.radius + "px");
+      root.style.setProperty("--base-font-size", state.design.fontSize);
+
+      document.getElementById("custom-accent-picker").value = state.design.accent;
+      document.getElementById("accent-hex-label").textContent = state.design.accent.toUpperCase();
+      document.getElementById("blur-slider").value = state.design.blur;
+      document.getElementById("blur-val-label").textContent = state.design.blur + "px";
+      document.getElementById("radius-slider").value = state.design.radius;
+      document.getElementById("radius-val-label").textContent = state.design.radius + "px";
+      document.getElementById("neural-grid-toggle").checked = state.design.neuralGrid;
+      document.getElementById("neural-canvas").style.opacity = state.design.neuralGrid ? "1" : "0";
+
+      document.querySelectorAll(".theme-card").forEach(card => {
+        const check = card.querySelector(".theme-check");
+        if (card.dataset.theme === state.design.theme) {
+          card.style.borderColor = state.design.accent;
+          if (check) check.classList.remove("hidden");
+        } else {
+          card.style.borderColor = "var(--border-color)";
+          if (check) check.classList.add("hidden");
+        }
+      });
+
+      document.querySelectorAll(".font-scale-btn").forEach(btn => {
+        if (btn.dataset.size === state.design.fontSize) {
+          btn.style.borderColor = state.design.accent;
+          btn.style.background = "rgba(255,255,255,0.08)";
+        } else {
+          btn.style.borderColor = "var(--border-color)";
+          btn.style.background = "transparent";
+        }
+      });
+    }
+
+    // =========================================================================
+    // 14. HEXAGONAL CONSTELLATION & RADAR TELEMETRY CANVAS
+    // =========================================================================
+    function initNeuralCanvas() {
+      const canvas = document.getElementById("neural-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let width, height, nodes = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const count = Math.min(48, Math.floor((width * height) / 28000));
+        nodes = Array.from({ length: count }, (_, i) => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          r: Math.random() * 2 + 1.2,
+          color: i % 3 === 0 ? "#FF8C1A" : i % 3 === 1 ? "#38BDF8" : "#138808"
+        }));
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      function drawHexagon(cx, cy, radius) {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI / 3) * i;
+          const x = cx + radius * Math.cos(angle);
+          const y = cy + radius * Math.sin(angle);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        if (state.design.neuralGrid) {
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.045)";
+          ctx.lineWidth = 1;
+          const hexR = 54;
+          for (let x = 0; x < width + hexR; x += hexR * 1.5) {
+            for (let y = 0; y < height + hexR; y += hexR * 1.732) {
+              const offsetY = (Math.round(x / (hexR * 1.5)) % 2) * (hexR * 0.866);
+              drawHexagon(x, y + offsetY, hexR);
+            }
+          }
+
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            n.x += n.vx;
+            n.y += n.vy;
+            if (n.x < 0 || n.x > width) n.vx *= -1;
+            if (n.y < 0 || n.y > height) n.vy *= -1;
+
+            for (let j = i + 1; j < nodes.length; j++) {
+              const m = nodes[j];
+              const dx = n.x - m.x;
+              const dy = n.y - m.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist < 150) {
+                ctx.beginPath();
+                ctx.moveTo(n.x, n.y);
+                ctx.lineTo(m.x, m.y);
+                ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 150) * 0.14})`;
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+              }
+            }
+
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = n.color;
+            ctx.globalAlpha = 0.55;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    // =========================================================================
+    // 15. INPUT & ESCAPE UTILITIES
+    // =========================================================================
+    function setupTextareaAutoResize() {
+      const textarea = document.getElementById("prompt-input");
+      if (!textarea) return;
+      textarea.addEventListener("input", function() {
+        this.style.height = "auto";
+        this.style.height = Math.min(this.scrollHeight, 160) + "px";
+      });
+      textarea.addEventListener("keydown", function(e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleSend();
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
