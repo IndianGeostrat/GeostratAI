@@ -2437,7 +2437,7 @@
       </label>
       <p id="local-connection-note" role="status" class="hidden"></p>
       <p id="device-engine-help" class="hidden text-sm opacity-80">Local AI handles chat, images, videos, PowerPoint, code, and websites without a provider API key.</p>
-      <p id="browser-engine-help" class="hidden text-sm opacity-80">Browser AI answers simple text questions on this device. Its first use downloads a model of about 182 MB. Use Gemini or the full Local AI workspace for creative tools.</p>
+      <p id="browser-engine-help" class="hidden text-sm opacity-80">Browser AI calculates on your device and sends factual topics to Wikipedia and Wikidata for sourced answers. Writing and general chat use a model that downloads about 182 MB on first use. Model replies can be wrong.</p>
       <p id="shared-engine-help" class="hidden text-sm opacity-80">This provider is connected through the website.</p>
       <p id="launch-local-chat" class="hidden text-sm opacity-85"><a class="underline" href="http://127.0.0.1:8787/">Open the local chatbot</a>. If it is closed, run <strong>Start Geostrat AI.cmd</strong> from the website folder.</p>
       <ul id="workspace-capabilities" class="workspace-capabilities hidden" aria-label="Local tool availability">
@@ -3940,7 +3940,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         return;
       }
       if (state.browserChat && state.mode === "chat") {
-        input.placeholder = "Ask a simple text question…";
+        input.placeholder = "Ask a question or enter a calculation…";
         return;
       }
       if (state.localFallbackMode) {
@@ -6255,37 +6255,33 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     let phoneLink = "";
     let browserWorker;
 
-    function calculateBrowserAnswer(question) {
-      const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
-      const operands = "(?:-?\\d+(?:\\.\\d+)?|" + words.join("|") + ")";
-      const expression = new RegExp("^(?:(?:what is|calculate|compute|evaluate)\\s+)?(" + operands
-        + ")\\s*(\\+|[-−]|\\*|×|/|÷|plus|minus|times|multiplied by|divided by)\\s*(" + operands + ")\\s*[?？=.]?$", "i");
-      const plain = question.trim().replace(/([?？])\s*(?:give|provide)\s+(?:only\s+)?(?:the answer|the number|a (?:short|one-sentence) answer)[.!]?$/i, "$1");
-      const parts = plain.match(expression);
-      if (!parts) return null;
-      const number = value => words.includes(value.toLowerCase()) ? words.indexOf(value.toLowerCase()) : Number(value);
-      const left = number(parts[1]);
-      const right = number(parts[3]);
-      const operator = parts[2].toLowerCase();
-      if (![left, right].every(Number.isFinite)) return null;
-      let result;
-      if (operator === "+" || operator === "plus") result = left + right;
-      else if (["-", "−", "minus"].includes(operator)) result = left - right;
-      else if (["*", "×", "times", "multiplied by"].includes(operator)) result = left * right;
-      else if (right === 0) return "Division by zero is undefined.";
-      else result = left / right;
-      return Number.isFinite(result) ? String(Number(result.toPrecision(14))) : null;
-    }
-
-    function generateBrowserReply(message, run) {
-      const calculated = calculateBrowserAnswer(message.text);
-      if (calculated !== null) return { text: calculated, model: "Calculator" };
+    async function generateBrowserReply(message, run) {
       const signal = run.controller.signal;
+      if (!message.attachments.length) {
+        const tools = await import("./browser-ai-tools.js?v=1");
+        checkRequestCancellation(signal);
+        const calculated = tools.calculateBrowserAnswer(message.text);
+        if (calculated !== null) return { text: calculated, model: "Calculator" };
+        const question = tools.browserFactQuestion(message.text);
+        if (question) {
+          if (question.topic) {
+            updateDeviceProgress(run, "Checking Wikipedia and Wikidata…");
+            try {
+              const answer = await withRequestTimeout(signal, 8500, requestSignal => tools.lookupBrowserFact(question, requestSignal));
+              if (answer) return answer;
+            } catch {
+              checkRequestCancellation(signal);
+              return { text: "The source lookup is unavailable right now. Please try again in a moment.", isError: true };
+            }
+          }
+          return { text: "I couldn’t verify that answer. Try a more specific topic, such as “What is the capital of West Bengal?”" };
+        }
+      }
       const history = recentDeviceTurns(message, run.session);
       const notes = message.attachments.filter(file => !file.isImage).map(file => file.textContent || "").join("\n").slice(0, 1800);
       const content = [message.text.slice(0, 3200), notes].filter(Boolean).join("\n\n");
       return withRequestTimeout(signal, 240000, requestSignal => new Promise((resolve, reject) => {
-        if (!browserWorker) browserWorker = new Worker(new URL("browser-ai-worker.js", location.href), { type: "module" });
+        if (!browserWorker) browserWorker = new Worker(new URL("browser-ai-worker.js?v=2", location.href), { type: "module" });
         const worker = browserWorker;
         function cleanup() {
           requestSignal.removeEventListener("abort", stop);
@@ -6306,7 +6302,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         }
         if (requestSignal.aborted) return stop();
         requestSignal.addEventListener("abort", stop, { once: true });
-        updateDeviceProgress(run, "Loading Browser AI. The first download is about 182 MB…");
+        updateDeviceProgress(run, "Loading Browser AI. The first model download is about 182 MB…");
         worker.onerror = fail;
         worker.onmessage = ({ data }) => {
           if (data.type === "progress") updateDeviceProgress(run, "Downloading Browser AI… " + data.percent + "%");
@@ -6315,10 +6311,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
           else if (data.type === "error") fail();
           else if (data.type === "done") {
             cleanup();
-            resolve({ text: data.text, model: "SmolLM2-135M-Instruct" });
+            resolve({ text: data.text, model: data.model });
           }
         };
-        worker.postMessage({ messages: [{ role: "system", content: "You are a helpful assistant. Give brief, accurate answers." },
+        worker.postMessage({ messages: [{ role: "system", content: "You are Geostrat AI. Follow the request and give a clear answer. If you are unsure about a fact, say so. You have no live web access. Never invent citations." },
           ...history, { role: "user", content }] });
       }));
     }
