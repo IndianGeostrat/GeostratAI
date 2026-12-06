@@ -6220,7 +6220,31 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     let phoneLink = "";
     let browserWorker;
 
+    function calculateBrowserAnswer(question) {
+      const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+      const operands = "(?:-?\\d+(?:\\.\\d+)?|" + words.join("|") + ")";
+      const expression = new RegExp("^(?:(?:what is|calculate|compute|evaluate)\\s+)?(" + operands
+        + ")\\s*(\\+|[-−]|\\*|×|/|÷|plus|minus|times|multiplied by|divided by)\\s*(" + operands + ")\\s*[?？=.]?$", "i");
+      const plain = question.trim().replace(/([?？])\s*(?:give|provide)\s+(?:only\s+)?(?:the answer|the number|a (?:short|one-sentence) answer)[.!]?$/i, "$1");
+      const parts = plain.match(expression);
+      if (!parts) return null;
+      const number = value => words.includes(value.toLowerCase()) ? words.indexOf(value.toLowerCase()) : Number(value);
+      const left = number(parts[1]);
+      const right = number(parts[3]);
+      const operator = parts[2].toLowerCase();
+      if (![left, right].every(Number.isFinite)) return null;
+      let result;
+      if (operator === "+" || operator === "plus") result = left + right;
+      else if (["-", "−", "minus"].includes(operator)) result = left - right;
+      else if (["*", "×", "times", "multiplied by"].includes(operator)) result = left * right;
+      else if (right === 0) return "Division by zero is undefined.";
+      else result = left / right;
+      return Number.isFinite(result) ? String(Number(result.toPrecision(14))) : null;
+    }
+
     function generateBrowserReply(message, run) {
+      const calculated = calculateBrowserAnswer(message.text);
+      if (calculated !== null) return { text: calculated, model: "Calculator" };
       const signal = run.controller.signal;
       const history = recentDeviceTurns(message, run.session);
       const notes = message.attachments.filter(file => !file.isImage).map(file => file.textContent || "").join("\n").slice(0, 1800);

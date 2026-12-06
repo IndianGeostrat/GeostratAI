@@ -32,7 +32,7 @@ self.addEventListener("message", async ({ data }) => {
       }
     });
     const result = await generate(data.messages, {
-      max_new_tokens: 96, do_sample: false, no_repeat_ngram_size: 3, repetition_penalty: 1.08,
+      max_new_tokens: 96, do_sample: false, repetition_penalty: 1.12,
       return_full_text: false, streamer
     });
     const answer = (text.trim() || (typeof result[0]?.generated_text === "string" && result[0].generated_text.trim()));
