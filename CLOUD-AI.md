@@ -14,6 +14,8 @@ The shared Worker supports text chat, code, websites, and structured Gemini requ
 
 Cloud images and video remain available with a compatible personal Gemini connection. The Local AI workspace also provides creative tools on the computer and through its Wi-Fi QR link.
 
+If a connected cloud provider hits a billing, quota, or availability error during text chat, Geostrat AI can finish the same reply using the connected Local AI workspace or Browser AI. The engine indicator shows which assistant answered. Select the cloud provider again in Engine settings to retry it.
+
 ## Gemini
 
 Select **Google Gemini**, enter your Gemini API key, and apply the settings. You can select the text model and enable Google Search grounding for chat. The Gemini connection also powers cloud image generation, video and audio, slides, and research. Provider access and billing can vary by feature.

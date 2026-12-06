@@ -597,7 +597,7 @@
     .composer-submit { width: 2.3rem; height: 2.3rem; flex: none; border-radius: .61rem; }
     #stop-btn svg { width: .84rem; height: .84rem; fill: currentColor; }
     #send-btn.hidden, #stop-btn.hidden, #enhance-btn.hidden, #toggle-workbench-btn.hidden, #voice-status.hidden,
-    #connect-phone-btn.hidden, #back-to-chat-btn.hidden { display: none; }
+    #connect-phone-btn.hidden, #back-to-chat-btn.hidden, #open-full-local-btn.hidden { display: none; }
     #toggle-workbench-btn[aria-expanded="true"] { color: var(--text-primary); background: var(--ui-selection); }
     .composer-note {
       display: flex; justify-content: center; align-items: center; gap: .48rem; padding-top: .48rem;
@@ -1738,6 +1738,7 @@
         <details class="ui-popover popover-end header-more">
           <summary class="ui-icon" title="More workspace actions" aria-label="More workspace actions"><i data-lucide="ellipsis"></i></summary>
           <div class="ui-popover-card" aria-label="Workspace actions">
+            <button id="open-full-local-btn" type="button" class="hidden" onclick="openLocalDeviceDialog()" aria-haspopup="dialog"><i data-lucide="monitor"></i><span>Open full Local AI</span></button>
             <button type="button" onclick="toggleDesignStudio(true)"><i data-lucide="palette"></i><span data-i18n="uiAppearance">Appearance</span></button>
             <button type="button" onclick="openPromptLibrary()"><i data-lucide="bookmark"></i><span>Prompt library</span></button>
             <button type="button" aria-haspopup="dialog" onclick="openBrainGames(this)"><i data-lucide="brain-circuit"></i><span>Brain Games</span></button>
@@ -3579,6 +3580,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       document.getElementById("desktop-setup-modal").addEventListener("cancel", () => engineCheck?.abort());
       if (LOCAL_CHAT_PAGE || HOSTED_WORKSPACE || DEVICE_ACCESS_PAGE) window.addEventListener("hashchange", restoreLocalEntry);
       document.getElementById("connect-phone-btn").classList.toggle("hidden", !LOCAL_CHAT_PAGE);
+      document.getElementById("open-full-local-btn").classList.toggle("hidden", !HOSTED_WORKSPACE || DEVICE_ACCESS_PAGE);
       const browserOption = document.getElementById("browser-engine-option");
       browserOption.hidden = !HOSTED_WORKSPACE || DEVICE_ACCESS_PAGE;
       browserOption.disabled = browserOption.hidden;
@@ -5081,7 +5083,9 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       });
       const data = await result.json().catch(() => null);
       if (result.ok && data) return data;
-      throw new Error(data?.error || "The AI server did not respond. Check its URL and connection.");
+      const error = new Error(data?.error || "The AI server did not respond. Check its URL and connection.");
+      error.status = result.status;
+      throw error;
     }
 
     function describeGenerationError(error, engine = "gemini") {
@@ -5146,6 +5150,44 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       if (state.sharedAi?.models.gemini) return "gemini";
       if (!state.desktopApiKey && hasDeviceAccess() && state.chatProvider !== "gemini") return "device";
       return "gemini";
+    }
+
+    function requestWorkspaceReply(message, run) {
+      const { engine, mode } = message;
+      const signal = run.controller.signal;
+      if (engine === "browser") return generateBrowserReply(message, run);
+      if (engine === "openai" || engine === "claude") {
+        return withRequestTimeout(signal, 90000, requestSignal => generateRelayReply(message, run.session, requestSignal));
+      }
+      if (mode === "presentation" && engine !== "local") {
+        return withRequestTimeout(signal, 240000, requestSignal => generatePresentationReply(message, run, engine, requestSignal));
+      }
+      if (engine === "local") return runLocalTools(message);
+      if (engine === "device") return generateDeviceReply(message, run);
+      if (mode === "video") {
+        return withRequestTimeout(signal, 540000, requestSignal => generateGeminiVideo(message, requestSignal));
+      }
+      return withRequestTimeout(signal, 90000, requestSignal => generateGeminiReply(message, run.session, requestSignal, run));
+    }
+
+    function recoverTextChat(message, error) {
+      const { engine, mode, attachments } = message;
+      const unavailable = [402, 429, 500, 502, 503, 504].includes(error.status)
+        || error.name === "TimeoutError" || error instanceof TypeError;
+      if (!isCloudEngine(engine) || mode !== "chat" || !unavailable || attachments.some(file => file.isImage)) return false;
+
+      const fallback = hasDeviceAccess() && state.localStatus === "ready" ? "device"
+        : HOSTED_WORKSPACE && !DEVICE_ACCESS_PAGE && typeof Worker === "function" ? "browser" : "";
+      if (!fallback) return false;
+      message.engine = fallback;
+      state.localFallbackMode = true;
+      state.deviceChat = fallback === "device";
+      state.browserChat = fallback === "browser";
+      refreshEngineStatus();
+      updateVideoEngineOptions();
+      updateInputPlaceholder();
+      showToast(describeGenerationError(error, engine) + " Continuing with " + ENGINE_LABELS[fallback] + ".");
+      return true;
     }
 
     async function handleSend({ forceLocal = false, localText, preferredEngine } = {}) {
@@ -5238,27 +5280,20 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const start = performance.now();
       try {
         let reply;
-        if (engine === "browser") {
-          reply = await generateBrowserReply(message, run);
-        } else if (engine === "openai" || engine === "claude") {
-          reply = await withRequestTimeout(controller.signal, 90000, signal => generateRelayReply(message, session, signal));
-        } else if (mode === "presentation" && engine !== "local") {
-          reply = await withRequestTimeout(controller.signal, 240000, signal => generatePresentationReply(message, run, engine, signal));
-        }
-        else if (engine === "local") reply = await Promise.resolve().then(() => runLocalTools(message));
-        else if (engine === "device") reply = await generateDeviceReply(message, run);
-        else if (mode === "video") {
-          reply = await withRequestTimeout(controller.signal, 540000, signal => generateGeminiVideo(message, signal));
-        } else {
-          reply = await withRequestTimeout(controller.signal, 90000, signal => generateGeminiReply(message, session, signal, run));
+        try {
+          reply = await requestWorkspaceReply(message, run);
+        } catch (error) {
+          checkRequestCancellation(controller.signal);
+          if (!recoverTextChat(message, error)) throw error;
+          reply = await requestWorkspaceReply(message, run);
         }
         checkRequestCancellation(controller.signal);
-        addReply(session, { ...reply, mode, latencyMs: performance.now() - start, engine });
+        addReply(session, { ...reply, mode, latencyMs: performance.now() - start, engine: message.engine });
         if (getCurrentSession() === session) showReplyArtifact(reply);
       } catch (error) {
         if (!controller.signal.aborted) addReply(session, {
-          text: isCloudEngine(engine) ? describeGenerationError(error, engine) : error.message,
-          engine, mode, isError: true
+          text: isCloudEngine(message.engine) ? describeGenerationError(error, message.engine) : error.message,
+          engine: message.engine, mode, isError: true
         });
       } finally {
         if (state.run === run) {

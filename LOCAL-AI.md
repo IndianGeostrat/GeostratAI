@@ -18,4 +18,4 @@ Each link works once for up to ten minutes. The browser stays paired for twelve 
 
 GitHub Pages supports **Browser AI** for simple text chat on the device you are using. It downloads a small language model on first use. An optional shared cloud service can make Gemini and ChatGPT available from the same page.
 
-For the full Local AI workspace, choose **Open Local AI on this computer** from the connection dialog. For a phone on the same Wi-Fi, scan the QR image under **Connect phone** from the computer’s workspace.
+For the full Local AI workspace, open **More workspace actions**, choose **Open full Local AI**, then select **Open Local AI on this computer**. For a phone on the same Wi-Fi, scan the QR image under **Connect phone** from the computer’s workspace.
