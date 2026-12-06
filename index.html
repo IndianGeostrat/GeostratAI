@@ -818,6 +818,7 @@
       background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: .55rem; font-size: .83rem;
     }
     #desktop-key-btn[data-status="offline"]::before { background: #d87971; }
+    #desktop-key-btn[data-status="connect"]::before { background: #e9b878; }
     #desktop-key-btn[data-status="starting"]::before { background: #e9b878; }
     :root[data-motion]:not([data-motion="off"]) #desktop-key-btn[data-status="starting"]::before { animation: midnight-pulse 1.2s ease-in-out infinite alternate; }
     #local-connection-note { font-size: .82rem; line-height: 1.45; color: var(--text-secondary); }
@@ -887,6 +888,296 @@
       #starter-grid[data-compact="false"] .starter-card:last-child:nth-child(even) { grid-column: auto; }
     }
   </style>
+  <style id="space-loading-style">
+    #startup-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 1.25rem;
+      pointer-events: none;
+      text-align: center;
+      color-scheme: dark;
+      color: #eff6ff;
+      background:
+        radial-gradient(ellipse at 48% 39%, #1a1c41bf 0, transparent 49%),
+        radial-gradient(ellipse at 13% 77%, #0a283d6e 0, transparent 40%),
+        radial-gradient(ellipse at 87% 21%, #2418437a 0, transparent 42%),
+        #050817;
+      transition: opacity .6s cubic-bezier(.26, .19, .46, 1) .16s, visibility 0s linear .76s;
+    }
+    #startup-loader[data-ready="true"] {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .startup-stars, .startup-stars::before, .startup-stars::after {
+      position: absolute;
+      inset: -6%;
+      z-index: -1;
+    }
+    .startup-stars {
+      background: linear-gradient(153deg, transparent 35%, #6270aa15 46%, #6bbfcb09 54%, transparent 69%);
+      mask-image: radial-gradient(ellipse at 50% 44%, black 0 35%, #000a 74%);
+    }
+    .startup-stars::before, .startup-stars::after { content: ""; }
+    .startup-stars::before {
+      background-image:
+        radial-gradient(circle at 17px 31px, #9bbbfab0 0 .65px, transparent 1.35px),
+        radial-gradient(circle at 82px 91px, #bdcbf185 0 .55px, transparent 1.3px),
+        radial-gradient(circle at 146px 54px, #e5d7ff9e 0 .5px, transparent 1.25px);
+      background-size: 177px 149px, 193px 217px, 289px 263px;
+      animation: starfield-drift 22s ease-in-out infinite alternate;
+    }
+    .startup-stars::after {
+      background-image:
+        radial-gradient(circle at 10% 22%, #d0dcff 0 1px, #8b9cfb50 1px, transparent 4px),
+        radial-gradient(circle at 74% 16%, #e4d7ff 0 1px, #b599ff48 1px, transparent 5px),
+        radial-gradient(circle at 87% 52%, #c3feff 0 1px, #90ecff37 1px, transparent 4px),
+        radial-gradient(circle at 22% 68%, #dbf6ff 0 1px, #96d7ff45 1px, transparent 5px),
+        radial-gradient(circle at 66% 77%, #c5cbff 0 1px, #847dfe48 1px, transparent 4px),
+        radial-gradient(circle at 36% 15%, #cdfcff 0 .8px, transparent 3px);
+      animation: starfield-glimmer 4.8s ease-in-out infinite alternate;
+    }
+    .startup-copy {
+      display: grid;
+      justify-items: center;
+      width: min(100%, 48rem);
+      gap: .58rem;
+    }
+    .startup-orbital {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: clamp(12.25rem, 47vw, 20.5rem);
+      width: clamp(12.25rem, min(47vw, 48svh), 20.5rem);
+      aspect-ratio: 1;
+      margin-bottom: .42rem;
+    }
+    .startup-orbital::after {
+      content: "";
+      position: absolute;
+      inset: 3%;
+      border: 1px solid #717ea647;
+      border-block-color: #d1d9ff7d;
+      border-radius: 50%;
+      clip-path: polygon(0 0, 38% 0, 38% 11%, 62% 11%, 62% 0, 100% 0, 100% 100%, 64% 100%, 64% 89%, 36% 89%, 36% 100%, 0 100%);
+      animation: orbital-turn 28s linear infinite reverse;
+    }
+    .startup-orbital::before {
+      content: "";
+      position: absolute;
+      inset: -8%;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 38% 57%, #43dff442 0%, transparent 52%),
+        radial-gradient(ellipse at 64% 42%, #a676f658 0%, transparent 56%);
+      filter: blur(18px);
+      animation: starfield-glimmer 5.4s ease-in-out infinite alternate;
+    }
+    .startup-logo {
+      position: relative;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      width: 46%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-radius: 24%;
+      background: linear-gradient(145deg, #202c49, #0b1225 65%) padding-box,
+        conic-gradient(from 200deg, #735fbd, #c2bbf7, #85e8ed, #354c76, #735fbd) border-box;
+      box-shadow: inset 0 0 22px #90bdff20, 0 20px 48px #01040cb0, 0 0 38px #84b9ff3d;
+      animation: startup-logo-float 4.4s cubic-bezier(.45, 0, .55, 1) -.45s infinite alternate;
+    }
+    .startup-logo img {
+      display: block;
+      width: 80%;
+      height: auto;
+      border-radius: 21%;
+      box-shadow: 0 4px 16px #05091899;
+    }
+    .startup-logo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 36%, #d3ffff26 48%, #c6cbff4a 51%, transparent 61%);
+      pointer-events: none;
+      animation: startup-logo-light 4.4s ease-in-out -.7s infinite;
+    }
+    .startup-orbit {
+      position: absolute;
+      inset: 8%;
+      z-index: 3;
+      transform: rotate(var(--inclination, -24deg)) scaleY(var(--incline, .42));
+      border: 1px solid var(--ring, #a1eaff78);
+      border-radius: 50%;
+      box-shadow: inset 0 0 13px var(--trail, #83dcff31), 0 0 15px var(--trail, #83dcff31);
+    }
+    .startup-orbit--far {
+      inset: 2%;
+      z-index: 1;
+      --inclination: 28deg;
+      --incline: .61;
+      --ring: #8f96ff62;
+      --trail: #6864fd30;
+      --satellite: #c9baff;
+      --speed: 5.8s;
+      --orbit-phase: -3s;
+    }
+    .startup-orbit--wide {
+      inset: 0 5%;
+      z-index: 1;
+      --inclination: -38deg;
+      --incline: .76;
+      --ring: #d4d9ff28;
+      --trail: #678cfe15;
+    }
+    .startup-orbit > span {
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      animation: orbital-turn var(--speed, 3.5s) linear var(--orbit-phase, -1.2s) infinite;
+    }
+    .startup-orbit > span::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: .34rem;
+      height: .34rem;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--satellite, #e0fcff);
+      box-shadow: 0 0 6px 2px var(--satellite, #e0fcff), 0 0 20px 5px var(--trail, #83dcff70);
+    }
+    .startup-brand {
+      margin: 0;
+      color: #a7caed;
+      font-size: clamp(.68rem, 2.5vw, .82rem);
+      font-weight: 700;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+    }
+    .startup-title {
+      max-width: 100%;
+      margin: 0;
+      color: #ecf5ff;
+      font-size: clamp(2rem, 6.4vw, 4.35rem);
+      font-weight: 710;
+      line-height: 1.1;
+      letter-spacing: -.055em;
+      text-wrap: balance;
+    }
+    @supports (background-clip: text) {
+      .startup-title {
+        background: linear-gradient(104deg, #ffffff 14%, #d9f9ff 52%, #c3b9ff 94%);
+        background-clip: text;
+        color: transparent;
+      }
+    }
+    .startup-progress {
+      position: relative;
+      width: min(10.8rem, 46vw);
+      height: 2px;
+      overflow: hidden;
+      border-radius: 1rem;
+      margin-top: 1.24rem;
+      background: #343e67;
+    }
+    .startup-progress::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 52%;
+      background: linear-gradient(90deg, transparent, #9beef7 62%, #f2ffff);
+      animation: startup-progress-sweep 1.4s ease-in-out -.54s infinite;
+    }
+    .startup-status {
+      margin: .24rem 0 0;
+      color: #adbbd6;
+      font-size: .82rem;
+      font-weight: 500;
+    }
+
+    @media (max-height: 480px) {
+      .startup-orbital { width: clamp(6rem, 31vh, 10rem); margin-bottom: .12rem; }
+      .startup-progress { margin-top: .68rem; }
+    }
+
+    .response-loading { display: flex; align-items: flex-start; gap: .72rem; }
+    .response-orbit {
+      position: relative;
+      flex: none;
+      width: 1.24rem;
+      aspect-ratio: 1;
+      margin-top: .1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-primary) 0 18%, transparent 30%);
+    }
+    .response-orbit::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid transparent;
+      border-right-color: var(--accent-primary);
+      border-top-color: var(--accent-primary);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-glow);
+      animation: orbital-turn 1.25s linear infinite;
+    }
+
+    @keyframes startup-logo-float {
+      from { transform: perspective(400px) translateY(-4%) rotateX(9deg) rotateY(-12deg) rotateZ(-3deg); }
+      to { transform: perspective(400px) translateY(3%) rotateX(-7deg) rotateY(10deg) rotateZ(2deg); }
+    }
+    @keyframes startup-logo-light {
+      0%, 9% { opacity: .1; transform: translateX(-80%); }
+      42% { opacity: 1; }
+      67%, 100% { opacity: .1; transform: translateX(78%); }
+    }
+    @keyframes orbital-turn { to { transform: rotate(1turn); } }
+    @keyframes starfield-drift {
+      from { transform: translate(-.8%, .5%); opacity: .54; }
+      to { transform: translate(1.4%, -.8%); opacity: .87; }
+    }
+    @keyframes starfield-glimmer {
+      from { opacity: .47; }
+      to { opacity: 1; }
+    }
+    @keyframes startup-progress-sweep {
+      from { transform: translateX(-115%); }
+      to { transform: translateX(205%); }
+    }
+    :root[data-motion="off"] #startup-loader,
+    :root[data-motion="off"] .startup-stars::before,
+    :root[data-motion="off"] .startup-stars::after,
+    :root[data-motion="off"] .startup-orbital::before,
+    :root[data-motion="off"] .startup-orbital::after,
+    :root[data-motion="off"] .startup-logo,
+    :root[data-motion="off"] .startup-logo::after,
+    :root[data-motion="off"] .startup-orbit > span,
+    :root[data-motion="off"] .startup-progress::after,
+    :root[data-motion="off"] .response-orbit::before {
+      animation: none;
+      transition: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #startup-loader,
+      .startup-stars::before,
+      .startup-stars::after,
+      .startup-orbital::before,
+      .startup-orbital::after,
+      .startup-logo,
+      .startup-logo::after,
+      .startup-orbit > span,
+      .startup-progress::after,
+      .response-orbit::before { animation: none; transition: none; }
+    }
+  </style>
   <link rel="icon" type="image/webp" href="data:image/webp;base64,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">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-orange-500/30 selection:text-orange-200">
@@ -901,6 +1192,22 @@
 
   <!-- LAYER 2: INTERACTIVE 3D GEODESIC CONSTELLATION & ORBITAL RADAR CANVAS -->
   <canvas id="neural-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <section id="startup-loader" aria-labelledby="startup-title">
+    <div class="startup-stars" aria-hidden="true"></div>
+    <div class="startup-copy">
+      <div class="startup-orbital" aria-hidden="true">
+        <span class="startup-orbit startup-orbit--wide"></span>
+        <span class="startup-orbit startup-orbit--far"><span></span></span>
+        <span class="startup-logo"><img src="data:image/webp;base64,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" alt="" width="96" height="96" fetchpriority="high"></span>
+        <span class="startup-orbit"><span></span></span>
+      </div>
+      <p class="startup-brand">Geostrat AI</p>
+      <h1 id="startup-title" class="startup-title">Bengal’s first own AI</h1>
+      <div class="startup-progress" aria-hidden="true"></div>
+      <p class="startup-status" role="status">Loading your workspace…</p>
+    </div>
+  </section>
 
   <!-- MAIN APPLICATION SHELL -->
   <div id="app-dropzone" inert data-sidebar-collapsed="false" class="relative z-10 flex w-full overflow-hidden">
@@ -1534,9 +1841,10 @@
       </ul>
       <p id="local-engine-help" class="text-sm opacity-80">Analyze text and CSV files, create templates, and edit previews using this browser.</p>
       <div id="gemini-fields" class="hidden space-y-3">
+        <p id="hosted-engine-help" class="hidden text-sm">Connect your Gemini account to generate from this site. Your key stays in this tab until you close or reload it.</p>
         <p class="text-xs opacity-80">Gemini Video uses Omni Flash and requires eligible API access.</p>
         <label class="text-sm">Gemini API key
-          <input id="desktop-api-key-input" type="password" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
+          <input id="desktop-api-key-input" type="password" placeholder="Paste your API key" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
         </label>
         <p class="text-xs opacity-80">The key stays in memory until you close or reload the page. Gemini receives prompts and attachments sent in this mode. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-orange-400 underline">Get an API key</a></p>
         <label class="text-sm">Text model
@@ -1544,7 +1852,8 @@
         </label>
         <label class="text-sm"><input id="grounding-input" type="checkbox">Use Google Search in chat</label>
       </div>
-      <button type="submit" class="accent-btn px-4 py-2 rounded-xl font-semibold text-sm">Apply settings</button>
+      <p id="engine-connect-status" class="hidden text-sm" role="status"></p>
+      <button id="engine-apply-btn" type="submit" class="accent-btn px-4 py-2 rounded-xl font-semibold text-sm">Apply settings</button>
     </form>
   </dialog>
 
@@ -2216,6 +2525,8 @@ License: MIT
     const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
     const LOCAL_CHAT_URL = "http://127.0.0.1:8787/";
     const LOCAL_CHAT_PAGE = location.origin === new URL(LOCAL_CHAT_URL).origin;
+    const HOSTED_WORKSPACE = location.protocol === "https:" && !LOCAL_CHAT_PAGE;
+    const BROWSER_TEXT_MODEL = "gemini-3.1-flash-lite";
     const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image";
     const APP_SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
     const MODE_NAMES = ["chat", "image", "web", "code", "research", "video", "presentation"];
@@ -2563,9 +2874,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       run: null, isGenerating: false, workbenchOpen: false, workbenchType: "web",
       latestWebCode: "", latestCodeSnippet: "", latestCodeLang: "javascript",
       latestResearchData: null, generatedImages: [], generatedVideos: [], currentDeck: null, deckSlideIndex: 0, localCapabilities: null, localStatus: "starting", localStatusMessage: "", desktopApiKey: "",
-      localFallbackMode: true, deviceChat: LOCAL_CHAT_PAGE, geminiModel: DEFAULT_GEMINI_MODEL, grounding: false,
+      localFallbackMode: true, deviceChat: LOCAL_CHAT_PAGE, geminiModel: HOSTED_WORKSPACE ? BROWSER_TEXT_MODEL : DEFAULT_GEMINI_MODEL, grounding: false,
       profile: "", design: { ...DEFAULT_DESIGN }
     };
+    let engineCheck;
     let workspaceDb;
     let saveTimer;
     let fileIntent;
@@ -2616,6 +2928,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       refreshIcons();
       document.getElementById("app-dropzone").inert = false;
       document.getElementById("engine-choice").options[0].disabled = !LOCAL_CHAT_PAGE;
+      document.getElementById("desktop-setup-modal").addEventListener("cancel", () => engineCheck?.abort());
       if (LOCAL_CHAT_PAGE) {
         restoreQuestionFromLink();
         window.addEventListener("hashchange", restoreQuestionFromLink);
@@ -2623,6 +2936,11 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         setInterval(() => { if (!document.hidden) checkLocalAvailability(); }, 9000);
         document.addEventListener("visibilitychange", () => { if (!document.hidden) checkLocalAvailability(); });
       }
+      const startup = document.getElementById("startup-loader");
+      startup.setAttribute("aria-hidden", "true");
+      startup.addEventListener("transitionend", () => { startup.hidden = true; }, { once: true });
+      startup.dataset.ready = "true";
+      if (reducedMotion.matches || state.design.motion === "off") startup.hidden = true;
     });
 
     window.addEventListener("pagehide", () => {
@@ -2666,7 +2984,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         state.lang = LOCAL_UI[saved.lang] ? saved.lang : "en";
         state.reasoning = saved.reasoning || state.reasoning;
         state.persona = saved.persona || state.persona;
-        state.geminiModel = saved.geminiModel || DEFAULT_GEMINI_MODEL;
+        state.geminiModel = saved.geminiModel || state.geminiModel;
         state.grounding = Boolean(saved.grounding);
         const design = saved.design;
         const wasOriginalDefault = design?.theme === "geostrat" && design.bgScene === "aurora-geodesic"
@@ -3644,8 +3962,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
 
         if (msg.isLoading) {
           bodyHtml = `
-            <div class="flex items-start gap-2.5 py-1 text-sm">
-              <div class="flex-shrink-0 w-4 h-4 rounded-full border-2 border-t-transparent animate-spin" style="border-right-color:var(--accent-primary);border-bottom-color:var(--accent-primary);border-left-color:var(--accent-primary)"></div>
+            <div class="response-loading py-1 text-sm">
+              <span class="response-orbit" aria-hidden="true"></span>
               <div data-device-progress class="message-progress${msg.mode === "chat" ? " markdown-body" : " whitespace-pre-wrap"}" dir="auto">
                 ${msg.mode === "chat" ? renderSafeMarkdown(msg.text || "Preparing a response…") : escapeHtml(msg.text || "Preparing a response…")}
               </div>
@@ -3937,6 +4255,24 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     // =========================================================================
     // 9. GEMINI API INTEGRATION (VISION + SEARCH + IMAGE + WEB + CODE + DATA LAB)
     // =========================================================================
+    function checkRequestCancellation(signal) {
+      if (signal?.aborted) throw signal.reason || new DOMException("Request stopped.", "AbortError");
+    }
+
+    async function withRequestTimeout(source, duration, request) {
+      const controller = new AbortController();
+      const cancel = () => controller.abort(source.reason);
+      if (source.aborted) cancel();
+      else source.addEventListener("abort", cancel, { once: true });
+      const timer = setTimeout(() => controller.abort(new DOMException("The request timed out.", "TimeoutError")), duration);
+      try {
+        return await request(controller.signal);
+      } finally {
+        clearTimeout(timer);
+        source.removeEventListener("abort", cancel);
+      }
+    }
+
     async function requestGemini(model, payload, signal) {
       const key = state.desktopApiKey;
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -3948,7 +4284,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         if (response.ok) return response.json();
         if (attempt < 2 && [500, 502, 503, 504].includes(response.status)) {
           await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
-          signal?.throwIfAborted();
+          checkRequestCancellation(signal);
           continue;
         }
         const error = new Error(`Gemini returned HTTP ${response.status}.`);
@@ -4018,8 +4354,14 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       if (mode !== state.mode) setMode(mode);
       const fileImport = !input.value.trim() && attachments.some(file => mode === "web"
         ? /\.html$/i.test(file.name) : mode === "code" && codeLanguageForFile(file.name));
+      const browserUtility = forceLocal || fileImport || (mode === "research" && attachments.some(isTabularFile));
+      const textSummary = mode === "chat" && attachments.length > 0 && attachments.every(file => !file.isImage);
+      if (HOSTED_WORKSPACE && !state.desktopApiKey && !browserUtility && !textSummary) {
+        openDesktopSetupModal(true);
+        return;
+      }
       let engine = "gemini";
-      if (forceLocal || fileImport || (mode === "research" && attachments.some(isTabularFile))) engine = "local";
+      if (browserUtility) engine = "local";
       else if (state.localFallbackMode) engine = state.deviceChat && (mode !== "chat" || !attachments.some(file => file.isImage)) ? "device" : "local";
       const message = { role: "user", text, attachments, mode, engine, timestamp: Date.now() };
       if (mode === "code") {
@@ -4073,12 +4415,17 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const start = performance.now();
       try {
         let reply;
-        if (mode === "presentation" && engine !== "local") reply = await generatePresentationReply(message, run, engine);
+        if (mode === "presentation" && engine !== "local") {
+          reply = await withRequestTimeout(controller.signal, 240000, signal => generatePresentationReply(message, run, engine, signal));
+        }
         else if (engine === "local") reply = await Promise.resolve().then(() => runLocalTools(message));
         else if (engine === "device") reply = await generateDeviceReply(message, run);
-        else if (mode === "video") reply = await generateGeminiVideo(message, controller.signal);
-        else reply = await generateGeminiReply(message, session, AbortSignal.any([controller.signal, AbortSignal.timeout(90000)]));
-        controller.signal.throwIfAborted();
+        else if (mode === "video") {
+          reply = await withRequestTimeout(controller.signal, 540000, signal => generateGeminiVideo(message, signal));
+        } else {
+          reply = await withRequestTimeout(controller.signal, 90000, signal => generateGeminiReply(message, session, signal));
+        }
+        checkRequestCancellation(controller.signal);
         addReply(session, { ...reply, mode, latencyMs: performance.now() - start, engine });
         if (getCurrentSession() === session) showReplyArtifact(reply);
       } catch (error) {
@@ -4456,6 +4803,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
 
     function localWorkspaceLink(message, label) {
       if (LOCAL_CHAT_PAGE) return { text: "Switch to **Local AI** in Engine settings to generate from this prompt." };
+      if (HOSTED_WORKSPACE) return { text: "Use **Connect AI** in the header to generate this on the published site." };
       const params = new URLSearchParams({ ask: message.text.slice(0, 8000), mode: message.mode });
       return { text: "[" + label + "](<" + LOCAL_CHAT_URL + "#" + params + ">). If the workspace is closed, run **Start Geostrat AI.cmd** from this folder." };
     }
@@ -4643,8 +4991,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       }
     }
 
-    async function generateGeminiVideo(message, cancel) {
-      const signal = AbortSignal.any([cancel, AbortSignal.timeout(540000)]);
+    async function generateGeminiVideo(message, signal) {
       const reference = videoReference(message);
       const prompt = message.text;
       const input = reference ? [
@@ -4784,8 +5131,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       return { title, subtitle, slides, palette: Object.hasOwn(DECK_PALETTES, palette) ? palette : "midnight" };
     }
 
-    async function generatePresentationReply(message, run, engine) {
-      const signal = AbortSignal.any([run.controller.signal, AbortSignal.timeout(240000)]);
+    async function generatePresentationReply(message, run, engine, signal) {
       const instructions = presentationRequest(message, run);
       let text;
       if (engine === "device") {
@@ -5136,10 +5482,13 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     // =========================================================================
     // 11. DESKTOP SETUP MODAL & CLEAN STANDALONE DOWNLOAD
     // =========================================================================
-    function openDesktopSetupModal() {
+    function openDesktopSetupModal(resumePrompt = false) {
       if (state.isGenerating) return showToast("Stop the current response before changing engines.");
       const dialog = document.getElementById("desktop-setup-modal");
-      document.getElementById("engine-choice").value = state.deviceChat ? "device" : state.localFallbackMode ? "local" : "gemini";
+      dialog.dataset.resumePrompt = String(resumePrompt);
+      const chooseGemini = resumePrompt || (HOSTED_WORKSPACE && !state.desktopApiKey);
+      document.getElementById("engine-choice").value = chooseGemini ? "gemini" : state.deviceChat ? "device" : state.localFallbackMode ? "local" : "gemini";
+      setEngineConnectStatus("");
       document.getElementById("desktop-api-key-input").value = state.desktopApiKey;
       document.getElementById("gemini-model-input").value = state.geminiModel;
       document.getElementById("grounding-input").checked = state.grounding;
@@ -5149,6 +5498,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
 
     function closeDesktopSetupModal() {
       const dialog = document.getElementById("desktop-setup-modal");
+      engineCheck?.abort();
       if (dialog.open) dialog.close();
     }
 
@@ -5158,7 +5508,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const device = document.getElementById("engine-choice").value === "device";
       document.getElementById("device-engine-help").classList.toggle("hidden", !device);
       document.getElementById("local-engine-help").classList.toggle("hidden", isLive || device);
-      document.getElementById("launch-local-chat").classList.toggle("hidden", isLive || LOCAL_CHAT_PAGE);
+      document.getElementById("launch-local-chat").classList.toggle("hidden", isLive || LOCAL_CHAT_PAGE || HOSTED_WORKSPACE);
+      document.getElementById("hosted-engine-help").classList.toggle("hidden", !isLive || !HOSTED_WORKSPACE);
+      const resumePrompt = document.getElementById("desktop-setup-modal").dataset.resumePrompt === "true";
+      document.getElementById("engine-apply-btn").textContent = isLive && resumePrompt ? "Connect and send" : "Apply settings";
       const note = document.getElementById("local-connection-note");
       note.textContent = state.localStatusMessage || (state.localStatus === "ready" ? "Local model connected." : "Connecting to the local model…");
       note.classList.toggle("hidden", !device);
@@ -5170,16 +5523,62 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       document.getElementById("desktop-api-key-input").required = isLive;
     }
 
-    function saveEngineSettings(event) {
+    function setEngineConnectStatus(message) {
+      const status = document.getElementById("engine-connect-status");
+      status.textContent = message;
+      status.classList.toggle("hidden", !message);
+    }
+
+    async function saveEngineSettings(event) {
       event.preventDefault();
+      if (engineCheck) return;
       const isLive = document.getElementById("engine-choice").value === "gemini";
       const field = document.getElementById("desktop-api-key-input");
       const key = field.value.trim();
       if (isLive && !key) return field.focus();
+      const model = document.getElementById("gemini-model-input").value.trim() || state.geminiModel;
+      const dialog = document.getElementById("desktop-setup-modal");
+      const resumePrompt = isLive && dialog.dataset.resumePrompt === "true";
+      if (HOSTED_WORKSPACE && isLive && (key !== state.desktopApiKey || model !== state.geminiModel)) {
+        const controller = new AbortController();
+        const submit = document.getElementById("engine-apply-btn");
+        engineCheck = controller;
+        submit.disabled = true;
+        setEngineConnectStatus("Checking Gemini access…");
+        try {
+          const info = await withRequestTimeout(controller.signal, 12000, async signal => {
+            const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model), {
+              headers: { "x-goog-api-key": key }, signal
+            });
+            if (!response.ok) {
+              const error = new Error();
+              error.status = response.status;
+              throw error;
+            }
+            return response.json();
+          });
+          if (!info.supportedGenerationMethods?.includes("generateContent")) {
+            setEngineConnectStatus("Choose a Gemini model that supports text generation.");
+            return;
+          }
+          if (!dialog.open || controller.signal.aborted) return;
+          if (document.getElementById("engine-choice").value !== "gemini" || field.value.trim() !== key
+            || (document.getElementById("gemini-model-input").value.trim() || state.geminiModel) !== model) {
+            setEngineConnectStatus("");
+            return;
+          }
+        } catch (error) {
+          if (dialog.open && !controller.signal.aborted) setEngineConnectStatus(describeGenerationError(error));
+          return;
+        } finally {
+          engineCheck = undefined;
+          submit.disabled = false;
+        }
+      }
       state.desktopApiKey = isLive ? key : "";
       state.localFallbackMode = !isLive;
       state.deviceChat = LOCAL_CHAT_PAGE && document.getElementById("engine-choice").value === "device";
-      state.geminiModel = document.getElementById("gemini-model-input").value.trim() || DEFAULT_GEMINI_MODEL;
+      state.geminiModel = model;
       state.grounding = document.getElementById("grounding-input").checked;
       closeDesktopSetupModal();
       field.value = "";
@@ -5188,6 +5587,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       updateInputPlaceholder();
       renderStarterCards();
       saveWorkspace();
+      if (resumePrompt) handleSend();
     }
 
 
@@ -5209,7 +5609,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     }
 
     function waitForRetry(delay, signal) {
-      signal.throwIfAborted();
+      checkRequestCancellation(signal);
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
           signal.removeEventListener("abort", stop);
@@ -5247,10 +5647,12 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     function refreshEngineStatus() {
       const ui = LOCAL_UI[state.lang];
       const localLabel = { en: "Local AI", bn: "লোকাল এআই", hi: "स्थानीय एआई" }[state.lang];
-      const status = state.deviceChat ? state.localStatus : "ready";
+      const needsKey = HOSTED_WORKSPACE && !state.desktopApiKey;
+      const connectLabel = { en: "Connect AI", bn: "এআই সংযুক্ত করুন", hi: "एआई कनेक्ट करें" };
+      const status = state.deviceChat ? state.localStatus : needsKey ? "connect" : "ready";
       const label = state.deviceChat
         ? (status === "starting" ? "Starting AI" : status === "offline" ? "AI offline" : localLabel)
-        : state.localFallbackMode ? ui.local : "Gemini";
+        : needsKey ? connectLabel[state.lang] : state.localFallbackMode ? ui.local : "Gemini";
       const button = document.getElementById("desktop-key-btn");
       document.getElementById("desktop-key-label").textContent = label;
       document.getElementById("local-connection-note").textContent = state.localStatusMessage || (status === "ready" ? "Local model connected." : "Connecting to the local model…");
