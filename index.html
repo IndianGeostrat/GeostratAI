@@ -1574,6 +1574,7 @@
     #project-details > :not(:last-child) { margin-bottom: .47rem; }
     #compare-input { display: block; min-height: 5rem; resize: vertical; margin-top: .35rem; }
     .compare-models label { font-size: .81rem; font-weight: 650; }
+    .compare-models select { margin: .24rem 0 .42rem; }
     .compare-models input { margin-top: .24rem; min-width: 0; }
     .compare-card {
       min-width: 0; border: 1px solid var(--border-color); border-radius: .65rem; padding: .7rem; background: var(--bg-surface);
@@ -2304,14 +2305,28 @@
       <form method="dialog"><button class="ui-icon" aria-label="Close Compare"><i data-lucide="x"></i></button></form>
     </header>
     <form class="hub-content" id="compare-form" onsubmit="compareModels(event)">
-      <p class="hub-hint">Send one prompt to two Gemini models and read their replies together.</p>
+      <p class="hub-hint">Send the same prompt to two models and read their replies together.</p>
       <div class="hub-toolbar" id="compare-connect" hidden>
-        <button type="button" class="hub-button" onclick="connectForCompare()"><i data-lucide="settings-2"></i>Connect Gemini</button>
-        <span class="hub-meta">Requires a Gemini API key with access to both models.</span>
+        <button type="button" class="hub-button" onclick="connectForCompare()"><i data-lucide="settings-2"></i><span id="compare-connect-label">Connect Gemini</span></button>
+        <span class="hub-meta" id="compare-connect-note"></span>
       </div>
       <div class="hub-grid compare-models">
-        <label>First model <input id="compare-model-first" list="compare-suggested" maxlength="80" value="gemini-3.1-flash-lite" required spellcheck="false"></label>
-        <label>Second model <input id="compare-model-second" list="compare-suggested" maxlength="80" value="gemini-3.8-flash" required spellcheck="false"></label>
+        <div>
+          <label>First provider
+            <select id="compare-provider-first" onchange="updateCompareControls()">
+              <option value="gemini">Gemini</option><option value="openai">ChatGPT</option><option value="claude">Claude</option>
+            </select>
+          </label>
+          <label id="compare-label-first">First Gemini model <input id="compare-model-first" list="compare-suggested" maxlength="80" value="gemini-3.1-flash-lite" required spellcheck="false"></label>
+        </div>
+        <div>
+          <label>Second provider
+            <select id="compare-provider-second" onchange="updateCompareControls()">
+              <option value="gemini">Gemini</option><option value="openai">ChatGPT</option><option value="claude">Claude</option>
+            </select>
+          </label>
+          <label id="compare-label-second">Second Gemini model <input id="compare-model-second" list="compare-suggested" maxlength="80" value="gemini-3.8-flash" required spellcheck="false"></label>
+        </div>
         <datalist id="compare-suggested">
           <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option>
           <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
@@ -2408,6 +2423,8 @@
           <option value="device">Local AI</option>
           <option value="local">Local tools</option>
           <option value="gemini">Google Gemini</option>
+          <option value="openai">ChatGPT (OpenAI)</option>
+          <option value="claude">Claude (Anthropic)</option>
         </select>
       </label>
       <p id="local-connection-note" role="status" class="hidden"></p>
@@ -2430,6 +2447,19 @@
           <input id="gemini-model-input" type="text" value="gemini-3.8-flash" pattern="[a-zA-Z0-9._-]+" maxlength="80" spellcheck="false">
         </label>
         <label class="text-sm"><input id="grounding-input" type="checkbox">Use Google Search in chat</label>
+      </div>
+      <div id="cloud-fields" class="hidden space-y-3">
+        <p class="text-sm" id="cloud-engine-help">Use an AI server configured with the selected provider’s API key.</p>
+        <div id="cloud-hosted-fields" class="space-y-3">
+          <label class="text-sm">AI server URL
+            <input id="cloud-url-input" type="url" placeholder="https://your-ai-server.example" spellcheck="false" enterkeyhint="next">
+          </label>
+          <label class="text-sm">AI server access token
+            <input id="cloud-token-input" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+          </label>
+        </div>
+        <p class="text-xs opacity-80">The access token stays in this tab. The server keeps the provider’s API key. Gemini powers cloud image and video generation.</p>
+        <a class="text-sm underline" href="https://github.com/IndianGeostrat/GeostratAI/blob/main/CLOUD-AI.md" target="_blank" rel="noopener noreferrer">AI server setup</a>
       </div>
       <p id="engine-connect-status" class="hidden text-sm" role="status"></p>
       <button id="engine-apply-btn" type="submit" class="accent-btn px-4 py-2 rounded-xl font-semibold text-sm">Apply settings</button>
@@ -3107,6 +3137,7 @@ License: MIT
     const HOSTED_WORKSPACE = location.protocol === "https:" && !LOCAL_CHAT_PAGE;
     const BROWSER_TEXT_MODEL = "gemini-3.1-flash-lite";
     const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image";
+    const ENGINE_LABELS = { gemini: "Gemini", openai: "ChatGPT", claude: "Claude", device: "Local AI", local: "Local tools" };
     const APP_SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
     const MODE_NAMES = ["chat", "image", "web", "code", "research", "video", "presentation"];
     const LOCAL_UI = {
@@ -3460,6 +3491,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       latestWebCode: "", latestCodeSnippet: "", latestCodeLang: "javascript",
       latestResearchData: null, generatedImages: [], generatedVideos: [], currentDeck: null, deckSlideIndex: 0, localCapabilities: null, localStatus: "starting", localStatusMessage: "", desktopApiKey: "",
       localFallbackMode: true, deviceChat: LOCAL_CHAT_PAGE, geminiModel: HOSTED_WORKSPACE ? BROWSER_TEXT_MODEL : DEFAULT_GEMINI_MODEL, grounding: false,
+      chatProvider: "gemini", cloudRelay: { origin: "", token: "", models: {} },
       profile: "", design: { ...DEFAULT_DESIGN }
     };
     let engineCheck;
@@ -3580,6 +3612,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         state.reasoning = saved.reasoning || state.reasoning;
         state.persona = saved.persona || state.persona;
         state.geminiModel = saved.geminiModel || state.geminiModel;
+        if (isCloudEngine(saved.chatProvider)) state.chatProvider = saved.chatProvider;
+        state.cloudRelay.origin = cloudOrigin(saved.cloudRelayOrigin);
         state.grounding = Boolean(saved.grounding);
         const design = saved.design;
         const wasOriginalDefault = design?.theme === "geostrat" && design.bgScene === "aurora-geodesic"
@@ -3620,7 +3654,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         transaction.objectStore("workspace").put({
           sessions: state.sessions, currentSessionId: state.currentSessionId, savedPrompts: state.savedPrompts, projects: state.projects,
           lang: state.lang, persona: state.persona, reasoning: state.reasoning, profile: state.profile,
-          design: state.design, appearanceVersion: 1, geminiModel: state.geminiModel, grounding: state.grounding
+          design: state.design, appearanceVersion: 1, geminiModel: state.geminiModel, grounding: state.grounding,
+          chatProvider: state.chatProvider, cloudRelayOrigin: state.cloudRelay.origin
         }, "current");
       } catch {
         failure();
@@ -4610,7 +4645,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         ` : "";
 
         const wordCount = (msg.text || "").trim().split(/\s+/).filter(Boolean).length;
-        const telemetryStr = msg.latencyMs ? `${(msg.latencyMs / 1000).toFixed(2)}s • ${wordCount} words` : `${wordCount} words`;
+        const telemetryStr = [ENGINE_LABELS[msg.engine], msg.latencyMs ? (msg.latencyMs / 1000).toFixed(2) + "s" : "", wordCount + " words"].filter(Boolean).join(" • ");
 
         const actionsHtml = !msg.isLoading ? `
           <div class="message-actions flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -4714,14 +4749,16 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         openDesktopSetupModal();
         return showToast("Choose Local AI chat to regenerate this answer.");
       }
-      if (reply?.engine === "gemini" && state.localFallbackMode) {
-        openDesktopSetupModal();
-        return showToast("Connect Gemini to regenerate this response.");
+      if (isCloudEngine(reply?.engine) && !hasCloudConnection(reply.engine)) {
+        return openDesktopSetupModal(false, reply.engine);
       }
       if (aiMsgIndex < session.messages.length - 1 && !confirm("Regenerate this turn and remove the messages that follow it?")) return;
       loadTurnIntoComposer(session, userMessage, prevUserIndex);
       const useUtility = reply?.engine === "local" && (!state.deviceChat || userMessage.localText || (userMessage.mode === "research" && userMessage.attachments?.some(isTabularFile)));
-      handleSend({ forceLocal: Boolean(useUtility), localText: userMessage.localText });
+      handleSend({
+        forceLocal: Boolean(useUtility), localText: userMessage.localText,
+        preferredEngine: isCloudEngine(reply?.engine) ? reply.engine : undefined
+      });
     }
 
     function loadTurnIntoComposer(session, message, index) {
@@ -4827,7 +4864,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       if (!session?.messages.length) return showToast("This conversation has no messages to export.");
       let markdown = "# " + session.title.replace(/[\r\n]+/g, " ") + "\n\n";
       for (const message of session.messages) {
-        const role = message.role === "user" ? "You" : message.engine === "gemini" ? "Gemini" : message.engine === "device" ? "Local AI" : "Local tools";
+        const role = message.role === "user" ? "You" : ENGINE_LABELS[message.engine] || "Geostrat AI";
         markdown += `## ${role}\n\n${message.text}\n\n`;
         if (message.attachments?.length) markdown += "Files: " + message.attachments.map(file => file.name).join(", ") + "\n\n";
       }
@@ -4905,7 +4942,41 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       throw new Error(reason ? `Gemini did not return text (${reason}).` : "Gemini returned an empty response.");
     }
 
-    function describeGenerationError(error) {
+    function isCloudEngine(engine) {
+      return engine === "gemini" || engine === "openai" || engine === "claude";
+    }
+
+    function hasCloudConnection(engine) {
+      return engine === "gemini" ? Boolean(state.desktopApiKey) : Boolean(state.cloudRelay.models[engine]);
+    }
+
+    function cloudOrigin(value) {
+      try {
+        const url = new URL(value);
+        if (url.protocol === "https:" && !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash) {
+          return url.origin;
+        }
+      } catch {}
+      return "";
+    }
+
+    async function relayPost(route, payload, connection, signal) {
+      const result = await fetch(connection.origin + "/api/cloud/" + route, {
+        method: "POST", credentials: "omit", redirect: "error",
+        headers: { "Content-Type": "application/json", ...(connection.token && { Authorization: "Bearer " + connection.token }) },
+        body: JSON.stringify(payload), signal
+      });
+      const data = await result.json().catch(() => null);
+      if (result.ok && data) return data;
+      throw new Error(data?.error || "The AI server did not respond. Check its URL and connection.");
+    }
+
+    function describeGenerationError(error, engine = "gemini") {
+      if (engine !== "gemini") {
+        if (error.name === "TimeoutError") return ENGINE_LABELS[engine] + " took too long to respond.";
+        if (error instanceof TypeError) return "Could not reach the AI server. Check its URL and connection.";
+        return error.message || "The AI server could not complete the request.";
+      }
       if ([401, 403].includes(error.status)) return "Gemini rejected the API key or denied access. Check Engine settings and your project permissions.";
       if (error.status === 400) return "Gemini rejected this request. Check the configured model, API key, and attached files in Engine settings.";
       if (error.status === 404) return "The Gemini model is unavailable for this key. Choose another text model in Engine settings.";
@@ -4946,7 +5017,17 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       return { cleanText, followUps };
     }
 
-    async function handleSend({ forceLocal = false, localText } = {}) {
+    function workspaceEngine(mode, attachments, browserUtility) {
+      if (browserUtility) return "local";
+      if (state.localFallbackMode) {
+        return state.deviceChat && (mode !== "chat" || !attachments.some(file => file.isImage)) ? "device" : "local";
+      }
+      if (mode === "chat" || mode === "code" || mode === "web") return state.chatProvider;
+      if (!state.desktopApiKey && LOCAL_CHAT_PAGE && state.chatProvider !== "gemini") return "device";
+      return "gemini";
+    }
+
+    async function handleSend({ forceLocal = false, localText, preferredEngine } = {}) {
       if (state.isGenerating) return showToast("A response is already in progress.");
       const input = document.getElementById("prompt-input");
       const attachments = state.pendingAttachments.slice();
@@ -4959,13 +5040,16 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         ? /\.html$/i.test(file.name) : mode === "code" && codeLanguageForFile(file.name));
       const browserUtility = forceLocal || fileImport || (mode === "research" && attachments.some(isTabularFile));
       const textSummary = mode === "chat" && attachments.length > 0 && attachments.every(file => !file.isImage);
-      if (HOSTED_WORKSPACE && !state.desktopApiKey && !browserUtility && !textSummary) {
-        openDesktopSetupModal(true);
+      const engine = preferredEngine || workspaceEngine(mode, attachments, browserUtility);
+      if (isCloudEngine(engine) && !hasCloudConnection(engine)) {
+        openDesktopSetupModal(true, engine, engine !== state.chatProvider);
         return;
       }
-      let engine = "gemini";
-      if (browserUtility) engine = "local";
-      else if (state.localFallbackMode) engine = state.deviceChat && (mode !== "chat" || !attachments.some(file => file.isImage)) ? "device" : "local";
+      if (HOSTED_WORKSPACE && engine === "local" && !browserUtility && !textSummary) {
+        const selected = ["chat", "code", "web"].includes(mode) ? state.chatProvider : "gemini";
+        openDesktopSetupModal(true, selected);
+        return;
+      }
       const message = { role: "user", text, attachments, mode, engine, timestamp: Date.now() };
       if (mode === "code") {
         const selected = document.getElementById("code-lang-select").value;
@@ -5009,7 +5093,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         : mode === "code" ? document.getElementById("code-lab-buffer").value : "";
       const run = {
         session, controller, source, presentation: state.currentDeck,
-        loading: { id: newWorkspaceId("answer"), role: "assistant", isLoading: true, mode, text: { local: "Working locally…", device: progressText[mode], gemini: "Waiting for Gemini…" }[engine] }
+        loading: {
+          id: newWorkspaceId("answer"), role: "assistant", isLoading: true, mode,
+          text: engine === "local" ? "Working locally…" : engine === "device" ? progressText[mode] : "Waiting for " + ENGINE_LABELS[engine] + "…"
+        }
       };
       state.run = run;
       setBusy(true);
@@ -5018,7 +5105,9 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const start = performance.now();
       try {
         let reply;
-        if (mode === "presentation" && engine !== "local") {
+        if (engine === "openai" || engine === "claude") {
+          reply = await withRequestTimeout(controller.signal, 90000, signal => generateRelayReply(message, session, signal));
+        } else if (mode === "presentation" && engine !== "local") {
           reply = await withRequestTimeout(controller.signal, 240000, signal => generatePresentationReply(message, run, engine, signal));
         }
         else if (engine === "local") reply = await Promise.resolve().then(() => runLocalTools(message));
@@ -5033,7 +5122,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         if (getCurrentSession() === session) showReplyArtifact(reply);
       } catch (error) {
         if (!controller.signal.aborted) addReply(session, {
-          text: engine === "gemini" ? describeGenerationError(error) : error.message,
+          text: isCloudEngine(engine) ? describeGenerationError(error, engine) : error.message,
           engine, mode, isError: true
         });
       } finally {
@@ -5096,8 +5185,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       return parts;
     }
 
-    async function generateGeminiReply(message, session, signal) {
-      const { mode, text, attachments } = message;
+    function cloudTextInstructions(mode) {
       const language = { en: "English", bn: "Bengali", hi: "Hindi" }[state.lang];
       const depth = { fast: "Be concise and clear.", deep: "Give a thorough explanation with evidence and limitations.", executive: "Lead with findings and practical implications." }[state.reasoning];
       const instructions = {
@@ -5106,6 +5194,25 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         code: `Explain the solution in ${language} and return a primary fenced code block. Requested language: ${document.getElementById("code-lang-select").value}. For JavaScript, include sample console output calls.`,
         research: `Write in ${language}. Separate measured figures from estimates, disclose assumptions and include source details if available. Omit figures you cannot substantiate.`
       };
+      return instructions[mode];
+    }
+
+    async function generateRelayReply(message, session, signal) {
+      const { mode, attachments, text, engine } = message;
+      const parts = buildUserParts(text, attachments);
+      const images = parts.slice(1).map(part => part.inlineData);
+      if (parts[0].text.length > 24000 || images.length > 3 || images.reduce((size, image) => size + image.data.length, 0) > 6_900_000) {
+        throw new Error("Use a shorter prompt or up to three images under 5 MB combined.");
+      }
+      const reply = await relayPost("chat", {
+        provider: engine, text: parts[0].text, instructions: cloudTextInstructions(mode),
+        history: mode === "chat" ? remoteChatHistory(session, message) : [], images
+      }, state.cloudRelay, signal);
+      return { ...formatCloudReply(reply.text), model: reply.model };
+    }
+
+    async function generateGeminiReply(message, session, signal) {
+      const { mode, text, attachments } = message;
       if (mode === "image") {
         const style = document.getElementById("image-style-select").value;
         const aspectRatio = document.getElementById("image-aspect-select").value;
@@ -5120,9 +5227,11 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         return { text: `Generated a ${aspectRatio} image.`, imageUrl: `data:${image.mimeType};base64,${image.data}`, prompt: text, style, time: new Date().toLocaleTimeString() };
       }
 
-      const contents = mode === "chat" ? geminiHistory(session, message) : [];
+      const contents = mode === "chat" ? remoteChatHistory(session, message).map(turn => ({
+        role: turn.role === "user" ? "user" : "model", parts: [{ text: turn.text }]
+      })) : [];
       contents.push({ role: "user", parts: buildUserParts(text, attachments) });
-      const payload = { contents, systemInstruction: { parts: [{ text: instructions[mode] }] } };
+      const payload = { contents, systemInstruction: { parts: [{ text: cloudTextInstructions(mode) }] } };
       if (mode === "chat" && state.grounding) payload.tools = [{ google_search: {} }];
       if (mode === "research") {
         const string = { type: "STRING" };
@@ -5146,10 +5255,14 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         const findings = data.keyInsights.map(item => "- " + item).join("\n");
         return { text: `## ${data.title}\n\n${data.executiveSummary}\n\n${findings}`, researchData: data };
       }
-      let { cleanText, followUps } = extractFollowUps(answer);
       const candidates = result.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
       const sources = [...new Map(candidates.filter(chunk => /^https?:\/\//i.test(chunk.web?.uri))
         .map(chunk => [chunk.web.uri, chunk.web.title || chunk.web.uri])).entries()].slice(0, 8);
+      return { ...formatCloudReply(answer, sources), model: state.geminiModel };
+    }
+
+    function formatCloudReply(answer, sources = []) {
+      let { cleanText, followUps } = extractFollowUps(answer);
       if (sources.length) {
         cleanText += "\n\n### Sources\n" + sources.map(([url, title]) =>
           `- [${title.replace(/[\[\]\r\n]/g, " ")}](<${url.replace(/[<>\s]/g, "")}>)`).join("\n");
@@ -5708,9 +5821,30 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     const compareResults = document.getElementById("compare-results");
     let compareRun;
 
+    function compareSelections() {
+      return ["first", "second"].map(position => {
+        const provider = document.getElementById("compare-provider-" + position).value;
+        const input = document.getElementById("compare-model-" + position);
+        return { provider, input, position, model: provider === "gemini" ? input.value.trim() : state.cloudRelay.models[provider] };
+      });
+    }
+
     function updateCompareControls() {
-      document.getElementById("compare-connect").hidden = Boolean(state.desktopApiKey);
-      compareSubmit.disabled = !state.desktopApiKey || Boolean(compareRun);
+      const selections = compareSelections();
+      const missing = selections.find(({ provider }) => !hasCloudConnection(provider))?.provider;
+      document.getElementById("compare-connect").hidden = !missing;
+      if (missing) {
+        document.getElementById("compare-connect-label").textContent = "Connect " + ENGINE_LABELS[missing];
+        document.getElementById("compare-connect-note").textContent = missing === "gemini"
+          ? "Gemini needs its own API key."
+          : "Connect an AI server configured for " + ENGINE_LABELS[missing] + ".";
+      }
+      for (const { provider, input, position } of selections) {
+        document.getElementById("compare-label-" + position).hidden = provider !== "gemini";
+        document.getElementById("compare-provider-" + position).disabled = Boolean(compareRun);
+        input.disabled = provider !== "gemini" || Boolean(compareRun);
+      }
+      compareSubmit.disabled = Boolean(missing || compareRun);
       compareStop.hidden = !compareRun;
     }
 
@@ -5721,7 +5855,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     }
 
     function connectForCompare() {
-      openDesktopSetupModal(false, true);
+      const missing = compareSelections().find(({ provider }) => !hasCloudConnection(provider));
+      if (missing) openDesktopSetupModal(false, missing.provider, !state.localFallbackMode || state.deviceChat);
     }
 
     function stopComparison() {
@@ -5737,15 +5872,16 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
 
     async function compareModels(event) {
       event.preventDefault();
-      if (!state.desktopApiKey || compareRun) return;
+      const selections = compareSelections();
+      if (compareRun || selections.some(({ provider }) => !hasCloudConnection(provider))) return;
       const text = compareInput.value.trim();
       if (!text) return compareInput.focus();
-      const models = ["first", "second"].map(position => document.getElementById("compare-model-" + position).value.trim());
-      if (models.some(model => !/^[a-zA-Z0-9._-]{1,80}$/.test(model))) {
+      if (selections.some(({ provider, model }) => provider === "gemini" && !/^[a-zA-Z0-9._-]{1,80}$/.test(model))) {
         compareStatus.textContent = "Enter valid Gemini model IDs.";
         return;
       }
-      if (models[0].toLowerCase() === models[1].toLowerCase()) {
+      const [first, second] = selections;
+      if (first.provider === second.provider && first.model.toLowerCase() === second.model.toLowerCase()) {
         compareStatus.textContent = "Choose two different models.";
         return;
       }
@@ -5756,15 +5892,12 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       compareStatus.textContent = "Waiting for both models…";
       compareResults.hidden = false;
       compareResults.replaceChildren();
-      const payload = {
-        contents: [{ role: "user", parts: [{ text }] }],
-        systemInstruction: { parts: [{ text: "Answer clearly in the user's language. " + CHAT_EQUATION_INSTRUCTION }] }
-      };
-      const received = await Promise.all(models.map(async model => {
+      const instructions = "Answer clearly in the user's language. " + CHAT_EQUATION_INSTRUCTION;
+      const received = await Promise.all(selections.map(async ({ provider, model }) => {
         const card = document.createElement("section");
         card.className = "compare-card";
         const heading = document.createElement("h3");
-        heading.textContent = model;
+        heading.textContent = ENGINE_LABELS[provider] + " · " + model;
         const body = document.createElement("div");
         body.className = "markdown-body";
         body.dir = "auto";
@@ -5772,8 +5905,16 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         card.append(heading, body);
         compareResults.append(card);
         try {
-          const result = await withRequestTimeout(controller.signal, 90000, signal => requestGemini(model, payload, signal));
-          const answer = geminiText(result);
+          const answer = await withRequestTimeout(controller.signal, 90000, async signal => {
+            if (provider === "gemini") {
+              const result = await requestGemini(model, {
+                contents: [{ role: "user", parts: [{ text }] }], systemInstruction: { parts: [{ text: instructions }] }
+              }, signal);
+              return geminiText(result);
+            }
+            const result = await relayPost("chat", { provider, text, instructions, history: [], images: [] }, state.cloudRelay, signal);
+            return result.text;
+          });
           body.innerHTML = renderSafeMarkdown(answer);
           for (const link of body.querySelectorAll("a")) {
             link.target = "_blank";
@@ -5788,7 +5929,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
           card.append(copy);
           return true;
         } catch (error) {
-          body.textContent = controller.signal.aborted ? "Comparison stopped." : describeGenerationError(error);
+          body.textContent = controller.signal.aborted ? "Comparison stopped." : describeGenerationError(error, provider);
           return false;
         }
       }));
@@ -6062,18 +6203,20 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       };
     }
 
-    function geminiHistory(session, message) {
+    function remoteChatHistory(session, message) {
       const recent = session.messages.slice(0, session.messages.indexOf(message))
-        .filter(item => item.text && !item.isError && !item.imageUrl && (item.role === "user" ? item.mode === "chat" && item.engine === "gemini" : item.engine === "gemini" && !item.webCode && !item.codeSnippet && !item.researchData))
+        .filter(item => item.text && isCloudEngine(item.engine) && (item.mode || "chat") === "chat"
+          && !item.isError && !item.imageUrl && !item.webCode && !item.codeSnippet && !item.researchData)
         .slice(-10);
       const turns = [];
       for (const item of recent) {
-        const role = item.role === "user" ? "user" : "model";
+        const role = item.role === "user" ? "user" : "assistant";
         if (!turns.length && role !== "user") continue;
         const last = turns.at(-1);
-        const text = item.text.slice(0, 12000);
-        if (last?.role === role) last.parts[0].text += "\n\n" + text;
-        else turns.push({ role, parts: [{ text }] });
+        const text = item.text.trim().slice(0, 6000);
+        if (!text) continue;
+        if (last?.role === role) last.text = (last.text + "\n\n" + text).slice(-6000);
+        else turns.push({ role, text });
       }
       if (turns.at(-1)?.role === "user") turns.pop();
       return turns;
@@ -6709,22 +6852,25 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       }
       const button = document.getElementById("enhance-btn");
       const session = getCurrentSession();
+      const engine = state.deviceChat ? "device" : state.chatProvider;
       button.disabled = true;
       try {
         const signal = AbortSignal.timeout(35000);
         const instruction = "Refine the prompt in its existing language. Return only the revised prompt. " + notes;
-        const enhanced = state.deviceChat
+        const enhanced = engine === "device"
           ? await requestDeviceText("refine", [{ role: "system", content: instruction }, { role: "user", content: prompt.slice(0, 6500) }], signal)
+          : engine !== "gemini"
+          ? (await relayPost("chat", { provider: engine, text: prompt.slice(0, 6500), instructions: instruction, history: [], images: [] }, state.cloudRelay, signal)).text
           : await requestGemini(state.geminiModel, {
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          systemInstruction: { parts: [{ text: "Refine the prompt in its existing language. Return only the revised prompt. " + notes }] }
+          systemInstruction: { parts: [{ text: instruction }] }
         }, signal).then(geminiText);
         if (input.value.trim() === prompt && getCurrentSession() === session && state.mode === mode) {
           input.value = enhanced;
           input.dispatchEvent(new Event("input"));
         }
       } catch (error) {
-        showToast(describeGenerationError(error), "error");
+        showToast(engine === "device" ? error.message : describeGenerationError(error, engine), "error");
       } finally {
         button.disabled = false;
       }
@@ -6803,16 +6949,20 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     // =========================================================================
     // 11. DESKTOP SETUP MODAL & CLEAN STANDALONE DOWNLOAD
     // =========================================================================
-    function openDesktopSetupModal(resumePrompt = false, preferGemini = false) {
+    function openDesktopSetupModal(resumePrompt = false, preferredEngine, connectOnly = false) {
       if (state.isGenerating) return showToast("Stop the current response before changing engines.");
       const dialog = document.getElementById("desktop-setup-modal");
       dialog.dataset.resumePrompt = String(resumePrompt);
-      const chooseGemini = resumePrompt || preferGemini || (HOSTED_WORKSPACE && !state.desktopApiKey);
-      document.getElementById("engine-choice").value = chooseGemini ? "gemini" : state.deviceChat ? "device" : state.localFallbackMode ? "local" : "gemini";
+      dialog.dataset.connectOnly = String(connectOnly);
+      const needsConnection = HOSTED_WORKSPACE && !hasCloudConnection(state.chatProvider);
+      document.getElementById("engine-choice").value = preferredEngine
+        || (state.deviceChat ? "device" : state.localFallbackMode && !needsConnection ? "local" : state.chatProvider);
       setEngineConnectStatus("");
       document.getElementById("desktop-api-key-input").value = state.desktopApiKey;
       document.getElementById("gemini-model-input").value = state.geminiModel;
       document.getElementById("grounding-input").checked = state.grounding;
+      document.getElementById("cloud-url-input").value = state.cloudRelay.origin;
+      document.getElementById("cloud-token-input").value = state.cloudRelay.token;
       updateEngineForm();
       dialog.showModal();
     }
@@ -6824,24 +6974,36 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     }
 
     function updateEngineForm() {
-      const isLive = document.getElementById("engine-choice").value === "gemini";
-      document.getElementById("gemini-fields").classList.toggle("hidden", !isLive);
-      const device = document.getElementById("engine-choice").value === "device";
+      const engine = document.getElementById("engine-choice").value;
+      const gemini = engine === "gemini";
+      const relay = engine === "openai" || engine === "claude";
+      document.getElementById("gemini-fields").classList.toggle("hidden", !gemini);
+      document.getElementById("cloud-fields").classList.toggle("hidden", !relay);
+      document.getElementById("cloud-hosted-fields").classList.toggle("hidden", LOCAL_CHAT_PAGE);
+      document.getElementById("cloud-engine-help").textContent = LOCAL_CHAT_PAGE
+        ? "The local server uses " + (engine === "claude" ? "ANTHROPIC_API_KEY" : "OPENAI_API_KEY") + " from its environment."
+        : "Enter the HTTPS address and access token for your AI server.";
+      const device = engine === "device";
       document.getElementById("device-engine-help").classList.toggle("hidden", !device);
-      document.getElementById("local-engine-help").classList.toggle("hidden", isLive || device);
-      document.getElementById("launch-local-chat").classList.toggle("hidden", isLive || LOCAL_CHAT_PAGE || HOSTED_WORKSPACE);
-      document.getElementById("hosted-engine-help").classList.toggle("hidden", !isLive || !HOSTED_WORKSPACE);
+      document.getElementById("local-engine-help").classList.toggle("hidden", engine !== "local");
+      document.getElementById("launch-local-chat").classList.toggle("hidden", engine !== "local" || LOCAL_CHAT_PAGE || HOSTED_WORKSPACE);
+      document.getElementById("hosted-engine-help").classList.toggle("hidden", !gemini || !HOSTED_WORKSPACE);
       const resumePrompt = document.getElementById("desktop-setup-modal").dataset.resumePrompt === "true";
-      document.getElementById("engine-apply-btn").textContent = isLive && resumePrompt ? "Connect and send" : "Apply settings";
+      document.getElementById("engine-apply-btn").textContent = isCloudEngine(engine) && resumePrompt ? "Connect and send" : "Apply settings";
       const note = document.getElementById("local-connection-note");
       note.textContent = state.localStatusMessage || (state.localStatus === "ready" ? "Local model connected." : "Connecting to the local model…");
       note.classList.toggle("hidden", !device);
       document.getElementById("workspace-capabilities").classList.toggle("hidden", !device);
       renderToolReadiness();
       ["desktop-api-key-input", "gemini-model-input", "grounding-input"].forEach(id => {
-        document.getElementById(id).disabled = !isLive;
+        document.getElementById(id).disabled = !gemini;
       });
-      document.getElementById("desktop-api-key-input").required = isLive;
+      ["cloud-url-input", "cloud-token-input"].forEach(id => {
+        const input = document.getElementById(id);
+        input.disabled = !relay || LOCAL_CHAT_PAGE;
+        input.required = !input.disabled;
+      });
+      document.getElementById("desktop-api-key-input").required = gemini;
     }
 
     function setEngineConnectStatus(message) {
@@ -6853,56 +7015,88 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     async function saveEngineSettings(event) {
       event.preventDefault();
       if (engineCheck) return;
-      const isLive = document.getElementById("engine-choice").value === "gemini";
+      const choice = document.getElementById("engine-choice");
+      const engine = choice.value;
+      const gemini = engine === "gemini";
+      const relay = engine === "openai" || engine === "claude";
       const field = document.getElementById("desktop-api-key-input");
       const key = field.value.trim();
-      if (isLive && !key) return field.focus();
-      const model = document.getElementById("gemini-model-input").value.trim() || state.geminiModel;
+      const modelField = document.getElementById("gemini-model-input");
+      const model = modelField.value.trim() || state.geminiModel;
+      const urlField = document.getElementById("cloud-url-input");
+      const tokenField = document.getElementById("cloud-token-input");
+      const origin = LOCAL_CHAT_PAGE ? "" : cloudOrigin(urlField.value);
+      const token = LOCAL_CHAT_PAGE ? "" : tokenField.value.trim();
+      if (gemini && !key) return field.focus();
+      if (relay && !LOCAL_CHAT_PAGE && (!origin || !token)) {
+        setEngineConnectStatus("Enter your AI server’s HTTPS origin and access token.");
+        return (origin ? tokenField : urlField).focus();
+      }
       const dialog = document.getElementById("desktop-setup-modal");
-      const resumePrompt = isLive && dialog.dataset.resumePrompt === "true";
-      if (HOSTED_WORKSPACE && isLive && (key !== state.desktopApiKey || model !== state.geminiModel)) {
+      const resumePrompt = isCloudEngine(engine) && dialog.dataset.resumePrompt === "true";
+      const connectOnly = dialog.dataset.connectOnly === "true";
+      if (relay || (HOSTED_WORKSPACE && gemini && (key !== state.desktopApiKey || model !== state.geminiModel))) {
         const controller = new AbortController();
         const submit = document.getElementById("engine-apply-btn");
         engineCheck = controller;
         submit.disabled = true;
-        setEngineConnectStatus("Checking Gemini access…");
+        setEngineConnectStatus("Checking " + ENGINE_LABELS[engine] + " access…");
         try {
-          const info = await withRequestTimeout(controller.signal, 12000, async signal => {
-            const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model), {
-              headers: { "x-goog-api-key": key }, signal
-            });
-            if (!response.ok) {
-              const error = new Error();
-              error.status = response.status;
-              throw error;
+          if (relay) {
+            const info = await withRequestTimeout(controller.signal, 12000, signal =>
+              relayPost("status", {}, { origin, token }, signal)
+            );
+            if (!dialog.open || controller.signal.aborted) return;
+            if (choice.value !== engine || (!LOCAL_CHAT_PAGE && (cloudOrigin(urlField.value) !== origin || tokenField.value.trim() !== token))) return;
+            const models = Object.fromEntries(["openai", "claude"].filter(name => typeof info.models?.[name] === "string" && info.models[name])
+              .map(name => [name, info.models[name]]));
+            if (!models[engine]) {
+              setEngineConnectStatus("Set " + (engine === "claude" ? "ANTHROPIC_API_KEY" : "OPENAI_API_KEY") + " on the AI server, then restart it.");
+              return;
             }
-            return response.json();
-          });
-          if (!info.supportedGenerationMethods?.includes("generateContent")) {
-            setEngineConnectStatus("Choose a Gemini model that supports text generation.");
-            return;
-          }
-          if (!dialog.open || controller.signal.aborted) return;
-          if (document.getElementById("engine-choice").value !== "gemini" || field.value.trim() !== key
-            || (document.getElementById("gemini-model-input").value.trim() || state.geminiModel) !== model) {
-            setEngineConnectStatus("");
-            return;
+            state.cloudRelay = { origin, token, models };
+          } else {
+            const info = await withRequestTimeout(controller.signal, 12000, async signal => {
+              const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model), {
+                headers: { "x-goog-api-key": key }, signal
+              });
+              if (!response.ok) {
+                const error = new Error();
+                error.status = response.status;
+                throw error;
+              }
+              return response.json();
+            });
+            if (!info.supportedGenerationMethods?.includes("generateContent")) {
+              setEngineConnectStatus("Choose a Gemini model that supports text generation.");
+              return;
+            }
+            if (!dialog.open || controller.signal.aborted) return;
+            if (choice.value !== engine || field.value.trim() !== key || (modelField.value.trim() || state.geminiModel) !== model) return;
           }
         } catch (error) {
-          if (dialog.open && !controller.signal.aborted) setEngineConnectStatus(describeGenerationError(error));
+          if (dialog.open && !controller.signal.aborted) setEngineConnectStatus(describeGenerationError(error, engine));
           return;
         } finally {
           engineCheck = undefined;
           submit.disabled = false;
         }
       }
-      state.desktopApiKey = isLive ? key : "";
-      state.localFallbackMode = !isLive;
-      state.deviceChat = LOCAL_CHAT_PAGE && document.getElementById("engine-choice").value === "device";
-      state.geminiModel = model;
-      state.grounding = document.getElementById("grounding-input").checked;
+      if (gemini) {
+        state.desktopApiKey = key;
+        state.geminiModel = model;
+        state.grounding = document.getElementById("grounding-input").checked;
+      }
+      if (!connectOnly) {
+        state.localFallbackMode = !isCloudEngine(engine);
+        state.deviceChat = LOCAL_CHAT_PAGE && engine === "device";
+        if (isCloudEngine(engine)) state.chatProvider = engine;
+      } else if (!hasCloudConnection(state.chatProvider) && !state.localFallbackMode) {
+        state.chatProvider = engine;
+      }
       closeDesktopSetupModal();
       field.value = "";
+      tokenField.value = "";
       refreshEngineStatus();
       updateVideoEngineOptions();
       updateInputPlaceholder();
@@ -6959,8 +7153,9 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     }
 
     function updateVideoEngineOptions() {
-      document.getElementById("video-motion-wrap").classList.toggle("hidden", !state.localFallbackMode);
-      document.getElementById("video-engine-note").textContent = state.localFallbackMode
+      const local = workspaceEngine("video", [], false) !== "gemini";
+      document.getElementById("video-motion-wrap").classList.toggle("hidden", !local);
+      document.getElementById("video-engine-note").textContent = local
         ? "Local videos apply camera motion to an image. The finished MP4 is silent."
         : "Gemini Omni generates video and audio. A compatible Gemini key is required.";
     }
@@ -6968,12 +7163,12 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     function refreshEngineStatus() {
       const ui = LOCAL_UI[state.lang];
       const localLabel = { en: "Local AI", bn: "লোকাল এআই", hi: "स्थानीय एआई" }[state.lang];
-      const needsKey = HOSTED_WORKSPACE && !state.desktopApiKey;
+      const needsKey = HOSTED_WORKSPACE && !hasCloudConnection(state.chatProvider);
       const connectLabel = { en: "Connect AI", bn: "এআই সংযুক্ত করুন", hi: "एआई कनेक्ट करें" };
       const status = state.deviceChat ? state.localStatus : needsKey ? "connect" : "ready";
       const label = state.deviceChat
         ? (status === "starting" ? "Starting AI" : status === "offline" ? "AI offline" : localLabel)
-        : needsKey ? connectLabel[state.lang] : state.localFallbackMode ? ui.local : "Gemini";
+        : needsKey ? connectLabel[state.lang] : state.localFallbackMode ? ui.local : ENGINE_LABELS[state.chatProvider];
       const button = document.getElementById("desktop-key-btn");
       document.getElementById("desktop-key-label").textContent = label;
       document.getElementById("local-connection-note").textContent = state.localStatusMessage || (status === "ready" ? "Local model connected." : "Connecting to the local model…");

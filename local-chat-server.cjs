@@ -8,6 +8,7 @@ const { availableParallelism } = require("node:os");
 const path = require("node:path");
 const { Readable } = require("node:stream");
 const { pipeline } = require("node:stream/promises");
+const { createCloudHandler, STATUS_PATH, CHAT_PATH } = require("./cloud-ai.cjs");
 const { imageReady, imageOptions, generateImage } = require("./local-image.cjs");
 const { videoReady, videoOptions, generateVideo } = require("./local-video.cjs");
 
@@ -15,6 +16,7 @@ const host = "127.0.0.1";
 const webPort = 8787;
 const modelPort = 8788;
 const origin = "http://" + host + ":" + webPort;
+const cloud = createCloudHandler({ siteOrigin: origin, local: true });
 const webHost = host + ":" + webPort;
 const modelOrigin = "http://" + host + ":" + modelPort;
 const modelKey = randomBytes(32).toString("hex");
@@ -237,6 +239,7 @@ async function respond(request, response) {
     return json(response, ready ? 200 : 503, { ready, imageReady: imageReady(), videoReady: videoReady() });
   }
   if (request.method === "POST" && request.url === "/api/chat") return answer(request, response);
+  if (request.url === STATUS_PATH || request.url === CHAT_PATH) return cloud(request, response);
   if (request.method === "POST" && request.url === "/api/image") return picture(request, response);
   if (request.method === "POST" && request.url === "/api/video") return video(request, response);
   return json(response, 404, { error: "Page unavailable." });
