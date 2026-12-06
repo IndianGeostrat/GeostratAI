@@ -6281,7 +6281,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const notes = message.attachments.filter(file => !file.isImage).map(file => file.textContent || "").join("\n").slice(0, 1800);
       const content = [message.text.slice(0, 3200), notes].filter(Boolean).join("\n\n");
       return withRequestTimeout(signal, 240000, requestSignal => new Promise((resolve, reject) => {
-        if (!browserWorker) browserWorker = new Worker(new URL("browser-ai-worker.js?v=2", location.href), { type: "module" });
+        if (!browserWorker) browserWorker = new Worker(new URL("browser-ai-worker.js", location.href), { type: "module" });
         const worker = browserWorker;
         function cleanup() {
           requestSignal.removeEventListener("abort", stop);
@@ -6311,10 +6311,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
           else if (data.type === "error") fail();
           else if (data.type === "done") {
             cleanup();
-            resolve({ text: data.text, model: data.model });
+            resolve({ text: data.text, model: "SmolLM2-135M-Instruct" });
           }
         };
-        worker.postMessage({ messages: [{ role: "system", content: "You are Geostrat AI. Follow the request and give a clear answer. If you are unsure about a fact, say so. You have no live web access. Never invent citations." },
+        worker.postMessage({ messages: [{ role: "system", content: "You are a helpful assistant. Give brief, accurate answers." },
           ...history, { role: "user", content }] });
       }));
     }
