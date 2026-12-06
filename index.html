@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Geostrat AI | Research Workspace</title>
   <meta name="description" content="A multilingual workspace for chats, file analysis, website previews, and code.">
+  <meta name="geostrat-shared-ai" content="">
   
   <!-- Bundled utility styles -->
   <style id="utility-styles">
@@ -326,7 +327,8 @@
       border: 1px solid var(--border-color); border-radius: .65rem; padding: .6rem .75rem;
     }
     .workspace-dialog label { display: block; }
-    #device-url-label[hidden] { display: none; }
+    #phone-qr { width: min(100%, 13rem); margin-inline: auto; border-radius: .7rem; background: white; }
+    #local-device-dialog [hidden] { display: none !important; }
     .workspace-dialog [type="checkbox"] { margin-right: .4rem; accent-color: var(--accent-primary); }
     .workspace-editor {
       width: 100%; min-height: 7rem; height: 100%; resize: none; padding: .75rem;
@@ -594,7 +596,8 @@
     .composer-mode svg:last-child { width: .85rem; height: .85rem; }
     .composer-submit { width: 2.3rem; height: 2.3rem; flex: none; border-radius: .61rem; }
     #stop-btn svg { width: .84rem; height: .84rem; fill: currentColor; }
-    #send-btn.hidden, #stop-btn.hidden, #enhance-btn.hidden, #toggle-workbench-btn.hidden, #voice-status.hidden { display: none; }
+    #send-btn.hidden, #stop-btn.hidden, #enhance-btn.hidden, #toggle-workbench-btn.hidden, #voice-status.hidden,
+    #connect-phone-btn.hidden, #back-to-chat-btn.hidden { display: none; }
     #toggle-workbench-btn[aria-expanded="true"] { color: var(--text-primary); background: var(--ui-selection); }
     .composer-note {
       display: flex; justify-content: center; align-items: center; gap: .48rem; padding-top: .48rem;
@@ -1719,6 +1722,7 @@
         </div>
       </div>
       <div class="header-tools">
+        <button type="button" id="connect-phone-btn" class="ui-icon hidden" onclick="openLocalDeviceDialog()" aria-label="Connect phone" title="Connect phone"><i data-lucide="smartphone"></i></button>
         <button type="button" id="desktop-key-btn" class="engine-picker" onclick="openDesktopSetupModal()" aria-label="Engine settings">
           <span id="desktop-key-label">Local tools</span><i data-lucide="chevron-down"></i>
         </button>
@@ -1784,6 +1788,7 @@
                     <button type="button" data-studio-option="research" onclick="chooseWorkspaceMode('research')"><i data-lucide="chart-no-axes-column"></i><span data-studio-label="research">Research</span></button>
                   </div>
                 </details>
+                <button type="button" id="back-to-chat-btn" class="ui-icon hidden" onclick="chooseWorkspaceMode('chat')" aria-label="Switch to Chat" title="Switch to Chat"><i data-lucide="message-circle"></i></button>
                 <details class="ui-popover popover-up composer-settings">
                   <summary class="ui-icon" aria-label="Prompt settings" title="Prompt settings"><i data-lucide="sliders-horizontal"></i></summary>
                   <div class="ui-popover-card preferences-card">
@@ -2422,6 +2427,7 @@
       <label class="text-sm">Engine
         <select id="engine-choice" aria-label="Engine" onchange="updateEngineForm()">
           <option value="device">Local AI</option>
+          <option value="browser" id="browser-engine-option">Browser AI</option>
           <option value="local">Local tools</option>
           <option value="gemini">Google Gemini</option>
           <option value="openai">ChatGPT (OpenAI)</option>
@@ -2430,17 +2436,8 @@
       </label>
       <p id="local-connection-note" role="status" class="hidden"></p>
       <p id="device-engine-help" class="hidden text-sm opacity-80">Local AI handles chat, images, videos, PowerPoint, code, and websites without a provider API key.</p>
-      <div id="device-access-fields" class="hidden space-y-3">
-        <label class="text-sm" id="device-url-label">Local AI server URL
-          <input id="device-server-input" type="url" placeholder="http://192.168.1.10:8789" spellcheck="false" enterkeyhint="next" oninput="updateDeviceWorkspaceLink()">
-        </label>
-        <label class="text-sm">Local AI access code
-          <input id="device-code-input" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
-        </label>
-        <p class="text-xs opacity-80">On the computer running Geostrat AI, open <strong>Start Geostrat AI on Wi-Fi.cmd</strong>. On the same Wi-Fi, you can open the displayed address directly.</p>
-        <a id="device-workspace-link" class="text-sm underline" target="_blank" rel="noopener noreferrer" hidden>Open Wi-Fi workspace</a>
-        <a class="text-sm underline" href="https://github.com/IndianGeostrat/GeostratAI/blob/main/LOCAL-AI.md" target="_blank" rel="noopener noreferrer">Local AI setup</a>
-      </div>
+      <p id="browser-engine-help" class="hidden text-sm opacity-80">Browser AI answers simple text questions on this device. Its first use downloads a model of about 182 MB. Use Gemini or the full Local AI workspace for creative tools.</p>
+      <p id="shared-engine-help" class="hidden text-sm opacity-80">This provider is connected through the website.</p>
       <p id="launch-local-chat" class="hidden text-sm opacity-85"><a class="underline" href="http://127.0.0.1:8787/">Open the local chatbot</a>. If it is closed, run <strong>Start Geostrat AI.cmd</strong> from the website folder.</p>
       <ul id="workspace-capabilities" class="workspace-capabilities hidden" aria-label="Local tool availability">
         <li data-capability="chat"><span>Chat</span><span></span></li><li data-capability="image"><span>Images</span><span></span></li>
@@ -2476,6 +2473,24 @@
       <p id="engine-connect-status" class="hidden text-sm" role="status"></p>
       <button id="engine-apply-btn" type="submit" class="accent-btn px-4 py-2 rounded-xl font-semibold text-sm">Apply settings</button>
     </form>
+  </dialog>
+
+  <dialog id="local-device-dialog" class="workspace-dialog workspace-hub" aria-labelledby="phone-title">
+    <header class="hub-header">
+      <h2 id="phone-title" tabindex="-1"><i data-lucide="smartphone"></i><span id="phone-title-text">Connect phone</span></h2>
+      <form method="dialog"><button class="ui-icon" aria-label="Close Local AI connection"><i data-lucide="x"></i></button></form>
+    </header>
+    <div class="hub-content">
+      <p id="phone-help" class="hub-hint"></p>
+      <p id="phone-status" class="hub-hint" role="status"></p>
+      <img id="phone-qr" alt="Scan this QR image with your phone camera to open Geostrat AI" hidden>
+      <div class="hub-toolbar">
+        <button id="phone-refresh-link" type="button" class="hub-button" onclick="createPhoneLink()" hidden>New QR link</button>
+        <button id="phone-link" type="button" class="hub-button hub-primary" onclick="copyPhoneLink()" hidden>Copy link</button>
+        <a id="phone-open-desktop" class="hub-button hub-primary" href="http://127.0.0.1:8787/" hidden>Open Local AI on this computer</a>
+        <button id="phone-engine-settings" type="button" class="hub-button" onclick="document.getElementById('local-device-dialog').close(); openDesktopSetupModal(true, 'gemini')" hidden>Use Gemini</button>
+      </div>
+    </div>
   </dialog>
 
   <dialog id="session-dialog" class="workspace-dialog" aria-labelledby="session-dialog-title">
@@ -3150,7 +3165,7 @@ License: MIT
     const DEVICE_ACCESS_PAGE = document.querySelector('meta[name="geostrat-device-access"]')?.content === "enabled";
     const BROWSER_TEXT_MODEL = "gemini-3.1-flash-lite";
     const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image";
-    const ENGINE_LABELS = { gemini: "Gemini", openai: "ChatGPT", claude: "Claude", device: "Local AI", local: "Local tools" };
+    const ENGINE_LABELS = { gemini: "Gemini", openai: "ChatGPT", claude: "Claude", device: "Local AI", browser: "Browser AI", local: "Local tools" };
     const APP_SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
     const MODE_NAMES = ["chat", "image", "web", "code", "research", "video", "presentation"];
     const LOCAL_UI = {
@@ -3497,14 +3512,17 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     let neuralCanvasRunning = false;
     let appearanceTrigger;
 
+    const initialDeviceAccess = restoreDeviceAccess();
     const state = {
       lang: "en", mode: "chat", reasoning: "fast", persona: "scientist",
       sessions: [], currentSessionId: null, pinnedMessages: [], pendingAttachments: [], savedPrompts: [], projects: [],
       run: null, isGenerating: false, workbenchOpen: false, workbenchType: "web",
       latestWebCode: "", latestCodeSnippet: "", latestCodeLang: "javascript",
       latestResearchData: null, generatedImages: [], generatedVideos: [], currentDeck: null, deckSlideIndex: 0, localCapabilities: null, localStatus: "starting", localStatusMessage: "", desktopApiKey: "",
-      localFallbackMode: true, deviceChat: LOCAL_CHAT_PAGE || HOSTED_WORKSPACE || DEVICE_ACCESS_PAGE,
-      deviceAccess: restoreDeviceAccess(), geminiModel: HOSTED_WORKSPACE ? BROWSER_TEXT_MODEL : DEFAULT_GEMINI_MODEL, grounding: false,
+      localFallbackMode: true, deviceChat: LOCAL_CHAT_PAGE || DEVICE_ACCESS_PAGE || Boolean(initialDeviceAccess.token),
+      browserChat: HOSTED_WORKSPACE && !DEVICE_ACCESS_PAGE && !initialDeviceAccess.token,
+      deviceAccess: initialDeviceAccess, deviceCookie: false, geminiModel: HOSTED_WORKSPACE ? BROWSER_TEXT_MODEL : DEFAULT_GEMINI_MODEL, grounding: false,
+      sharedAi: null,
       chatProvider: "gemini", cloudRelay: { origin: "", token: "", models: {} },
       profile: "", design: { ...DEFAULT_DESIGN }
     };
@@ -3559,10 +3577,15 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       refreshIcons();
       document.getElementById("workspace-emblem").src = document.getElementById("startup-logo-art").src;
       document.getElementById("desktop-setup-modal").addEventListener("cancel", () => engineCheck?.abort());
-      if (LOCAL_CHAT_PAGE || HOSTED_WORKSPACE || DEVICE_ACCESS_PAGE) window.addEventListener("hashchange", restoreQuestionFromLink);
-      checkLocalAvailability();
-      setInterval(() => { if (!document.hidden && hasDeviceAccess()) checkLocalAvailability(); }, 12000);
-      document.addEventListener("visibilitychange", () => { if (!document.hidden && hasDeviceAccess()) checkLocalAvailability(); });
+      if (LOCAL_CHAT_PAGE || HOSTED_WORKSPACE || DEVICE_ACCESS_PAGE) window.addEventListener("hashchange", restoreLocalEntry);
+      document.getElementById("connect-phone-btn").classList.toggle("hidden", !LOCAL_CHAT_PAGE);
+      const browserOption = document.getElementById("browser-engine-option");
+      browserOption.hidden = !HOSTED_WORKSPACE || DEVICE_ACCESS_PAGE;
+      browserOption.disabled = browserOption.hidden;
+      sharedAiStartup = initializeSharedAI();
+      deviceStartup = initializeLocalAccess();
+      setInterval(() => { if (!document.hidden && (hasDeviceAccess() || DEVICE_ACCESS_PAGE)) checkLocalAvailability(); }, 12000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && (hasDeviceAccess() || DEVICE_ACCESS_PAGE)) checkLocalAvailability(); });
       const remainingLaunchTime = Math.max(0, 3000 - (performance.now() - startupStartedAt));
       setTimeout(() => {
         const startup = document.getElementById("startup-loader");
@@ -3571,7 +3594,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         startup.dataset.ready = "true";
         if (reducedMotion.matches || state.design.motion === "off") startup.hidden = true;
         document.getElementById("app-dropzone").inert = false;
-        if (LOCAL_CHAT_PAGE || HOSTED_WORKSPACE || DEVICE_ACCESS_PAGE) restoreQuestionFromLink();
+        if (LOCAL_CHAT_PAGE || HOSTED_WORKSPACE || DEVICE_ACCESS_PAGE) restoreLocalEntry();
       }, remainingLaunchTime);
     });
 
@@ -3914,6 +3937,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         input.placeholder = DEVICE_PROMPTS[state.lang][MODE_NAMES.indexOf(state.mode)];
         return;
       }
+      if (state.browserChat && state.mode === "chat") {
+        input.placeholder = "Ask a simple text question…";
+        return;
+      }
       if (state.localFallbackMode) {
         const localPrompts = {
           en: ["Ask a question, or attach a text file…", "Enter text for your title card…", "Enter a title for your starter site…", "Attach JavaScript or open the Code…", "Attach a CSV or TSV to analyze…"],
@@ -4002,6 +4029,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       if (!MODE_NAMES.includes(mode)) return;
       if (mode !== state.mode) closeWorkbench();
       state.mode = mode;
+      document.getElementById("back-to-chat-btn").classList.toggle("hidden", mode === "chat");
 
       document.querySelectorAll("#mode-nav [data-mode], [data-studio-option]").forEach(button => {
         const selected = (button.dataset.mode || button.dataset.studioOption) === mode;
@@ -4924,18 +4952,65 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       }
     }
 
-    async function requestGemini(model, payload, signal) {
+    async function readGeminiStream(response, onProgress) {
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let answer = "";
+      let metadata;
+      let finishReason;
+      let promptFeedback;
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          if (!done) buffer = lines.pop();
+          const previous = answer.length;
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const packet = line.slice(5).trim();
+            if (!packet || packet === "[DONE]") continue;
+            const event = JSON.parse(packet);
+            if (event.error) throw new Error("Gemini could not complete the streamed response.");
+            const candidate = event.candidates?.[0];
+            for (const part of candidate?.content?.parts || []) {
+              if (!part.thought && typeof part.text === "string") answer += part.text;
+            }
+            metadata = candidate?.groundingMetadata || metadata;
+            finishReason = candidate?.finishReason || finishReason;
+            promptFeedback = event.promptFeedback || promptFeedback;
+          }
+          if (answer.length > previous) onProgress(answer);
+          if (done) break;
+        }
+      } finally {
+        await reader.cancel().catch(() => {});
+        reader.releaseLock();
+      }
+      return { candidates: [{ content: { parts: [{ text: answer }] }, groundingMetadata: metadata, finishReason }], promptFeedback };
+    }
+
+    async function requestGemini(model, payload, signal, onProgress) {
       const key = state.desktopApiKey;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const shared = !key && state.sharedAi?.models.gemini;
+      const stream = Boolean(onProgress);
+      const action = stream ? "streamGenerateContent?alt=sse" : "generateContent";
+      const url = shared ? state.sharedAi.origin + "/api/cloud/gemini"
+        : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:${action}`;
+      const body = JSON.stringify(shared ? { model, payload, stream } : payload);
       for (let attempt = 0; attempt < 3; attempt++) {
         const response = await fetch(url, {
-          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-          body: JSON.stringify(payload), signal
+          method: "POST", headers: { "Content-Type": "application/json", ...(!shared && { "x-goog-api-key": key }) },
+          body, credentials: "omit", redirect: "error", signal
         });
-        if (response.ok) return response.json();
+        if (response.ok) {
+          return stream && response.headers.get("Content-Type")?.includes("text/event-stream")
+            ? readGeminiStream(response, onProgress) : response.json();
+        }
+        await response.body?.cancel().catch(() => {});
         if (attempt < 2 && [500, 502, 503, 504].includes(response.status)) {
-          await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
-          checkRequestCancellation(signal);
+          await waitForRetry(500 * (attempt + 1), signal);
           continue;
         }
         const error = new Error(`Gemini returned HTTP ${response.status}.`);
@@ -4958,7 +5033,34 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     }
 
     function hasCloudConnection(engine) {
-      return engine === "gemini" ? Boolean(state.desktopApiKey) : Boolean(state.cloudRelay.models[engine]);
+      return engine === "gemini" ? Boolean(state.desktopApiKey || state.sharedAi?.models.gemini)
+        : Boolean(state.cloudRelay.models[engine] || state.sharedAi?.models[engine]);
+    }
+
+    let sharedAiStartup;
+
+    async function initializeSharedAI() {
+      if (!HOSTED_WORKSPACE || DEVICE_ACCESS_PAGE) return;
+      const origin = cloudOrigin(document.querySelector('meta[name="geostrat-shared-ai"]').content);
+      if (!origin) return;
+      try {
+        const result = await relayPost("status", {}, { origin }, AbortSignal.timeout(3500));
+        const models = Object.fromEntries(["gemini", "openai"].filter(name =>
+          typeof result.models?.[name] === "string" && /^[a-zA-Z0-9._-]{1,80}$/.test(result.models[name])
+        ).map(name => [name, result.models[name]]));
+        if (!Object.keys(models).length) return;
+        state.sharedAi = { origin, models };
+        if (state.browserChat) {
+          state.chatProvider = models.gemini ? "gemini" : "openai";
+          state.browserChat = false;
+          state.localFallbackMode = false;
+          if (models.gemini) state.geminiModel = models.gemini;
+          refreshEngineStatus();
+          updateInputPlaceholder();
+        }
+      } catch {
+        // Browser AI remains available if the optional shared service is offline.
+      }
     }
 
     function cloudOrigin(value) {
@@ -4993,7 +5095,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       if (error.status === 404) return "The Gemini model is unavailable for this key. Choose another text model in Engine settings.";
       if (error.status === 429) return "Gemini’s rate limit or quota was reached. Wait a moment or check your Google AI Studio quota.";
       if (error.name === "TimeoutError") return "Gemini took too long to respond. Try a smaller request.";
-      if (error.status === 402) return "This Gemini project does not have an eligible billing setup for this request.";
+      if (error.status === 402) return "Google reported a Gemini billing or prepaid-credit problem. Check the project in Google AI Studio.";
       if (error instanceof TypeError) return "Could not reach Gemini. Check your connection or switch to Local tools in Engine settings.";
       return error.message || "The response could not be completed.";
     }
@@ -5006,8 +5108,13 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     }
 
     function promptMode(text, attachments) {
-      if (state.mode !== "chat") return state.mode;
       const prompt = text.trim();
+      if (state.mode !== "chat") {
+        const question = /^(?:what (?:is|are|was|were|do|does|did)|why|who|when|where|which|how (?:many|much|far|long|does|do|did|is|are)|explain)\b|(?:কী|কেন|কোথায়|কখন|क्या|क्यों|कहाँ|कैसे)[^?？]*[?？]$/iu;
+        const greeting = /^(?:hi|hello|hey|good (?:morning|afternoon|evening)|নমস্কার|হ্যালো|नमस्ते)[!.\s]*$/iu;
+        const edit = /\b(?:this|my|the|previous) (?:image|picture|video|clip|slide|deck|website|page|code|script)\b/i;
+        return !attachments.length && (greeting.test(prompt) || (question.test(prompt) && !edit.test(prompt))) ? "chat" : state.mode;
+      }
       if (/^(?:create|make|generate|render|produce)\b.{0,65}\b(?:video|motion clip|short film)\b/i.test(prompt) || (/^animate\b/i.test(prompt) && attachments.some(file => file.isImage))) return "video";
       if (/^(?:make|create|generate|design|build|draft|prepare)\b.{0,80}\b(?:powerpoint|pptx?|presentation|slide deck|slides)\b/i.test(prompt)) return "presentation";
       if (attachments.length) return state.mode;
@@ -5031,14 +5138,19 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     function workspaceEngine(mode, browserUtility = false) {
       if (browserUtility) return "local";
       if (state.localFallbackMode) {
+        if (state.browserChat) return mode === "chat" ? "browser" : "device";
         return state.deviceChat ? "device" : "local";
       }
       if (mode === "chat" || mode === "code" || mode === "web") return state.chatProvider;
+      if (!state.desktopApiKey && ["image", "video"].includes(mode)) return "device";
+      if (state.sharedAi?.models.gemini) return "gemini";
       if (!state.desktopApiKey && hasDeviceAccess() && state.chatProvider !== "gemini") return "device";
       return "gemini";
     }
 
     async function handleSend({ forceLocal = false, localText, preferredEngine } = {}) {
+      if (DEVICE_ACCESS_PAGE) await deviceStartup;
+      if (HOSTED_WORKSPACE) await sharedAiStartup;
       if (state.isGenerating) return showToast("A response is already in progress.");
       const input = document.getElementById("prompt-input");
       const attachments = state.pendingAttachments.slice();
@@ -5054,18 +5166,21 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         || (textSummary && state.localFallbackMode && !hasDeviceAccess());
       const engine = preferredEngine || workspaceEngine(mode, browserUtility);
       if (engine === "device" && !hasDeviceAccess()) {
-        openDesktopSetupModal(true, "device");
+        openLocalDeviceDialog();
         return;
       }
       if (engine === "device" && mode === "chat" && attachments.some(file => file.isImage)) {
         return showToast("Local AI chat accepts text. Use Video Studio to animate an image or Gemini to analyze it.", "error");
+      }
+      if (engine === "browser" && attachments.some(file => file.isImage)) {
+        return showToast("Browser AI accepts text. Choose Gemini in Engine settings to analyze images.", "error");
       }
       if (isCloudEngine(engine) && !hasCloudConnection(engine)) {
         openDesktopSetupModal(true, engine, engine !== state.chatProvider);
         return;
       }
       if (HOSTED_WORKSPACE && engine === "local" && !browserUtility && !textSummary) {
-        openDesktopSetupModal(true, "device");
+        openLocalDeviceDialog();
         return;
       }
       const message = { role: "user", text, attachments, mode, engine, timestamp: Date.now() };
@@ -5123,7 +5238,9 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const start = performance.now();
       try {
         let reply;
-        if (engine === "openai" || engine === "claude") {
+        if (engine === "browser") {
+          reply = await generateBrowserReply(message, run);
+        } else if (engine === "openai" || engine === "claude") {
           reply = await withRequestTimeout(controller.signal, 90000, signal => generateRelayReply(message, session, signal));
         } else if (mode === "presentation" && engine !== "local") {
           reply = await withRequestTimeout(controller.signal, 240000, signal => generatePresentationReply(message, run, engine, signal));
@@ -5133,7 +5250,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         else if (mode === "video") {
           reply = await withRequestTimeout(controller.signal, 540000, signal => generateGeminiVideo(message, signal));
         } else {
-          reply = await withRequestTimeout(controller.signal, 90000, signal => generateGeminiReply(message, session, signal));
+          reply = await withRequestTimeout(controller.signal, 90000, signal => generateGeminiReply(message, session, signal, run));
         }
         checkRequestCancellation(controller.signal);
         addReply(session, { ...reply, mode, latencyMs: performance.now() - start, engine });
@@ -5222,14 +5339,15 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       if (parts[0].text.length > 24000 || images.length > 3 || images.reduce((size, image) => size + image.data.length, 0) > 6_900_000) {
         throw new Error("Use a shorter prompt or up to three images under 5 MB combined.");
       }
+      const connection = state.cloudRelay.models[engine] ? state.cloudRelay : state.sharedAi;
       const reply = await relayPost("chat", {
         provider: engine, text: parts[0].text, instructions: cloudTextInstructions(mode),
         history: mode === "chat" ? remoteChatHistory(session, message) : [], images
-      }, state.cloudRelay, signal);
+      }, connection, signal);
       return { ...formatCloudReply(reply.text), model: reply.model };
     }
 
-    async function generateGeminiReply(message, session, signal) {
+    async function generateGeminiReply(message, session, signal, run) {
       const { mode, text, attachments } = message;
       if (mode === "image") {
         const style = document.getElementById("image-style-select").value;
@@ -5263,7 +5381,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
           } }
         };
       }
-      const result = await requestGemini(state.geminiModel, payload, signal);
+      const result = await requestGemini(state.geminiModel, payload, signal,
+        mode === "chat" ? text => updateDeviceProgress(run, text) : undefined);
       const answer = geminiText(result);
       if (mode === "research") {
         const data = JSON.parse(answer);
@@ -5843,7 +5962,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       return ["first", "second"].map(position => {
         const provider = document.getElementById("compare-provider-" + position).value;
         const input = document.getElementById("compare-model-" + position);
-        return { provider, input, position, model: provider === "gemini" ? input.value.trim() : state.cloudRelay.models[provider] };
+        const shared = state.sharedAi?.models[provider];
+        const model = provider === "gemini" ? (!state.desktopApiKey && shared ? shared : input.value.trim())
+          : state.cloudRelay.models[provider] || shared;
+        return { provider, input, position, model };
       });
     }
 
@@ -5858,9 +5980,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
           : "Connect an AI server configured for " + ENGINE_LABELS[missing] + ".";
       }
       for (const { provider, input, position } of selections) {
-        document.getElementById("compare-label-" + position).hidden = provider !== "gemini";
+        const showModel = provider === "gemini" && (state.desktopApiKey || !state.sharedAi?.models.gemini);
+        document.getElementById("compare-label-" + position).hidden = !showModel;
         document.getElementById("compare-provider-" + position).disabled = Boolean(compareRun);
-        input.disabled = provider !== "gemini" || Boolean(compareRun);
+        input.disabled = !showModel || Boolean(compareRun);
       }
       compareSubmit.disabled = Boolean(missing || compareRun);
       compareStop.hidden = !compareRun;
@@ -5930,7 +6053,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
               }, signal);
               return geminiText(result);
             }
-            const result = await relayPost("chat", { provider, text, instructions, history: [], images: [] }, state.cloudRelay, signal);
+            const connection = state.cloudRelay.models[provider] ? state.cloudRelay : state.sharedAi;
+            const result = await relayPost("chat", { provider, text, instructions, history: [], images: [] }, connection, signal);
             return result.text;
           });
           body.innerHTML = renderSafeMarkdown(answer);
@@ -6074,14 +6198,15 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     }
 
     function hasDeviceAccess() {
-      return LOCAL_CHAT_PAGE || Boolean(state.deviceAccess.origin && state.deviceAccess.token);
+      return LOCAL_CHAT_PAGE || state.deviceCookie || Boolean(state.deviceAccess.origin && state.deviceAccess.token);
     }
 
     function deviceFetch(route, options = {}, connection = state.deviceAccess) {
-      const url = LOCAL_CHAT_PAGE ? "/api/" + route : connection.origin + "/api/device/" + route;
+      const url = LOCAL_CHAT_PAGE ? "/api/" + route
+        : (DEVICE_ACCESS_PAGE ? "" : connection.origin) + "/api/device/" + route;
       const headers = new Headers(options.headers);
-      if (!LOCAL_CHAT_PAGE) headers.set("Authorization", "Bearer " + connection.token);
-      return fetch(url, { ...options, headers, credentials: "omit", redirect: "error" });
+      if (!LOCAL_CHAT_PAGE && connection.token) headers.set("Authorization", "Bearer " + connection.token);
+      return fetch(url, { ...options, headers, credentials: DEVICE_ACCESS_PAGE ? "same-origin" : "omit", redirect: "error" });
     }
 
     function deviceOfflineMessage() {
@@ -6090,23 +6215,153 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         : "Could not reach Local AI. Check that Geostrat AI and Wi-Fi access are running on the host computer.";
     }
 
-    function updateDeviceWorkspaceLink() {
-      const link = document.getElementById("device-workspace-link");
-      const origin = deviceOrigin(document.getElementById("device-server-input").value);
-      link.hidden = DEVICE_ACCESS_PAGE || !origin.startsWith("http:");
-      if (link.hidden) {
-        link.removeAttribute("href");
-        return;
+    let deviceStartup;
+    let pairingError = "";
+    let phoneLink = "";
+    let browserWorker;
+
+    function generateBrowserReply(message, run) {
+      const signal = run.controller.signal;
+      const history = recentDeviceTurns(message, run.session);
+      const notes = message.attachments.filter(file => !file.isImage).map(file => file.textContent || "").join("\n").slice(0, 1800);
+      const content = [message.text.slice(0, 3200), notes].filter(Boolean).join("\n\n");
+      return withRequestTimeout(signal, 240000, requestSignal => new Promise((resolve, reject) => {
+        if (!browserWorker) browserWorker = new Worker(new URL("browser-ai-worker.js", location.href), { type: "module" });
+        const worker = browserWorker;
+        function cleanup() {
+          requestSignal.removeEventListener("abort", stop);
+          worker.onmessage = null;
+          worker.onerror = null;
+        }
+        function stop() {
+          cleanup();
+          worker.terminate();
+          browserWorker = undefined;
+          reject(requestSignal.reason || new Error("Browser AI stopped."));
+        }
+        function fail() {
+          cleanup();
+          worker.terminate();
+          browserWorker = undefined;
+          reject(new Error("Browser AI could not load on this device. Retry the download or open Local AI from Engine settings."));
+        }
+        if (requestSignal.aborted) return stop();
+        requestSignal.addEventListener("abort", stop, { once: true });
+        updateDeviceProgress(run, "Loading Browser AI. The first download is about 182 MB…");
+        worker.onerror = fail;
+        worker.onmessage = ({ data }) => {
+          if (data.type === "progress") updateDeviceProgress(run, "Downloading Browser AI… " + data.percent + "%");
+          else if (data.type === "ready") updateDeviceProgress(run, "Preparing an answer on this device…");
+          else if (data.type === "text") updateDeviceProgress(run, data.text);
+          else if (data.type === "error") fail();
+          else if (data.type === "done") {
+            cleanup();
+            resolve({ text: data.text, model: "SmolLM2-135M-Instruct" });
+          }
+        };
+        worker.postMessage({ messages: [{ role: "system", content: "You are a helpful assistant. Give brief, accurate answers." },
+          ...history, { role: "user", content }] });
+      }));
+    }
+
+    async function initializeLocalAccess() {
+      const hash = new URLSearchParams(location.hash.slice(1));
+      const ticket = DEVICE_ACCESS_PAGE ? hash.get("pair") : null;
+      if (ticket) {
+        hash.delete("pair");
+        history.replaceState(null, "", location.pathname + location.search + (hash.size ? "#" + hash : ""));
+        try {
+          const response = await deviceFetch("pair", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ticket }), signal: AbortSignal.timeout(7000)
+          });
+          if (!response.ok) {
+            const result = await response.json().catch(() => null);
+            pairingError = result?.error || "Open a new QR link from Connect phone on your computer.";
+          }
+        } catch {
+          pairingError = deviceOfflineMessage();
+        }
       }
-      const url = new URL(origin);
+      await checkLocalAvailability();
+    }
+
+    function restoreLocalEntry() {
+      const hash = new URLSearchParams(location.hash.slice(1));
+      if (DEVICE_ACCESS_PAGE && hash.has("pair")) {
+        pairingError = "";
+        deviceStartup = initializeLocalAccess();
+      } else if (LOCAL_CHAT_PAGE && hash.has("connect-phone")) {
+        history.replaceState(null, "", location.pathname + location.search);
+        openLocalDeviceDialog();
+      } else {
+        restoreQuestionFromLink();
+      }
+    }
+
+    function openLocalDeviceDialog() {
+      const dialog = document.getElementById("local-device-dialog");
+      if (dialog.open) return;
+      closeWorkspacePopovers();
+      document.getElementById("phone-title-text").textContent = LOCAL_CHAT_PAGE ? "Connect phone" : "Open Local AI";
+      document.getElementById("phone-help").textContent = LOCAL_CHAT_PAGE
+        ? "On the same Wi-Fi, scan the QR image with your phone camera, or share the link with your phone."
+        : "On a phone, scan the QR image under Connect phone on the computer running Geostrat AI.";
+      document.getElementById("phone-status").textContent = pairingError;
+      const desktop = document.getElementById("phone-open-desktop");
+      desktop.hidden = LOCAL_CHAT_PAGE || DEVICE_ACCESS_PAGE;
+      const localUrl = new URL(LOCAL_CHAT_URL);
       const draft = document.getElementById("prompt-input").value.trim();
-      if (draft) url.hash = new URLSearchParams({ ask: draft.slice(0, 8000), mode: state.mode });
-      link.href = url.href;
+      if (draft) localUrl.hash = new URLSearchParams({ ask: draft.slice(0, 8000), mode: state.mode });
+      desktop.href = localUrl.href;
+      document.getElementById("phone-engine-settings").hidden = !HOSTED_WORKSPACE;
+      document.getElementById("phone-refresh-link").hidden = !LOCAL_CHAT_PAGE;
+      document.getElementById("phone-link").hidden = true;
+      document.getElementById("phone-qr").hidden = true;
+      dialog.showModal();
+      document.getElementById("phone-title").focus();
+      if (LOCAL_CHAT_PAGE) createPhoneLink();
+    }
+
+    async function createPhoneLink() {
+      const button = document.getElementById("phone-refresh-link");
+      if (!LOCAL_CHAT_PAGE || button.disabled) return;
+      const status = document.getElementById("phone-status");
+      const image = document.getElementById("phone-qr");
+      const copy = document.getElementById("phone-link");
+      button.disabled = true;
+      image.hidden = true;
+      copy.hidden = true;
+      phoneLink = "";
+      status.textContent = "Preparing your Wi-Fi link…";
+      try {
+        const options = {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+          credentials: "same-origin", redirect: "error", signal: AbortSignal.timeout(16000)
+        };
+        let response = await fetch("/api/wifi/pair-link", options);
+        if (response.status === 404) response = await fetch("http://127.0.0.1:8790/api/wifi/pair-link", options);
+        const data = await response.json();
+        if (!response.ok || !data.url || !data.qr) throw new Error(data.error || "Could not create the Wi-Fi link.");
+        phoneLink = data.url;
+        image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(data.qr);
+        image.hidden = false;
+        copy.hidden = false;
+        status.textContent = "This link can be used once and expires in 10 minutes.";
+      } catch (error) {
+        status.textContent = error.message || "Could not create a Wi-Fi link.";
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function copyPhoneLink() {
+      if (phoneLink) copyTextToClipboard(phoneLink, "Phone link copied.");
     }
 
     function recentDeviceTurns(message, session) {
       const history = session.messages.slice(0, -1)
-        .filter(item => item.engine === "device" && !item.isError && (item.mode || "chat") === message.mode)
+        .filter(item => item.engine === message.engine && !item.isError && (item.mode || "chat") === message.mode)
         .slice(-8);
       const turns = [];
       for (const item of history) {
@@ -6942,7 +7197,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         const enhanced = engine === "device"
           ? await requestDeviceText("refine", [{ role: "system", content: instruction }, { role: "user", content: prompt.slice(0, 6500) }], signal)
           : engine !== "gemini"
-          ? (await relayPost("chat", { provider: engine, text: prompt.slice(0, 6500), instructions: instruction, history: [], images: [] }, state.cloudRelay, signal)).text
+          ? (await relayPost("chat", { provider: engine, text: prompt.slice(0, 6500), instructions: instruction, history: [], images: [] },
+            state.cloudRelay.models[engine] ? state.cloudRelay : state.sharedAi, signal)).text
           : await requestGemini(state.geminiModel, {
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           systemInstruction: { parts: [{ text: instruction }] }
@@ -7037,16 +7293,13 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       dialog.dataset.resumePrompt = String(resumePrompt);
       dialog.dataset.connectOnly = String(connectOnly);
       document.getElementById("engine-choice").value = preferredEngine
-        || (state.deviceChat ? "device" : state.localFallbackMode ? "local" : state.chatProvider);
+        || (state.deviceChat ? "device" : state.browserChat ? "browser" : state.localFallbackMode ? "local" : state.chatProvider);
       setEngineConnectStatus("");
       document.getElementById("desktop-api-key-input").value = state.desktopApiKey;
       document.getElementById("gemini-model-input").value = state.geminiModel;
       document.getElementById("grounding-input").checked = state.grounding;
       document.getElementById("cloud-url-input").value = state.cloudRelay.origin;
       document.getElementById("cloud-token-input").value = state.cloudRelay.token;
-      document.getElementById("device-server-input").value = state.deviceAccess.origin;
-      document.getElementById("device-code-input").value = state.deviceAccess.token;
-      updateDeviceWorkspaceLink();
       updateEngineForm();
       dialog.showModal();
     }
@@ -7061,27 +7314,23 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const engine = document.getElementById("engine-choice").value;
       const gemini = engine === "gemini";
       const relay = engine === "openai" || engine === "claude";
+      const shared = Boolean(state.sharedAi?.models[engine]);
+      document.getElementById("shared-engine-help").classList.toggle("hidden", !shared);
+      document.getElementById("browser-engine-help").classList.toggle("hidden", engine !== "browser");
       document.getElementById("gemini-fields").classList.toggle("hidden", !gemini);
-      document.getElementById("cloud-fields").classList.toggle("hidden", !relay);
+      document.getElementById("cloud-fields").classList.toggle("hidden", !relay || shared);
       document.getElementById("cloud-hosted-fields").classList.toggle("hidden", LOCAL_CHAT_PAGE);
       document.getElementById("cloud-engine-help").textContent = LOCAL_CHAT_PAGE
         ? "The local server uses " + (engine === "claude" ? "ANTHROPIC_API_KEY" : "OPENAI_API_KEY") + " from its environment."
         : "Enter the HTTPS address and access token for your AI server.";
       const device = engine === "device";
       document.getElementById("device-engine-help").classList.toggle("hidden", !device);
-      document.getElementById("device-access-fields").classList.toggle("hidden", !device || LOCAL_CHAT_PAGE);
-      document.getElementById("device-url-label").hidden = DEVICE_ACCESS_PAGE;
-      const deviceServer = document.getElementById("device-server-input");
-      const deviceCode = document.getElementById("device-code-input");
-      deviceServer.disabled = !device || LOCAL_CHAT_PAGE || DEVICE_ACCESS_PAGE;
-      deviceCode.disabled = !device || LOCAL_CHAT_PAGE;
-      deviceServer.required = !deviceServer.disabled;
-      deviceCode.required = !deviceCode.disabled;
       document.getElementById("local-engine-help").classList.toggle("hidden", engine !== "local");
       document.getElementById("launch-local-chat").classList.toggle("hidden", engine !== "local" || LOCAL_CHAT_PAGE || HOSTED_WORKSPACE);
-      document.getElementById("hosted-engine-help").classList.toggle("hidden", !gemini || !HOSTED_WORKSPACE);
+      document.getElementById("hosted-engine-help").classList.toggle("hidden", !gemini || !HOSTED_WORKSPACE || shared);
       const resumePrompt = document.getElementById("desktop-setup-modal").dataset.resumePrompt === "true";
-      document.getElementById("engine-apply-btn").textContent = (isCloudEngine(engine) || device) && resumePrompt ? "Connect and send" : "Apply settings";
+      document.getElementById("engine-apply-btn").textContent = device && !hasDeviceAccess() ? "Open Local AI"
+        : (isCloudEngine(engine) || device) && resumePrompt ? "Connect and send" : "Apply settings";
       document.getElementById("local-connection-note").classList.toggle("hidden", !device);
       renderLocalConnectionNote();
       document.getElementById("workspace-capabilities").classList.toggle("hidden", !device);
@@ -7091,10 +7340,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       });
       ["cloud-url-input", "cloud-token-input"].forEach(id => {
         const input = document.getElementById(id);
-        input.disabled = !relay || LOCAL_CHAT_PAGE;
+        input.disabled = !relay || shared || LOCAL_CHAT_PAGE;
         input.required = !input.disabled;
       });
-      document.getElementById("desktop-api-key-input").required = gemini;
+      document.getElementById("desktop-api-key-input").required = gemini && !shared;
     }
 
     function setEngineConnectStatus(message) {
@@ -7111,6 +7360,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const gemini = engine === "gemini";
       const relay = engine === "openai" || engine === "claude";
       const device = engine === "device";
+      const shared = Boolean(state.sharedAi?.models[engine]);
       const field = document.getElementById("desktop-api-key-input");
       const key = field.value.trim();
       const modelField = document.getElementById("gemini-model-input");
@@ -7119,45 +7369,26 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const tokenField = document.getElementById("cloud-token-input");
       const origin = LOCAL_CHAT_PAGE ? "" : cloudOrigin(urlField.value);
       const token = LOCAL_CHAT_PAGE ? "" : tokenField.value.trim();
-      const deviceServer = document.getElementById("device-server-input");
-      const deviceCode = document.getElementById("device-code-input");
-      const deviceURL = DEVICE_ACCESS_PAGE ? location.origin : deviceOrigin(deviceServer.value);
-      const accessCode = deviceCode.value.trim();
-      if (gemini && !key) return field.focus();
-      if (relay && !LOCAL_CHAT_PAGE && (!origin || !token)) {
+      if (gemini && !key && !shared) return field.focus();
+      if (relay && !shared && !LOCAL_CHAT_PAGE && (!origin || !token)) {
         setEngineConnectStatus("Enter your AI server’s HTTPS origin and access token.");
         return (origin ? tokenField : urlField).focus();
       }
-      if (device && !LOCAL_CHAT_PAGE && (!deviceURL || !accessCode)) {
-        setEngineConnectStatus("Enter the Local AI Wi-Fi or HTTPS address and its access code.");
-        return (deviceURL ? deviceCode : deviceServer).focus();
+      if (device && !hasDeviceAccess()) {
+        closeDesktopSetupModal();
+        return openLocalDeviceDialog();
       }
       const dialog = document.getElementById("desktop-setup-modal");
       const resumePrompt = (isCloudEngine(engine) || device) && dialog.dataset.resumePrompt === "true";
       const connectOnly = dialog.dataset.connectOnly === "true";
-      if ((device && !LOCAL_CHAT_PAGE) || relay || (HOSTED_WORKSPACE && gemini && (key !== state.desktopApiKey || model !== state.geminiModel))) {
+      if ((relay && !shared) || (HOSTED_WORKSPACE && gemini && key && (key !== state.desktopApiKey || model !== state.geminiModel))) {
         const controller = new AbortController();
         const submit = document.getElementById("engine-apply-btn");
         engineCheck = controller;
         submit.disabled = true;
         setEngineConnectStatus("Checking " + ENGINE_LABELS[engine] + " access…");
         try {
-          if (device) {
-            const connection = { origin: deviceURL, token: accessCode };
-            const result = await withRequestTimeout(controller.signal, 10000, async signal => {
-              const response = await deviceFetch("status", { cache: "no-store", signal }, connection);
-              return response.json();
-            });
-            if (!dialog.open || controller.signal.aborted || choice.value !== engine || deviceCode.value.trim() !== accessCode
-                || (!DEVICE_ACCESS_PAGE && deviceOrigin(deviceServer.value) !== deviceURL)) return;
-            if (typeof result.ready !== "boolean") {
-              setEngineConnectStatus(result.error || "The address did not return a Local AI status.");
-              return;
-            }
-            state.deviceAccess = connection;
-            try { sessionStorage.setItem("geostrat.local-access", JSON.stringify(connection)); } catch {}
-            updateLocalReport(result);
-          } else if (relay) {
+          if (relay) {
             const info = await withRequestTimeout(controller.signal, 12000, signal =>
               relayPost("status", {}, { origin, token }, signal)
             );
@@ -7190,7 +7421,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
             if (choice.value !== engine || field.value.trim() !== key || (modelField.value.trim() || state.geminiModel) !== model) return;
           }
         } catch (error) {
-          if (dialog.open && !controller.signal.aborted) setEngineConnectStatus(device ? deviceOfflineMessage() : describeGenerationError(error, engine));
+          if (dialog.open && !controller.signal.aborted) setEngineConnectStatus(describeGenerationError(error, engine));
           return;
         } finally {
           engineCheck = undefined;
@@ -7199,12 +7430,13 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       }
       if (gemini) {
         state.desktopApiKey = key;
-        state.geminiModel = model;
-        state.grounding = document.getElementById("grounding-input").checked;
+        state.geminiModel = !key && shared ? state.sharedAi.models.gemini : model;
+        state.grounding = Boolean(key && document.getElementById("grounding-input").checked);
       }
       if (!connectOnly) {
         state.localFallbackMode = !isCloudEngine(engine);
         state.deviceChat = device;
+        state.browserChat = engine === "browser";
         if (isCloudEngine(engine)) state.chatProvider = engine;
       } else if (!hasCloudConnection(state.chatProvider) && !state.localFallbackMode) {
         state.chatProvider = engine;
@@ -7212,7 +7444,6 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       closeDesktopSetupModal();
       field.value = "";
       tokenField.value = "";
-      deviceCode.value = "";
       refreshEngineStatus();
       updateVideoEngineOptions();
       updateInputPlaceholder();
@@ -7229,12 +7460,16 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     }
 
     async function checkLocalAvailability() {
-      if (!hasDeviceAccess()) return refreshEngineStatus();
+      if (!hasDeviceAccess() && !DEVICE_ACCESS_PAGE) return refreshEngineStatus();
       const connection = state.deviceAccess;
       try {
         const response = await deviceFetch("status", { cache: "no-store", signal: AbortSignal.timeout(3500) }, connection);
         const result = await response.json();
         if (state.deviceAccess !== connection) return;
+        if (DEVICE_ACCESS_PAGE) {
+          state.deviceCookie = typeof result.ready === "boolean";
+          if (state.deviceCookie) pairingError = "";
+        }
         updateLocalReport(result);
       } catch {
         if (state.deviceAccess !== connection) return;
@@ -7285,7 +7520,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
 
     function renderLocalConnectionNote() {
       document.getElementById("local-connection-note").textContent = !hasDeviceAccess()
-        ? "Connect to the computer running Local AI to send prompts."
+        ? "Open the local workspace on your computer or scan its phone QR image."
         : state.localStatusMessage || (state.localStatus === "ready" ? "Local model connected." : "Connecting to the local model…");
     }
 
@@ -7294,10 +7529,12 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const localLabel = { en: "Local AI", bn: "লোকাল এআই", hi: "स्थानीय एआई" }[state.lang];
       const needsKey = HOSTED_WORKSPACE && !hasCloudConnection(state.chatProvider);
       const connectLabel = { en: "Connect AI", bn: "এআই সংযুক্ত করুন", hi: "एआई कनेक्ट करें" };
-      const status = state.deviceChat ? hasDeviceAccess() ? state.localStatus : "connect" : needsKey ? "connect" : "ready";
+      const status = state.deviceChat ? hasDeviceAccess() ? state.localStatus : "connect"
+        : state.browserChat || !state.localFallbackMode ? "ready" : needsKey ? "connect" : "ready";
       const label = state.deviceChat
         ? (status === "connect" ? "Connect Local AI" : status === "starting" ? "Starting AI" : status === "offline" ? "AI offline" : localLabel)
-        : needsKey ? connectLabel[state.lang] : state.localFallbackMode ? ui.local : ENGINE_LABELS[state.chatProvider];
+        : state.browserChat ? "Browser AI" : !state.localFallbackMode ? ENGINE_LABELS[state.chatProvider]
+        : needsKey ? connectLabel[state.lang] : ui.local;
       const button = document.getElementById("desktop-key-btn");
       document.getElementById("desktop-key-label").textContent = label;
       renderLocalConnectionNote();

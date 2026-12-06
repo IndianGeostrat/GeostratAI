@@ -9,6 +9,7 @@ const path = require("node:path");
 const { Readable } = require("node:stream");
 const { pipeline } = require("node:stream/promises");
 const { createCloudHandler, STATUS_PATH, CHAT_PATH } = require("./cloud-ai.cjs");
+const { phonePairing, deviceAccessToken, wifiAddress, WIFI_PORT } = require("./local-access.cjs");
 const { imageReady, imageOptions, generateImage } = require("./local-image.cjs");
 const { videoReady, videoOptions, generateVideo } = require("./local-video.cjs");
 
@@ -30,6 +31,7 @@ let activeMediaJob = false;
 let restartTimer;
 let shuttingDown = false;
 let failedStarts = 0;
+let wifiStartup;
 const generationLimits = new Map([["chat", 768], ["code", 1800], ["web", 2600], ["research", 1200], ["refine", 450], ["presentation", 2400]]);
 
 
@@ -98,6 +100,58 @@ function readMessages(messages) {
 function isLocalJson(request) {
   return request.headers.origin === origin
     && (request.headers["content-type"] || "").split(";")[0].trim() === "application/json";
+}
+
+async function wifiGatewayStatus(address, token) {
+  const status = await fetch(address + "/api/device/gateway", {
+    headers: { Authorization: "Bearer " + token }, signal: AbortSignal.timeout(900)
+  }).catch(() => null);
+  if (!status) return "stopped";
+  await status.body?.cancel().catch(() => {});
+  return status.status === 204 && status.headers.get("x-geostrat-pairing") === "1" ? "available" : "old";
+}
+
+function launchWifiGateway() {
+  const script = path.join(__dirname, "local-access.cjs");
+  const args = [script, "--lan"];
+  const options = { cwd: __dirname, detached: true, windowsHide: true, stdio: "ignore" };
+  const launch = executable => new Promise((resolve, reject) => {
+    const child = spawn(executable, args, options);
+    child.once("error", reject);
+    child.once("spawn", () => {
+      child.unref();
+      resolve();
+    });
+  });
+  return process.platform === "win32" ? launch("node.exe").catch(() => launch(process.execPath)) : launch(process.execPath);
+}
+
+async function ensureWifiGateway(address, token) {
+  const status = await wifiGatewayStatus(address, token);
+  if (status === "available") return true;
+  if (status === "old") return false;
+  if (!wifiStartup) {
+    wifiStartup = (async () => {
+      await launchWifiGateway();
+      for (let attempt = 0; attempt < 12; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 300));
+        if (await wifiGatewayStatus(address, token) === "available") return true;
+      }
+      return false;
+    })().finally(() => { wifiStartup = undefined; });
+  }
+  return wifiStartup;
+}
+
+async function wifiPairLink(request, response) {
+  if (!isLocalJson(request)) return json(response, 403, { error: "Create a phone link from the local Geostrat AI workspace." });
+  request.resume();
+  const ip = wifiAddress();
+  if (!ip) return json(response, 503, { error: "Connect this computer to a Wi-Fi network to pair your phone." });
+  const address = "http://" + ip + ":" + Number(process.env.GEOSTRAT_DEVICE_PORT || WIFI_PORT);
+  const token = deviceAccessToken();
+  if (!await ensureWifiGateway(address, token)) return json(response, 503, { error: "Wi-Fi sharing could not start. Close any older Wi-Fi sharing window and try again." });
+  return json(response, 200, phonePairing(address, token));
 }
 
 async function picture(request, response) {
@@ -239,6 +293,7 @@ async function respond(request, response) {
     return json(response, ready ? 200 : 503, { ready, imageReady: imageReady(), videoReady: videoReady() });
   }
   if (request.method === "POST" && request.url === "/api/chat") return answer(request, response);
+  if (request.method === "POST" && request.url === "/api/wifi/pair-link") return wifiPairLink(request, response);
   if (request.url === STATUS_PATH || request.url === CHAT_PATH) return cloud(request, response);
   if (request.method === "POST" && request.url === "/api/image") return picture(request, response);
   if (request.method === "POST" && request.url === "/api/video") return video(request, response);

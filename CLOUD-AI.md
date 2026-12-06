@@ -2,6 +2,18 @@
 
 Open **Engine settings** to choose the model provider for Chat, Code, and Websites. **Compare** sends the same prompt to two selected models and displays each reply separately.
 
+## Shared Gemini and ChatGPT on GitHub Pages
+
+The published website can use **Browser AI** immediately for basic text chat. The first use downloads its model. Shared Gemini and ChatGPT can also be enabled for all visitors through the HTTPS Worker in this repository.
+
+1. Deploy `shared-ai-worker.mjs` to a Cloudflare account using the provided `wrangler.jsonc`.
+2. Set `GEMINI_API_KEY` and/or `OPENAI_API_KEY` using the Worker’s secret settings. A Gemini key must belong to a project with generation credits available. ChatGPT requires a separate OpenAI API key.
+3. Set the `geostrat-shared-ai` meta tag in `index.html` to the Worker’s HTTPS origin and publish the change to GitHub Pages. Use only the origin, including the protocol. The published website discovers the configured providers when it opens.
+
+The shared Worker supports text chat, code, websites, and structured Gemini requests for slides and research. It accepts requests from the configured website and limits request frequency per visitor and per Cloudflare location. Set usage limits in the provider account before making the service public. The Worker settings hold the keys.
+
+Cloud images and video remain available with a compatible personal Gemini connection. The Local AI workspace also provides creative tools on the computer and through its Wi-Fi QR link.
+
 ## Gemini
 
 Select **Google Gemini**, enter your Gemini API key, and apply the settings. You can select the text model and enable Google Search grounding for chat. The Gemini connection also powers cloud image generation, video and audio, slides, and research. Provider access and billing can vary by feature.

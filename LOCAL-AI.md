@@ -9,13 +9,13 @@ Local video adds camera motion to an uploaded image or to an image generated on 
 ## On a phone or another computer on the same Wi-Fi
 
 1. Keep **Start Geostrat AI.cmd** running on the computer with the models.
-2. Open **Start Geostrat AI on Wi-Fi.cmd** on that computer. Keep that Wi-Fi launcher running while other devices use it.
-3. Open the Wi-Fi address shown by the launcher on the phone or other computer. Enter the access code from `%LOCALAPPDATA%\GeostratAI\wifi-access-code.txt` when the site asks for it.
+2. In Geostrat AI, select the phone icon titled **Connect phone**.
+3. Scan the QR image with your phone camera and open the result. You can also use **Copy link** to open it on another device.
 
-The Wi-Fi address uses the host computer’s private IP address, which can change. The access code lets the device use the model, so share it only with people you want to have access. Devices must be on a network that allows them to reach one another.
+Each link works once for up to ten minutes. The browser stays paired for twelve hours. Choose **New QR link** to pair another device. Keep the computer and phone on the same Wi-Fi while using Local AI.
 
 ## From the GitHub Pages site
 
-GitHub Pages serves the interface. Local AI needs a connection to the computer running the models. In **Engine settings**, choose **Local AI** and enter the Wi-Fi address and access code. A browser may ask for permission to access the local network. If the browser blocks that connection, open the Wi-Fi workspace directly using the link in Engine settings.
+GitHub Pages supports **Browser AI** for simple text chat on the device you are using. It downloads a small language model on first use. An optional shared cloud service can make Gemini and ChatGPT available from the same page.
 
-For devices on a different network, make the authenticated Local AI gateway reachable at an HTTPS origin you control. With the local workspace running, `node local-access.cjs` starts the gateway on the host’s loopback port 8789 for use behind an HTTPS reverse proxy or private tunnel. Set `GEOSTRAT_DEVICE_TOKEN` to a long random access code, and set `GEOSTRAT_SITE_ORIGIN` if your frontend uses a custom domain. Enter the HTTPS origin and access code in Engine settings.
+For the full Local AI workspace, choose **Open Local AI on this computer** from the connection dialog. For a phone on the same Wi-Fi, scan the QR image under **Connect phone** from the computer’s workspace.
