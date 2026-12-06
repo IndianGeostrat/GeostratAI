@@ -326,6 +326,7 @@
       border: 1px solid var(--border-color); border-radius: .65rem; padding: .6rem .75rem;
     }
     .workspace-dialog label { display: block; }
+    #device-url-label[hidden] { display: none; }
     .workspace-dialog [type="checkbox"] { margin-right: .4rem; accent-color: var(--accent-primary); }
     .workspace-editor {
       width: 100%; min-height: 7rem; height: 100%; resize: none; padding: .75rem;
@@ -2428,7 +2429,18 @@
         </select>
       </label>
       <p id="local-connection-note" role="status" class="hidden"></p>
-      <p id="device-engine-help" class="hidden text-sm opacity-80">Create text, images, videos, code, slide decks, and websites locally without an API key.</p>
+      <p id="device-engine-help" class="hidden text-sm opacity-80">Local AI handles chat, images, videos, PowerPoint, code, and websites without a provider API key.</p>
+      <div id="device-access-fields" class="hidden space-y-3">
+        <label class="text-sm" id="device-url-label">Local AI server URL
+          <input id="device-server-input" type="url" placeholder="http://192.168.1.10:8789" spellcheck="false" enterkeyhint="next" oninput="updateDeviceWorkspaceLink()">
+        </label>
+        <label class="text-sm">Local AI access code
+          <input id="device-code-input" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+        </label>
+        <p class="text-xs opacity-80">On the computer running Geostrat AI, open <strong>Start Geostrat AI on Wi-Fi.cmd</strong>. On the same Wi-Fi, you can open the displayed address directly.</p>
+        <a id="device-workspace-link" class="text-sm underline" target="_blank" rel="noopener noreferrer" hidden>Open Wi-Fi workspace</a>
+        <a class="text-sm underline" href="https://github.com/IndianGeostrat/GeostratAI/blob/main/LOCAL-AI.md" target="_blank" rel="noopener noreferrer">Local AI setup</a>
+      </div>
       <p id="launch-local-chat" class="hidden text-sm opacity-85"><a class="underline" href="http://127.0.0.1:8787/">Open the local chatbot</a>. If it is closed, run <strong>Start Geostrat AI.cmd</strong> from the website folder.</p>
       <ul id="workspace-capabilities" class="workspace-capabilities hidden" aria-label="Local tool availability">
         <li data-capability="chat"><span>Chat</span><span></span></li><li data-capability="image"><span>Images</span><span></span></li>
@@ -3135,6 +3147,7 @@ License: MIT
     const LOCAL_CHAT_URL = "http://127.0.0.1:8787/";
     const LOCAL_CHAT_PAGE = location.origin === new URL(LOCAL_CHAT_URL).origin;
     const HOSTED_WORKSPACE = location.protocol === "https:" && !LOCAL_CHAT_PAGE;
+    const DEVICE_ACCESS_PAGE = document.querySelector('meta[name="geostrat-device-access"]')?.content === "enabled";
     const BROWSER_TEXT_MODEL = "gemini-3.1-flash-lite";
     const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image";
     const ENGINE_LABELS = { gemini: "Gemini", openai: "ChatGPT", claude: "Claude", device: "Local AI", local: "Local tools" };
@@ -3490,7 +3503,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       run: null, isGenerating: false, workbenchOpen: false, workbenchType: "web",
       latestWebCode: "", latestCodeSnippet: "", latestCodeLang: "javascript",
       latestResearchData: null, generatedImages: [], generatedVideos: [], currentDeck: null, deckSlideIndex: 0, localCapabilities: null, localStatus: "starting", localStatusMessage: "", desktopApiKey: "",
-      localFallbackMode: true, deviceChat: LOCAL_CHAT_PAGE, geminiModel: HOSTED_WORKSPACE ? BROWSER_TEXT_MODEL : DEFAULT_GEMINI_MODEL, grounding: false,
+      localFallbackMode: true, deviceChat: LOCAL_CHAT_PAGE || HOSTED_WORKSPACE || DEVICE_ACCESS_PAGE,
+      deviceAccess: restoreDeviceAccess(), geminiModel: HOSTED_WORKSPACE ? BROWSER_TEXT_MODEL : DEFAULT_GEMINI_MODEL, grounding: false,
       chatProvider: "gemini", cloudRelay: { origin: "", token: "", models: {} },
       profile: "", design: { ...DEFAULT_DESIGN }
     };
@@ -3544,14 +3558,11 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       setupDragAndDrop();
       refreshIcons();
       document.getElementById("workspace-emblem").src = document.getElementById("startup-logo-art").src;
-      document.getElementById("engine-choice").options[0].disabled = !LOCAL_CHAT_PAGE;
       document.getElementById("desktop-setup-modal").addEventListener("cancel", () => engineCheck?.abort());
-      if (LOCAL_CHAT_PAGE || HOSTED_WORKSPACE) window.addEventListener("hashchange", restoreQuestionFromLink);
-      if (LOCAL_CHAT_PAGE) {
-        checkLocalAvailability();
-        setInterval(() => { if (!document.hidden) checkLocalAvailability(); }, 9000);
-        document.addEventListener("visibilitychange", () => { if (!document.hidden) checkLocalAvailability(); });
-      }
+      if (LOCAL_CHAT_PAGE || HOSTED_WORKSPACE || DEVICE_ACCESS_PAGE) window.addEventListener("hashchange", restoreQuestionFromLink);
+      checkLocalAvailability();
+      setInterval(() => { if (!document.hidden && hasDeviceAccess()) checkLocalAvailability(); }, 12000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && hasDeviceAccess()) checkLocalAvailability(); });
       const remainingLaunchTime = Math.max(0, 3000 - (performance.now() - startupStartedAt));
       setTimeout(() => {
         const startup = document.getElementById("startup-loader");
@@ -3560,7 +3571,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         startup.dataset.ready = "true";
         if (reducedMotion.matches || state.design.motion === "off") startup.hidden = true;
         document.getElementById("app-dropzone").inert = false;
-        if (LOCAL_CHAT_PAGE || HOSTED_WORKSPACE) restoreQuestionFromLink();
+        if (LOCAL_CHAT_PAGE || HOSTED_WORKSPACE || DEVICE_ACCESS_PAGE) restoreQuestionFromLink();
       }, remainingLaunchTime);
     });
 
@@ -5017,13 +5028,13 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       return { cleanText, followUps };
     }
 
-    function workspaceEngine(mode, attachments, browserUtility) {
+    function workspaceEngine(mode, browserUtility = false) {
       if (browserUtility) return "local";
       if (state.localFallbackMode) {
-        return state.deviceChat && (mode !== "chat" || !attachments.some(file => file.isImage)) ? "device" : "local";
+        return state.deviceChat ? "device" : "local";
       }
       if (mode === "chat" || mode === "code" || mode === "web") return state.chatProvider;
-      if (!state.desktopApiKey && LOCAL_CHAT_PAGE && state.chatProvider !== "gemini") return "device";
+      if (!state.desktopApiKey && hasDeviceAccess() && state.chatProvider !== "gemini") return "device";
       return "gemini";
     }
 
@@ -5038,16 +5049,23 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       if (mode !== state.mode) setMode(mode);
       const fileImport = !input.value.trim() && attachments.some(file => mode === "web"
         ? /\.html$/i.test(file.name) : mode === "code" && codeLanguageForFile(file.name));
-      const browserUtility = forceLocal || fileImport || (mode === "research" && attachments.some(isTabularFile));
       const textSummary = mode === "chat" && attachments.length > 0 && attachments.every(file => !file.isImage);
-      const engine = preferredEngine || workspaceEngine(mode, attachments, browserUtility);
+      const browserUtility = forceLocal || fileImport || (mode === "research" && attachments.some(isTabularFile))
+        || (textSummary && state.localFallbackMode && !hasDeviceAccess());
+      const engine = preferredEngine || workspaceEngine(mode, browserUtility);
+      if (engine === "device" && !hasDeviceAccess()) {
+        openDesktopSetupModal(true, "device");
+        return;
+      }
+      if (engine === "device" && mode === "chat" && attachments.some(file => file.isImage)) {
+        return showToast("Local AI chat accepts text. Use Video Studio to animate an image or Gemini to analyze it.", "error");
+      }
       if (isCloudEngine(engine) && !hasCloudConnection(engine)) {
         openDesktopSetupModal(true, engine, engine !== state.chatProvider);
         return;
       }
       if (HOSTED_WORKSPACE && engine === "local" && !browserUtility && !textSummary) {
-        const selected = ["chat", "code", "web"].includes(mode) ? state.chatProvider : "gemini";
-        openDesktopSetupModal(true, selected);
+        openDesktopSetupModal(true, "device");
         return;
       }
       const message = { role: "user", text, attachments, mode, engine, timestamp: Date.now() };
@@ -5084,10 +5102,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
 
       const controller = new AbortController();
       const progressText = {
-        image: "Generating your image on this computer. This can take a minute or two…",
+        image: "Generating your image with Local AI. This can take a minute or two…",
         video: attachments.length ? "Animating your image and encoding an MP4…" : "Creating artwork and rendering your clip. This can take several minutes…",
         web: "Building your website…", code: "Writing code…", presentation: "Planning and writing your slides…",
-        research: "Drafting a research brief…", chat: "Preparing an answer on this computer…"
+        research: "Drafting a research brief…", chat: "Preparing a Local AI answer…"
       };
       const source = mode === "web" ? document.getElementById("web-source-code").value
         : mode === "code" ? document.getElementById("code-lab-buffer").value : "";
@@ -6032,6 +6050,59 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       input.focus();
     }
 
+    function deviceOrigin(value) {
+      try {
+        const url = new URL(value);
+        if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) return "";
+        if (url.protocol === "https:" || (url.protocol === "http:" && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)\d+(?:\.\d+)*$/.test(url.hostname))) {
+          return url.origin;
+        }
+      } catch {}
+      return "";
+    }
+
+    function restoreDeviceAccess() {
+      const origin = DEVICE_ACCESS_PAGE ? location.origin : "";
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("geostrat.local-access"));
+        if (saved?.token && typeof saved.token === "string") {
+          const server = deviceOrigin(saved.origin);
+          if (server && (!origin || server === origin)) return { origin: server, token: saved.token };
+        }
+      } catch {}
+      return { origin, token: "" };
+    }
+
+    function hasDeviceAccess() {
+      return LOCAL_CHAT_PAGE || Boolean(state.deviceAccess.origin && state.deviceAccess.token);
+    }
+
+    function deviceFetch(route, options = {}, connection = state.deviceAccess) {
+      const url = LOCAL_CHAT_PAGE ? "/api/" + route : connection.origin + "/api/device/" + route;
+      const headers = new Headers(options.headers);
+      if (!LOCAL_CHAT_PAGE) headers.set("Authorization", "Bearer " + connection.token);
+      return fetch(url, { ...options, headers, credentials: "omit", redirect: "error" });
+    }
+
+    function deviceOfflineMessage() {
+      return LOCAL_CHAT_PAGE
+        ? "Local AI is disconnected. Run Start Geostrat AI.cmd on this computer."
+        : "Could not reach Local AI. Check that Geostrat AI and Wi-Fi access are running on the host computer.";
+    }
+
+    function updateDeviceWorkspaceLink() {
+      const link = document.getElementById("device-workspace-link");
+      const origin = deviceOrigin(document.getElementById("device-server-input").value);
+      link.hidden = DEVICE_ACCESS_PAGE || !origin.startsWith("http:");
+      if (link.hidden) {
+        link.removeAttribute("href");
+        return;
+      }
+      const url = new URL(origin);
+      const draft = document.getElementById("prompt-input").value.trim();
+      if (draft) url.hash = new URLSearchParams({ ask: draft.slice(0, 8000), mode: state.mode });
+      link.href = url.href;
+    }
 
     function recentDeviceTurns(message, session) {
       const history = session.messages.slice(0, -1)
@@ -6055,6 +6126,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       }[state.reasoning];
       const instructions = {
         chat: "You are Geostrat AI. " + PERSONA_PROMPTS[state.persona] + " Give accurate answers in the user's language. " + style + " Be honest about uncertainty and lack of web access." + CHAT_EQUATION_INSTRUCTION,
+        code: "Write working " + (message.codeLanguage || "JavaScript") + " for the request. Return the complete solution inside one fenced code block with a language name. Keep any explanation short and use " + language + ".",
+        web: "Build one complete responsive HTML file from the user's request. Start with <!doctype html> and include the entire html, head, and body. Add CSS and JavaScript inline as needed. Use no remote dependencies. Put the complete file in a single HTML code block.",
         code: "Write working, self-contained " + message.codeLanguage + " code for the request. Give a brief explanation in " + language + ", then exactly one complete fenced code block with its language. Include a short runnable example when the request asks for one. For JavaScript, use standard JavaScript with console output and avoid Node, DOM, and external libraries. For HTML, include HTML, CSS and JavaScript in a single file.",
         web: "Build or revise a complete self-contained HTML5 website that satisfies the request. Include <!doctype html>, <html>, <head>, <body> and their closing tags. Use inline CSS and JavaScript with responsive layout and working requested interactions. Avoid external scripts, dependencies, network requests, localStorage and placeholders. Return only one fenced html code block, with the complete file. Keep it compact enough to finish, prioritizing requested functionality over decoration.",
         research: "Write a clear Markdown research brief in " + language + ". Include the main finding, relevant context, and limitations. You have no live web access. Use supplied evidence if available and never fabricate citations or numeric figures."
@@ -6077,14 +6150,14 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const busyUntil = Date.now() + 90000;
       while (true) {
         try {
-          response = await fetch("/api/chat", {
+          response = await deviceFetch("chat", {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ mode, messages, slideCount }), signal
           });
         } catch {
           if (signal.aborted) throw new Error("Local generation stopped or timed out.");
           state.localStatus = "offline";
-          state.localStatusMessage = "The local server is disconnected. Run Start Geostrat AI.cmd to restart it.";
+          state.localStatusMessage = deviceOfflineMessage();
           refreshEngineStatus();
           throw new Error(state.localStatusMessage);
         }
@@ -6115,26 +6188,35 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       let buffer = "";
       let ended = false;
       const decoder = new TextDecoder();
-      for await (const chunk of response.body) {
-        buffer += decoder.decode(chunk, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop();
-        const previousLength = answer.length;
-        for (const line of lines) {
-          if (!line.startsWith("data:")) continue;
-          const packet = line.slice(5).trim();
-          if (!packet) continue;
-          if (packet === "[DONE]") {
-            ended = true;
-            continue;
+      const reader = response.body?.getReader();
+      if (!reader) throw new Error("The local model returned no response stream.");
+      try {
+        let done = false;
+        while (!done) {
+          const packet = await reader.read();
+          done = packet.done;
+          buffer += done ? decoder.decode() : decoder.decode(packet.value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = done ? "" : lines.pop();
+          const previousLength = answer.length;
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const data = line.slice(5).trim();
+            if (!data) continue;
+            if (data === "[DONE]") {
+              ended = true;
+              continue;
+            }
+            const event = JSON.parse(data);
+            if (event.error) throw new Error(event.error.message || "The local model stopped unexpectedly.");
+            answer += event.choices?.[0]?.delta?.content || "";
           }
-          const event = JSON.parse(packet);
-          if (event.error) throw new Error(event.error.message || "The local model stopped unexpectedly.");
-          answer += event.choices?.[0]?.delta?.content || "";
+          if (answer.length !== previousLength) onProgress?.(answer);
         }
-        if (answer.length !== previousLength) onProgress?.(answer);
+      } finally {
+        if (!ended) await reader.cancel().catch(() => {});
+        reader.releaseLock();
       }
-      if (buffer.trim() === "data: [DONE]") ended = true;
       if (!ended || !answer.trim()) throw new Error("The local model did not finish the response. Try a shorter prompt.");
       return answer.trim();
     }
@@ -6172,7 +6254,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     async function generateDeviceImage(message, cancel) {
       if (message.attachments.length) throw new Error("Local Images creates pictures from text. For image references, select Gemini in Engine settings.");
       const signal = AbortSignal.any([cancel, AbortSignal.timeout(310000)]);
-      const response = await fetch("/api/image", {
+      const response = await deviceFetch("image", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: message.text, aspect: message.aspect, style: message.imageStyle }), signal
       });
@@ -6259,8 +6341,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     }
 
     function localWorkspaceLink(message, label) {
-      if (LOCAL_CHAT_PAGE) return { text: "Switch to **Local AI** in Engine settings to generate from this prompt." };
-      if (HOSTED_WORKSPACE) return { text: "Use **Connect AI** in the header to generate this on the published site." };
+      if (LOCAL_CHAT_PAGE || DEVICE_ACCESS_PAGE) return { text: "Switch to **Local AI** in Engine settings to generate from this prompt." };
+      if (HOSTED_WORKSPACE) return { text: "Choose **Local AI** in Engine settings and connect the computer running the model." };
       const params = new URLSearchParams({ ask: message.text.slice(0, 8000), mode: message.mode });
       return { text: "[" + label + "](<" + LOCAL_CHAT_URL + "#" + params + ">). If the workspace is closed, run **Start Geostrat AI.cmd** from this folder." };
     }
@@ -6398,7 +6480,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const signal = AbortSignal.any([cancel, AbortSignal.timeout(370000)]);
       const reference = videoReference(message);
       const image = reference ? await pngVideoReference(reference) : undefined;
-      const response = await fetch("/api/video", {
+      const response = await deviceFetch("video", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           prompt: message.text, aspect: message.videoAspect, duration: message.videoDuration,
@@ -6406,7 +6488,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         }), signal
       }).catch(error => {
         if (signal.aborted) throw error;
-        throw new Error("Local video is disconnected. Reopen Geostrat AI with Start Geostrat AI.cmd.");
+        throw new Error(deviceOfflineMessage());
       });
       if (!response.ok) {
         const failure = await response.json().catch(() => null);
@@ -6954,15 +7036,17 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const dialog = document.getElementById("desktop-setup-modal");
       dialog.dataset.resumePrompt = String(resumePrompt);
       dialog.dataset.connectOnly = String(connectOnly);
-      const needsConnection = HOSTED_WORKSPACE && !hasCloudConnection(state.chatProvider);
       document.getElementById("engine-choice").value = preferredEngine
-        || (state.deviceChat ? "device" : state.localFallbackMode && !needsConnection ? "local" : state.chatProvider);
+        || (state.deviceChat ? "device" : state.localFallbackMode ? "local" : state.chatProvider);
       setEngineConnectStatus("");
       document.getElementById("desktop-api-key-input").value = state.desktopApiKey;
       document.getElementById("gemini-model-input").value = state.geminiModel;
       document.getElementById("grounding-input").checked = state.grounding;
       document.getElementById("cloud-url-input").value = state.cloudRelay.origin;
       document.getElementById("cloud-token-input").value = state.cloudRelay.token;
+      document.getElementById("device-server-input").value = state.deviceAccess.origin;
+      document.getElementById("device-code-input").value = state.deviceAccess.token;
+      updateDeviceWorkspaceLink();
       updateEngineForm();
       dialog.showModal();
     }
@@ -6985,14 +7069,21 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         : "Enter the HTTPS address and access token for your AI server.";
       const device = engine === "device";
       document.getElementById("device-engine-help").classList.toggle("hidden", !device);
+      document.getElementById("device-access-fields").classList.toggle("hidden", !device || LOCAL_CHAT_PAGE);
+      document.getElementById("device-url-label").hidden = DEVICE_ACCESS_PAGE;
+      const deviceServer = document.getElementById("device-server-input");
+      const deviceCode = document.getElementById("device-code-input");
+      deviceServer.disabled = !device || LOCAL_CHAT_PAGE || DEVICE_ACCESS_PAGE;
+      deviceCode.disabled = !device || LOCAL_CHAT_PAGE;
+      deviceServer.required = !deviceServer.disabled;
+      deviceCode.required = !deviceCode.disabled;
       document.getElementById("local-engine-help").classList.toggle("hidden", engine !== "local");
       document.getElementById("launch-local-chat").classList.toggle("hidden", engine !== "local" || LOCAL_CHAT_PAGE || HOSTED_WORKSPACE);
       document.getElementById("hosted-engine-help").classList.toggle("hidden", !gemini || !HOSTED_WORKSPACE);
       const resumePrompt = document.getElementById("desktop-setup-modal").dataset.resumePrompt === "true";
-      document.getElementById("engine-apply-btn").textContent = isCloudEngine(engine) && resumePrompt ? "Connect and send" : "Apply settings";
-      const note = document.getElementById("local-connection-note");
-      note.textContent = state.localStatusMessage || (state.localStatus === "ready" ? "Local model connected." : "Connecting to the local model…");
-      note.classList.toggle("hidden", !device);
+      document.getElementById("engine-apply-btn").textContent = (isCloudEngine(engine) || device) && resumePrompt ? "Connect and send" : "Apply settings";
+      document.getElementById("local-connection-note").classList.toggle("hidden", !device);
+      renderLocalConnectionNote();
       document.getElementById("workspace-capabilities").classList.toggle("hidden", !device);
       renderToolReadiness();
       ["desktop-api-key-input", "gemini-model-input", "grounding-input"].forEach(id => {
@@ -7019,6 +7110,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const engine = choice.value;
       const gemini = engine === "gemini";
       const relay = engine === "openai" || engine === "claude";
+      const device = engine === "device";
       const field = document.getElementById("desktop-api-key-input");
       const key = field.value.trim();
       const modelField = document.getElementById("gemini-model-input");
@@ -7027,22 +7119,45 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const tokenField = document.getElementById("cloud-token-input");
       const origin = LOCAL_CHAT_PAGE ? "" : cloudOrigin(urlField.value);
       const token = LOCAL_CHAT_PAGE ? "" : tokenField.value.trim();
+      const deviceServer = document.getElementById("device-server-input");
+      const deviceCode = document.getElementById("device-code-input");
+      const deviceURL = DEVICE_ACCESS_PAGE ? location.origin : deviceOrigin(deviceServer.value);
+      const accessCode = deviceCode.value.trim();
       if (gemini && !key) return field.focus();
       if (relay && !LOCAL_CHAT_PAGE && (!origin || !token)) {
         setEngineConnectStatus("Enter your AI server’s HTTPS origin and access token.");
         return (origin ? tokenField : urlField).focus();
       }
+      if (device && !LOCAL_CHAT_PAGE && (!deviceURL || !accessCode)) {
+        setEngineConnectStatus("Enter the Local AI Wi-Fi or HTTPS address and its access code.");
+        return (deviceURL ? deviceCode : deviceServer).focus();
+      }
       const dialog = document.getElementById("desktop-setup-modal");
-      const resumePrompt = isCloudEngine(engine) && dialog.dataset.resumePrompt === "true";
+      const resumePrompt = (isCloudEngine(engine) || device) && dialog.dataset.resumePrompt === "true";
       const connectOnly = dialog.dataset.connectOnly === "true";
-      if (relay || (HOSTED_WORKSPACE && gemini && (key !== state.desktopApiKey || model !== state.geminiModel))) {
+      if ((device && !LOCAL_CHAT_PAGE) || relay || (HOSTED_WORKSPACE && gemini && (key !== state.desktopApiKey || model !== state.geminiModel))) {
         const controller = new AbortController();
         const submit = document.getElementById("engine-apply-btn");
         engineCheck = controller;
         submit.disabled = true;
         setEngineConnectStatus("Checking " + ENGINE_LABELS[engine] + " access…");
         try {
-          if (relay) {
+          if (device) {
+            const connection = { origin: deviceURL, token: accessCode };
+            const result = await withRequestTimeout(controller.signal, 10000, async signal => {
+              const response = await deviceFetch("status", { cache: "no-store", signal }, connection);
+              return response.json();
+            });
+            if (!dialog.open || controller.signal.aborted || choice.value !== engine || deviceCode.value.trim() !== accessCode
+                || (!DEVICE_ACCESS_PAGE && deviceOrigin(deviceServer.value) !== deviceURL)) return;
+            if (typeof result.ready !== "boolean") {
+              setEngineConnectStatus(result.error || "The address did not return a Local AI status.");
+              return;
+            }
+            state.deviceAccess = connection;
+            try { sessionStorage.setItem("geostrat.local-access", JSON.stringify(connection)); } catch {}
+            updateLocalReport(result);
+          } else if (relay) {
             const info = await withRequestTimeout(controller.signal, 12000, signal =>
               relayPost("status", {}, { origin, token }, signal)
             );
@@ -7075,7 +7190,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
             if (choice.value !== engine || field.value.trim() !== key || (modelField.value.trim() || state.geminiModel) !== model) return;
           }
         } catch (error) {
-          if (dialog.open && !controller.signal.aborted) setEngineConnectStatus(describeGenerationError(error, engine));
+          if (dialog.open && !controller.signal.aborted) setEngineConnectStatus(device ? deviceOfflineMessage() : describeGenerationError(error, engine));
           return;
         } finally {
           engineCheck = undefined;
@@ -7089,7 +7204,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       }
       if (!connectOnly) {
         state.localFallbackMode = !isCloudEngine(engine);
-        state.deviceChat = LOCAL_CHAT_PAGE && engine === "device";
+        state.deviceChat = device;
         if (isCloudEngine(engine)) state.chatProvider = engine;
       } else if (!hasCloudConnection(state.chatProvider) && !state.localFallbackMode) {
         state.chatProvider = engine;
@@ -7097,6 +7212,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       closeDesktopSetupModal();
       field.value = "";
       tokenField.value = "";
+      deviceCode.value = "";
       refreshEngineStatus();
       updateVideoEngineOptions();
       updateInputPlaceholder();
@@ -7106,18 +7222,25 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     }
 
 
+    function updateLocalReport(result) {
+      state.localCapabilities = typeof result.ready === "boolean" ? result : null;
+      state.localStatus = result.ready ? "ready" : result.error && !/restart/i.test(result.error) ? "offline" : "starting";
+      state.localStatusMessage = result.error || "";
+    }
+
     async function checkLocalAvailability() {
-      if (!LOCAL_CHAT_PAGE) return;
+      if (!hasDeviceAccess()) return refreshEngineStatus();
+      const connection = state.deviceAccess;
       try {
-        const response = await fetch("/api/status", { cache: "no-store", signal: AbortSignal.timeout(2600) });
+        const response = await deviceFetch("status", { cache: "no-store", signal: AbortSignal.timeout(3500) }, connection);
         const result = await response.json();
-        state.localCapabilities = result;
-        state.localStatus = result.ready ? "ready" : result.error && !/restart/i.test(result.error) ? "offline" : "starting";
-        state.localStatusMessage = result.error || "";
+        if (state.deviceAccess !== connection) return;
+        updateLocalReport(result);
       } catch {
+        if (state.deviceAccess !== connection) return;
         state.localCapabilities = null;
         state.localStatus = "offline";
-        state.localStatusMessage = "The local server is disconnected. Run Start Geostrat AI.cmd to restart it.";
+        state.localStatusMessage = deviceOfflineMessage();
       }
       refreshEngineStatus();
       renderToolReadiness();
@@ -7148,16 +7271,22 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
           : kind === "video" ? Boolean(report?.videoReady)
           : kind === "presentation" ? textReady && typeof PptxGenJS === "function" : textReady;
         item.dataset.ready = String(ready);
-        item.lastElementChild.textContent = ready ? "Ready" : state.localStatus === "starting" ? "Starting" : "Offline";
+        item.lastElementChild.textContent = ready ? "Ready" : !hasDeviceAccess() ? "Connect" : state.localStatus === "starting" ? "Starting" : "Offline";
       });
     }
 
     function updateVideoEngineOptions() {
-      const local = workspaceEngine("video", [], false) !== "gemini";
+      const local = workspaceEngine("video") !== "gemini";
       document.getElementById("video-motion-wrap").classList.toggle("hidden", !local);
       document.getElementById("video-engine-note").textContent = local
         ? "Local videos apply camera motion to an image. The finished MP4 is silent."
         : "Gemini Omni generates video and audio. A compatible Gemini key is required.";
+    }
+
+    function renderLocalConnectionNote() {
+      document.getElementById("local-connection-note").textContent = !hasDeviceAccess()
+        ? "Connect to the computer running Local AI to send prompts."
+        : state.localStatusMessage || (state.localStatus === "ready" ? "Local model connected." : "Connecting to the local model…");
     }
 
     function refreshEngineStatus() {
@@ -7165,13 +7294,13 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const localLabel = { en: "Local AI", bn: "লোকাল এআই", hi: "स्थानीय एआई" }[state.lang];
       const needsKey = HOSTED_WORKSPACE && !hasCloudConnection(state.chatProvider);
       const connectLabel = { en: "Connect AI", bn: "এআই সংযুক্ত করুন", hi: "एआई कनेक्ट करें" };
-      const status = state.deviceChat ? state.localStatus : needsKey ? "connect" : "ready";
+      const status = state.deviceChat ? hasDeviceAccess() ? state.localStatus : "connect" : needsKey ? "connect" : "ready";
       const label = state.deviceChat
-        ? (status === "starting" ? "Starting AI" : status === "offline" ? "AI offline" : localLabel)
+        ? (status === "connect" ? "Connect Local AI" : status === "starting" ? "Starting AI" : status === "offline" ? "AI offline" : localLabel)
         : needsKey ? connectLabel[state.lang] : state.localFallbackMode ? ui.local : ENGINE_LABELS[state.chatProvider];
       const button = document.getElementById("desktop-key-btn");
       document.getElementById("desktop-key-label").textContent = label;
-      document.getElementById("local-connection-note").textContent = state.localStatusMessage || (status === "ready" ? "Local model connected." : "Connecting to the local model…");
+      renderLocalConnectionNote();
       button.dataset.live = String((state.deviceChat && status === "ready") || !state.localFallbackMode);
       button.dataset.status = status;
       button.title = state.deviceChat && state.localStatusMessage ? state.localStatusMessage : "Engine settings";
