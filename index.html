@@ -1334,6 +1334,134 @@
     .prompt-library-use small, #prompt-library-empty { color: var(--text-secondary); }
     #prompt-library-empty { margin: .35rem 0; font-size: .86rem; }
 
+    #brain-games {
+      --brain-memory: #8af4df;
+      --brain-logic: #c9b9ff;
+      --brain-focus: #ffd49d;
+      --brain-good: #a1efbd;
+      --brain-error: #ffb4bf;
+      width: min(46rem, calc(100vw - 1.5rem));
+      max-width: none;
+      max-height: min(90dvh, 45rem);
+      padding: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      border-radius: 1.4rem;
+      background: radial-gradient(ellipse at 3% 0, #364f934d, transparent 62%), var(--ui-raised);
+      box-shadow: 0 24px 85px #02061899;
+    }
+    :root[data-appearance="light"] #brain-games {
+      --brain-memory: #146b61;
+      --brain-logic: #6649a6;
+      --brain-focus: #8b4b13;
+      --brain-good: #216342;
+      --brain-error: #9d293f;
+      background: radial-gradient(ellipse at 3% 0, #a8bbff40, transparent 62%), var(--ui-raised);
+    }
+    #brain-games[open] { animation: brain-enter .22s ease-out both; }
+    #brain-games [hidden] { display: none !important; }
+    #brain-games::backdrop { background: #030711bb; backdrop-filter: blur(5px); }
+    #brain-games-nav svg { color: var(--accent-primary); }
+    .brain-header {
+      display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+      padding: .93rem 1.2rem; border-bottom: 1px solid var(--border-color);
+    }
+    .brain-header h2 { display: flex; align-items: center; gap: .58rem; font-size: 1.05rem; font-weight: 690; }
+    .brain-header h2 svg { width: 1.12rem; height: 1.12rem; color: var(--brain-memory); }
+    .brain-close { width: 2.75rem; height: 2.75rem; }
+    .brain-content { padding: clamp(1rem, 4vw, 1.75rem); }
+    .brain-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .9rem; margin-bottom: 1.2rem; }
+    .brain-hero h3, #brain-game-title { font-size: clamp(1.5rem, 4.5vw, 2.2rem); font-weight: 680; letter-spacing: -.045em; }
+    .brain-hero p, .brain-rules { margin-top: .32rem; font-size: .91rem; line-height: 1.5; color: var(--text-secondary); }
+    .brain-orbit {
+      display: grid; place-items: center; width: clamp(3.2rem, 14vw, 5.4rem); aspect-ratio: 1;
+      color: var(--brain-memory); border: 1px solid color-mix(in srgb, currentColor 38%, transparent); border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, currentColor 14%, transparent), transparent 72%);
+      box-shadow: 0 0 20px color-mix(in srgb, currentColor 12%, transparent);
+    }
+    .brain-orbit svg { width: 54%; height: 54%; stroke-width: 1.25; animation: brain-orbit 18s linear infinite; }
+    .brain-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+    .brain-card, #brain-play { --brain-color: var(--brain-memory); }
+    .brain-card[data-game="logic"], #brain-play[data-game="logic"] { --brain-color: var(--brain-logic); }
+    .brain-card[data-game="focus"], #brain-play[data-game="focus"] { --brain-color: var(--brain-focus); }
+    .brain-card {
+      display: grid; grid-template-rows: auto 1fr auto; gap: .65rem; justify-items: start;
+      padding: .9rem; text-align: start; border: 1px solid var(--border-color); border-radius: .85rem;
+      background: linear-gradient(150deg, color-mix(in srgb, var(--brain-color) 8%, var(--bg-surface)), var(--bg-surface));
+      transition: border-color .17s ease, transform .17s ease;
+    }
+    .brain-card:hover { transform: translateY(-2px); border-color: var(--brain-color); }
+    .brain-card-icon {
+      display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: .64rem;
+      color: var(--brain-color); background: color-mix(in srgb, var(--brain-color) 14%, transparent);
+    }
+    .brain-card-icon svg { width: 1.15rem; height: 1.15rem; }
+    .brain-card-copy { display: grid; gap: .24rem; }
+    .brain-card-copy strong { font-size: .99rem; line-height: 1.2; font-weight: 680; }
+    .brain-card-copy small, .brain-note { color: var(--text-secondary); font-size: .79rem; line-height: 1.45; }
+    .brain-card-score { color: var(--brain-color); font-size: .76rem; font-weight: 640; }
+    .brain-note { margin-top: .82rem; }
+    .brain-back, .brain-action {
+      display: inline-flex; align-items: center; justify-content: center; gap: .42rem;
+      min-height: 2.75rem; padding: .46rem .82rem; border: 1px solid var(--border-color); border-radius: .65rem;
+      font-size: .85rem; font-weight: 640; background: var(--bg-surface);
+    }
+    .brain-back { margin-bottom: .65rem; }
+    .brain-back:hover, .brain-action:hover { border-color: var(--brain-color); }
+    .brain-back svg { width: .94rem; height: .94rem; }
+    .brain-action {
+      color: var(--text-primary); border-color: color-mix(in srgb, var(--brain-color) 55%, var(--border-color));
+      background: color-mix(in srgb, var(--brain-color) 16%, var(--bg-surface));
+    }
+    .brain-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .46rem; margin: .88rem 0; }
+    .brain-stats > div { padding: .44rem .6rem; border: 1px solid var(--border-color); border-radius: .65rem; background: var(--bg-surface); }
+    .brain-stats dt { color: var(--text-secondary); font-size: .75rem; }
+    .brain-stats dd { margin: .1rem 0 0; font-size: .98rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .brain-arena {
+      display: grid; justify-items: center; gap: .65rem; padding: .85rem; text-align: center; border: 1px solid var(--border-color);
+      border-radius: .88rem; background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--brain-color) 10%, transparent), transparent 80%), var(--bg-surface);
+    }
+    #brain-question { font-size: 1rem; line-height: 1.4; font-weight: 650; }
+    #brain-clue { font-size: clamp(1rem, 4.8vw, 1.75rem); font-weight: 680; font-variant-numeric: tabular-nums; color: var(--brain-color); }
+    .brain-signal-symbol { display: block; font-size: 2.2rem; line-height: 1; }
+    .brain-signal-word { display: block; margin-top: .32rem; font-size: .93rem; letter-spacing: .09em; text-transform: uppercase; }
+    #brain-board { width: min(100%, 25rem); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .48rem; }
+    #brain-board[data-layout="memory"] { width: min(100%, 18rem); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .brain-choice {
+      min-width: 0; min-height: 2.8rem; padding: .4rem; border: 1px solid var(--border-color); border-radius: .63rem;
+      background: var(--ui-raised); font-size: .96rem; font-weight: 650; font-variant-numeric: tabular-nums;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    #brain-board[data-layout="memory"] .brain-choice { min-height: 3.1rem; font-size: 1.1rem; }
+    .brain-choice:hover:not([aria-disabled="true"]), .brain-choice[data-mark] { border-color: var(--brain-color); }
+    .brain-choice[data-mark="active"] {
+      color: var(--ui-raised); background: var(--brain-color);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--brain-color) 45%, transparent);
+    }
+    .brain-choice[data-mark="correct"] { color: var(--brain-good); border-color: currentColor; }
+    .brain-choice[data-mark="wrong"] { color: var(--brain-error); border-color: currentColor; }
+    .brain-choice[aria-disabled="true"] { cursor: default; }
+    #brain-feedback { color: var(--text-secondary); font-size: .84rem; line-height: 1.45; min-height: 1.25em; }
+    #brain-feedback[data-tone="correct"] { color: var(--brain-good); }
+    #brain-feedback[data-tone="wrong"] { color: var(--brain-error); }
+    .brain-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .76rem; }
+    .brain-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @keyframes brain-enter { from { opacity: 0; transform: translateY(6px); } }
+    @keyframes brain-orbit { to { transform: rotate(360deg); } }
+    @media (max-width: 570px) {
+      #brain-games { max-height: 90dvh; }
+      .brain-header { padding: .55rem .92rem; }
+      .brain-picker { grid-template-columns: 1fr; gap: .44rem; }
+      .brain-card { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-items: start; gap: .22rem .65rem; padding: .65rem; }
+      .brain-card-icon { grid-row: 1 / span 2; }
+    }
+    :root[data-motion="off"] #brain-games, :root[data-motion="off"] .brain-orbit svg { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      #brain-games[open], .brain-orbit svg { animation: none; }
+      .brain-card, .brain-choice { transition: none; }
+      .brain-card:hover { transform: none; }
+    }
+
     @media (max-width: 630px) {
       #stellar-backdrop::before { background-position: 64% center; }
       #stellar-backdrop::after {
@@ -1443,6 +1571,7 @@
         <button type="button" class="mode-btn" data-mode="code" onclick="chooseWorkspaceMode('code')"><i data-lucide="code-xml"></i><span data-studio-label="code">Code</span></button>
         <button type="button" class="mode-btn" data-mode="presentation" onclick="chooseWorkspaceMode('presentation')"><i data-lucide="presentation"></i><span data-studio-label="presentation">Presentations</span></button>
         <button type="button" class="mode-btn" data-mode="research" onclick="chooseWorkspaceMode('research')"><i data-lucide="chart-no-axes-column"></i><span data-studio-label="research">Research</span></button>
+        <button type="button" class="mode-btn" id="brain-games-nav" aria-haspopup="dialog" onclick="openBrainGames(this)"><i data-lucide="brain-circuit"></i><span>Brain Games</span></button>
       </nav>
       <div class="sidebar-history">
         <div class="section-heading">
@@ -1497,6 +1626,7 @@
           <div class="ui-popover-card" aria-label="Workspace actions">
             <button type="button" onclick="toggleDesignStudio(true)"><i data-lucide="palette"></i><span data-i18n="uiAppearance">Appearance</span></button>
             <button type="button" onclick="openPromptLibrary()"><i data-lucide="bookmark"></i><span>Prompt library</span></button>
+            <button type="button" aria-haspopup="dialog" onclick="openBrainGames(this)"><i data-lucide="brain-circuit"></i><span>Brain Games</span></button>
             <button type="button" onclick="exportSessionMarkdown()"><i data-lucide="file-text"></i><span data-i18n="uiExportChat">Export conversation</span></button>
             <button type="button" onclick="downloadStandaloneDesktopApp()"><i data-lucide="download"></i><span data-i18n="uiDownloadApp">Download app</span></button>
             <button type="button" onclick="clearAllSessions()"><i data-lucide="trash-2"></i><span data-i18n="uiClearHistory">Clear chat history</span></button>
@@ -2007,7 +2137,62 @@
     </div>
   </div>
 
-  <!-- DESKTOP RUNTIME & API KEY SETUP MODAL -->
+  <dialog id="brain-games" class="workspace-dialog" aria-labelledby="brain-games-title">
+    <header class="brain-header">
+      <h2 id="brain-games-title" tabindex="-1"><i data-lucide="brain-circuit" aria-hidden="true"></i>Brain Games</h2>
+      <button type="button" class="ui-icon brain-close" aria-label="Close Brain Games"><i data-lucide="x"></i></button>
+    </header>
+    <div class="brain-content">
+      <section id="brain-hub" aria-labelledby="brain-hub-title">
+        <div class="brain-hero">
+          <div>
+            <h3 id="brain-hub-title">Pick a challenge</h3>
+            <p>Short games for memory, logic, and focus.</p>
+          </div>
+          <span class="brain-orbit" aria-hidden="true"><i data-lucide="orbit"></i></span>
+        </div>
+        <div class="brain-picker">
+          <button type="button" class="brain-card" data-game="memory" aria-label="Play Star Sequence" aria-describedby="brain-memory-info brain-memory-best">
+            <span class="brain-card-icon" aria-hidden="true"><i data-lucide="grid-2x2"></i></span>
+            <span class="brain-card-copy"><strong>Star Sequence</strong><small id="brain-memory-info">Repeat a sequence of glowing tiles.</small></span>
+            <span class="brain-card-score" id="brain-memory-best"></span>
+          </button>
+          <button type="button" class="brain-card" data-game="logic" aria-label="Play Number Orbit" aria-describedby="brain-logic-info brain-logic-best">
+            <span class="brain-card-icon" aria-hidden="true"><i data-lucide="binary"></i></span>
+            <span class="brain-card-copy"><strong>Number Orbit</strong><small id="brain-logic-info">Find the next number in a pattern.</small></span>
+            <span class="brain-card-score" id="brain-logic-best"></span>
+          </button>
+          <button type="button" class="brain-card" data-game="focus" aria-label="Play Signal Filter" aria-describedby="brain-focus-info brain-focus-best">
+            <span class="brain-card-icon" aria-hidden="true"><i data-lucide="shapes"></i></span>
+            <span class="brain-card-copy"><strong>Signal Filter</strong><small id="brain-focus-info">Switch between matching shapes and words.</small></span>
+            <span class="brain-card-score" id="brain-focus-best"></span>
+          </button>
+        </div>
+        <p class="brain-note">Best scores are saved in this browser.</p>
+      </section>
+      <section id="brain-play" aria-labelledby="brain-game-title" hidden>
+        <button type="button" class="brain-back"><i data-lucide="arrow-left"></i>All games</button>
+        <h3 id="brain-game-title" tabindex="-1"></h3>
+        <p id="brain-rules" class="brain-rules"></p>
+        <dl class="brain-stats">
+          <div><dt>Round</dt><dd id="brain-round"></dd></div>
+          <div><dt>Score</dt><dd id="brain-score"></dd></div>
+          <div><dt>Best</dt><dd id="brain-best"></dd></div>
+        </dl>
+        <div class="brain-arena" id="brain-arena" hidden>
+          <h4 id="brain-question" tabindex="-1"></h4>
+          <div id="brain-clue" hidden></div>
+          <div id="brain-board" role="group" aria-label="Answer choices" hidden></div>
+          <p id="brain-feedback" role="status"></p>
+          <span id="brain-announcement" class="brain-announcement" aria-live="polite" aria-atomic="true"></span>
+        </div>
+        <div class="brain-actions">
+          <button type="button" id="brain-action" class="brain-action"></button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
   <dialog id="prompt-library" class="workspace-dialog" aria-labelledby="prompt-library-title">
     <div class="flex items-center justify-between gap-2 mb-3">
       <h2 id="prompt-library-title" class="font-display font-bold text-lg">Prompt library</h2>
@@ -4785,6 +4970,336 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
 
 
 
+    const BRAIN_GAMES = {
+      memory: { title: "Star Sequence", rounds: 5, rules: "Watch the tiles light up. When it’s your turn, choose them in the same order. Each round adds one tile." },
+      logic: { title: "Number Orbit", rounds: 6, rules: "Choose the next number in each sequence. The patterns get harder as you go." },
+      focus: { title: "Signal Filter", rounds: 6, rules: "Each signal has a shape and a word. Follow the instruction above it to decide which one to match." }
+    };
+    const BRAIN_SHAPES = { Circle: "●", Triangle: "▲", Diamond: "◆", Square: "■" };
+    const brainDialog = document.getElementById("brain-games");
+    const brainHub = document.getElementById("brain-hub");
+    const brainPlay = document.getElementById("brain-play");
+    const brainArena = document.getElementById("brain-arena");
+    const brainQuestion = document.getElementById("brain-question");
+    const brainClue = document.getElementById("brain-clue");
+    const brainBoard = document.getElementById("brain-board");
+    const brainFeedback = document.getElementById("brain-feedback");
+    const brainAnnouncement = document.getElementById("brain-announcement");
+    const brainAction = document.getElementById("brain-action");
+    const brainBestScores = new Map();
+    let brainRun;
+    let brainTimer;
+    let brainOpener;
+
+    function brainBest(game) {
+      const current = brainBestScores.get(game) || 0;
+      try {
+        const stored = Number(localStorage.getItem("geostrat.brain-games.best." + game));
+        return Number.isInteger(stored) && stored <= BRAIN_GAMES[game].rounds ? Math.max(current, stored) : current;
+      } catch {
+        return current;
+      }
+    }
+
+    function saveBrainBest(game, score) {
+      brainBestScores.set(game, score);
+      try {
+        localStorage.setItem("geostrat.brain-games.best." + game, String(score));
+      } catch {
+        // Keep the result for this visit if browser storage is unavailable.
+      }
+    }
+
+    function showBrainHub() {
+      const previousGame = brainRun?.game;
+      clearTimeout(brainTimer);
+      brainRun = undefined;
+      brainArena.hidden = true;
+      brainPlay.hidden = true;
+      brainHub.hidden = false;
+      for (const [game, { rounds }] of Object.entries(BRAIN_GAMES)) {
+        document.getElementById("brain-" + game + "-best").textContent = "Best " + brainBest(game) + "/" + rounds;
+      }
+      if (previousGame) brainHub.querySelector('[data-game="' + previousGame + '"]').focus();
+    }
+
+    function openBrainGames(trigger) {
+      if (brainDialog.open) return;
+      const navigation = document.getElementById("workspace-navigation-toggle");
+      brainOpener = trigger?.closest("details")?.querySelector("summary") || trigger || document.querySelector(".command-button");
+      if (narrowWorkspace.matches) {
+        if (brainOpener?.closest("#sidebar")) brainOpener = navigation;
+        toggleSidebar(false);
+      }
+      closeWorkspacePopovers();
+      showBrainHub();
+      brainDialog.showModal();
+      document.getElementById("brain-games-title").focus();
+    }
+
+    function updateBrainStats() {
+      const { game, round, score } = brainRun;
+      const { rounds } = BRAIN_GAMES[game];
+      document.getElementById("brain-round").textContent = round ? round + "/" + rounds : "— / " + rounds;
+      document.getElementById("brain-score").textContent = score;
+      document.getElementById("brain-best").textContent = brainBest(game);
+    }
+
+    function prepareBrainGame(game) {
+      brainRun = { game, round: 0, score: 0, phase: "ready" };
+      brainHub.hidden = true;
+      brainPlay.hidden = false;
+      brainPlay.dataset.game = game;
+      brainArena.hidden = true;
+      document.getElementById("brain-rules").textContent = BRAIN_GAMES[game].rules;
+      const title = document.getElementById("brain-game-title");
+      title.textContent = BRAIN_GAMES[game].title;
+      updateBrainStats();
+      brainAction.textContent = "Start game";
+      brainAction.hidden = false;
+      title.focus();
+    }
+
+    function brainRandom(min, max) {
+      return min + Math.floor(Math.random() * (max - min + 1));
+    }
+
+    function shuffleBrainChoices(choices) {
+      const shuffled = [...choices];
+      for (let index = shuffled.length - 1; index > 0; index--) {
+        const next = brainRandom(0, index);
+        [shuffled[index], shuffled[next]] = [shuffled[next], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    function makeNumberOrbit(round) {
+      const start = brainRandom(2, 12);
+      const step = brainRandom(2, 6);
+      const secondStep = step + brainRandom(2, 4);
+      let terms;
+      let rule;
+      switch (round) {
+        case 1:
+          terms = Array.from({ length: 6 }, (_, index) => start + index * step);
+          rule = "Add " + step + " each time.";
+          break;
+        case 2:
+          terms = Array.from({ length: 6 }, (_, index) => 30 + start - index * step);
+          rule = "Subtract " + step + " each time.";
+          break;
+        case 3:
+          terms = Array.from({ length: 6 }, (_, index) => start + Math.floor(index / 2) * (step + secondStep) + (index % 2) * step);
+          rule = "Alternate between adding " + step + " and adding " + secondStep + ".";
+          break;
+        case 4:
+          terms = Array.from({ length: 6 }, (_, index) => start + index * step + index * (index - 1) / 2);
+          rule = "Start by adding " + step + " and increase the amount by one at every step.";
+          break;
+        case 5: {
+          const factor = brainRandom(2, 3);
+          terms = Array.from({ length: 6 }, (_, index) => start * factor ** index);
+          rule = "Multiply by " + factor + " each time.";
+          break;
+        }
+        default:
+          terms = Array.from({ length: 7 }, (_, index) => index % 2
+            ? start + 17 + Math.floor(index / 2) * secondStep
+            : start + Math.floor(index / 2) * step);
+          rule = "The alternating groups each have their own step. The first group adds " + step + " and the second adds " + secondStep + ".";
+      }
+      const answer = terms.pop();
+      const offset = Math.max(1, Math.floor(Math.abs(answer - terms.at(-1)) / 3));
+      const options = shuffleBrainChoices([answer, answer - offset, answer + offset, answer + 2 * offset]);
+      return { terms, answer: String(answer), options, rule };
+    }
+
+    function setBrainFeedback(message, tone = "") {
+      brainFeedback.textContent = message;
+      brainFeedback.dataset.tone = tone;
+    }
+
+    function showBrainChoices(values) {
+      const memory = brainRun.game === "memory";
+      brainBoard.dataset.layout = memory ? "memory" : "answers";
+      brainBoard.setAttribute("aria-label", memory ? "Memory tiles" : "Answer choices");
+      brainBoard.replaceChildren(...values.map(value => {
+        const button = document.createElement("button");
+        button.className = "brain-choice";
+        button.type = "button";
+        button.value = value;
+        button.textContent = value;
+        if (memory) button.setAttribute("aria-label", "Tile " + value);
+        button.setAttribute("aria-disabled", String(memory));
+        return button;
+      }));
+      brainBoard.hidden = false;
+    }
+
+    function playStarSequence(run) {
+      const tiles = [...brainBoard.children];
+      run.sequence = [];
+      run.position = 0;
+      for (let index = 0; index <= run.round; index++) {
+        const choices = tiles.filter(tile => tile !== run.sequence.at(-1));
+        run.sequence.push(choices[brainRandom(0, choices.length - 1)]);
+      }
+      run.phase = "watching";
+      brainQuestion.textContent = "Watch the tiles";
+      setBrainFeedback("Remember the order.");
+
+      function flash(index) {
+        if (brainRun !== run || !brainDialog.open) return;
+        const tile = run.sequence[index];
+        if (!tile) {
+          run.phase = "answering";
+          brainQuestion.textContent = "Repeat the sequence";
+          setBrainFeedback("Your turn. Choose " + run.sequence.length + " tiles in order.");
+          tiles.forEach(button => button.setAttribute("aria-disabled", "false"));
+          return;
+        }
+        tile.dataset.mark = "active";
+        brainAnnouncement.textContent = tile.getAttribute("aria-label");
+        brainTimer = setTimeout(() => {
+          delete tile.dataset.mark;
+          brainAnnouncement.textContent = "";
+          brainTimer = setTimeout(() => flash(index + 1), 200);
+        }, 650);
+      }
+
+      brainTimer = setTimeout(() => flash(0), 650);
+    }
+
+    function showSignalFilter(run) {
+      const shapes = Object.keys(BRAIN_SHAPES);
+      const matchWord = run.round % 2 === 0;
+      if (run.round === 1) {
+        run.signals = shuffleBrainChoices(shapes.flatMap(shape => shapes.filter(word => word !== shape).map(word => ({ shape, word }))));
+      }
+      const { shape, word } = run.signals[run.round - 1];
+      run.answer = matchWord ? word : shape;
+      run.rule = (matchWord ? "The word says " : "The shape is a ") + run.answer.toLowerCase() + ".";
+      brainQuestion.textContent = matchWord ? "Which word is written?" : "Which shape is shown?";
+
+      const symbol = document.createElement("span");
+      symbol.className = "brain-signal-symbol";
+      symbol.setAttribute("role", "img");
+      symbol.setAttribute("aria-label", shape + " shape");
+      symbol.textContent = BRAIN_SHAPES[shape];
+      const label = document.createElement("span");
+      label.className = "brain-signal-word";
+      label.textContent = word;
+      brainClue.replaceChildren(symbol, label);
+      showBrainChoices(shuffleBrainChoices(shapes));
+    }
+
+    function startBrainRound() {
+      const run = brainRun;
+      run.round++;
+      run.phase = "answering";
+      brainAction.hidden = true;
+      brainArena.hidden = false;
+      brainClue.hidden = run.game === "memory";
+      brainAnnouncement.textContent = "";
+      setBrainFeedback("");
+      updateBrainStats();
+      if (run.game === "memory") {
+        showBrainChoices(["1", "2", "3", "4", "5", "6"]);
+        playStarSequence(run);
+      } else if (run.game === "logic") {
+        const puzzle = makeNumberOrbit(run.round);
+        run.answer = puzzle.answer;
+        run.rule = puzzle.rule;
+        brainQuestion.textContent = "Which number comes next?";
+        brainClue.textContent = puzzle.terms.join(" · ") + " · ?";
+        showBrainChoices(puzzle.options);
+      } else {
+        showSignalFilter(run);
+      }
+      brainQuestion.focus();
+    }
+
+    function finishBrainRound(correct, message) {
+      const run = brainRun;
+      if (correct) run.score++;
+      run.phase = "answered";
+      const isFinalRound = run.round === BRAIN_GAMES[run.game].rounds;
+      if (isFinalRound && run.score > brainBest(run.game)) {
+        saveBrainBest(run.game, run.score);
+        run.personalBest = true;
+      }
+      updateBrainStats();
+      setBrainFeedback(message, correct ? "correct" : "wrong");
+      for (const button of brainBoard.children) button.setAttribute("aria-disabled", "true");
+      brainAction.textContent = isFinalRound ? "See results" : "Next round";
+      brainAction.hidden = false;
+      brainAction.setAttribute("aria-describedby", "brain-feedback");
+      brainAction.focus();
+    }
+
+    function answerBrainRound(button) {
+      const run = brainRun;
+      if (run?.phase !== "answering") return;
+      if (run.game === "memory") {
+        const expected = run.sequence[run.position];
+        if (button !== expected) {
+          button.dataset.mark = "wrong";
+          expected.dataset.mark = "correct";
+          finishBrainRound(false, "The next tile was " + expected.value + ".");
+          return;
+        }
+        run.position++;
+        if (run.position === run.sequence.length) {
+          button.dataset.mark = "correct";
+          finishBrainRound(true, "You remembered every tile.");
+        } else {
+          setBrainFeedback(run.position + " of " + run.sequence.length + " tiles matched.");
+        }
+        return;
+      }
+      const correct = button.value === run.answer;
+      button.dataset.mark = correct ? "correct" : "wrong";
+      if (!correct) {
+        [...brainBoard.children].find(choice => choice.value === run.answer).dataset.mark = "correct";
+      }
+      finishBrainRound(correct, (correct ? "Correct. " : "The answer is " + run.answer + ". ") + run.rule);
+    }
+
+    function showBrainResults() {
+      const run = brainRun;
+      run.phase = "finished";
+      brainBoard.hidden = true;
+      brainClue.hidden = true;
+      brainQuestion.textContent = run.personalBest ? "New personal best!" : "Challenge complete";
+      setBrainFeedback("You scored " + run.score + " out of " + BRAIN_GAMES[run.game].rounds + ".", run.personalBest ? "correct" : "");
+      brainAction.textContent = "Play again";
+      brainAction.removeAttribute("aria-describedby");
+      brainQuestion.focus();
+    }
+
+    brainHub.querySelectorAll(".brain-card").forEach(card => {
+      card.addEventListener("click", () => prepareBrainGame(card.dataset.game));
+    });
+    brainDialog.querySelector(".brain-close").addEventListener("click", () => brainDialog.close());
+    brainDialog.querySelector(".brain-back").addEventListener("click", showBrainHub);
+    brainDialog.addEventListener("close", () => {
+      if (brainDialog.open) return;
+      clearTimeout(brainTimer);
+      brainRun = undefined;
+      brainOpener?.focus();
+    });
+    brainBoard.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (button) answerBrainRound(button);
+    });
+    brainAction.addEventListener("click", () => {
+      if (!brainRun) return;
+      brainAction.removeAttribute("aria-describedby");
+      if (brainRun.phase === "finished") prepareBrainGame(brainRun.game);
+      if (brainRun.round === BRAIN_GAMES[brainRun.game].rounds) showBrainResults();
+      else startBrainRound();
+    });
+
     function openPromptLibrary() {
       closeWorkspacePopovers();
       document.getElementById("prompt-library-search").value = "";
@@ -5734,6 +6249,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       { label: "Switch to Research", badge: "ENGINE", action: () => setMode("research") },
       { label: "Open Pinned Insights Vault", badge: "VAULT", action: () => openPinnedModal() },
       { label: "Open prompt library", badge: "PROMPTS", action: openPromptLibrary },
+      { label: "Play Brain Games", badge: "GAMES", action: () => openBrainGames() },
       { label: "Copy current prompt link", badge: "PROMPTS", action: copyPromptLink },
       { label: "Export Conversation Report (.md)", badge: "EXPORT", action: () => exportSessionMarkdown() },
       { label: "Open Geostrat Design Studio", badge: "THEME", action: () => toggleDesignStudio(true) },
