@@ -9,6 +9,7 @@ const path = require("node:path");
 const { Readable } = require("node:stream");
 const { pipeline } = require("node:stream/promises");
 const { imageReady, imageOptions, generateImage } = require("./local-image.cjs");
+const { videoReady, videoOptions, generateVideo } = require("./local-video.cjs");
 
 const host = "127.0.0.1";
 const webPort = 8787;
@@ -22,16 +23,34 @@ const binary = path.join(runtime, "bin", "llama-server.exe");
 const model = path.join(runtime, "qwen3-1.7b-q8_0.gguf");
 let runner;
 let modelFailure = "";
-let activeJob = false;
-const generationLimits = new Map([["chat", 768], ["code", 1800], ["web", 2600], ["research", 1200], ["refine", 450]]);
+let activeTextJob = false;
+let activeMediaJob = false;
+let restartTimer;
+let shuttingDown = false;
+let failedStarts = 0;
+const generationLimits = new Map([["chat", 768], ["code", 1800], ["web", 2600], ["research", 1200], ["refine", 450], ["presentation", 2400]]);
+
+
+function restartModel(reason) {
+  if (shuttingDown || restartTimer) return;
+  modelFailure = reason;
+  restartTimer = setTimeout(() => {
+    restartTimer = null;
+    launchModel();
+  }, Math.min(30000, 2500 * 2 ** Math.min(failedStarts, 4)));
+  restartTimer.unref();
+}
 
 function launchModel() {
+  if (runner || shuttingDown) return;
   if (!existsSync(binary) || !existsSync(model)) {
     modelFailure = "The local model or its runtime is missing from the GeostratAI app folder.";
     console.error(modelFailure);
     return;
   }
-  runner = spawn(binary, [
+  modelFailure = "";
+  const startedAt = Date.now();
+  const launched = spawn(binary, [
     "--model", model, "--alias", "geostrat-local", "--host", host, "--port", String(modelPort),
     "--ctx-size", "8192", "--parallel", "1", "--threads", String(Math.min(availableParallelism(), 6)),
     "--n-gpu-layers", "0", "--jinja", "--no-webui"
@@ -39,12 +58,13 @@ function launchModel() {
     cwd: path.dirname(binary), env: { ...process.env, LLAMA_API_KEY: modelKey },
     windowsHide: true, stdio: ["ignore", "inherit", "inherit"]
   });
-  runner.on("error", error => {
-    console.error("Could not start local inference:", error.message);
-    modelFailure = "The local model could not start. Check the Geostrat AI launch window.";
-  });
-  runner.on("exit", code => {
-    if (code !== 0) modelFailure = "The local model stopped. Restart Geostrat AI to try again.";
+  runner = launched;
+  launched.once("error", error => console.error("Local model process error:", error.message));
+  launched.once("close", () => {
+    if (runner !== launched) return;
+    runner = null;
+    failedStarts = Date.now() - startedAt > 30000 ? 0 : failedStarts + 1;
+    restartModel("The model stopped and is restarting.");
   });
 }
 
@@ -53,12 +73,12 @@ function json(response, status, body) {
   response.end(JSON.stringify(body));
 }
 
-async function readPayload(request) {
+async function readPayload(request, limit = 128 * 1024) {
   let size = 0;
   const chunks = [];
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > 128 * 1024) return null;
+    if (size > limit) return null;
     chunks.push(chunk);
   }
   try { return JSON.parse(Buffer.concat(chunks).toString("utf8")); }
@@ -83,9 +103,9 @@ async function picture(request, response) {
   const options = imageOptions(await readPayload(request));
   if (!options) return json(response, 400, { error: "Enter a shorter image description and select an available aspect ratio." });
   if (!imageReady()) return json(response, 503, { error: "The local image model has not finished installing." });
-  if (activeJob) return json(response, 429, { error: "A local generation is already running. Wait for it to finish or stop it." });
+  if (activeMediaJob) return json(response, 429, { error: "An image or video is rendering. Wait for it to finish or stop it before starting another." });
 
-  activeJob = true;
+  activeMediaJob = true;
   const controller = new AbortController();
   response.once("close", () => controller.abort());
   const timeout = AbortSignal.timeout(300000);
@@ -101,22 +121,77 @@ async function picture(request, response) {
       : "The local image model could not create this picture. Try again with a shorter English description.";
     json(response, 502, { error: message });
   } finally {
-    activeJob = false;
+    activeMediaJob = false;
   }
+}
+
+
+async function video(request, response) {
+  if (!isLocalJson(request)) return json(response, 403, { error: "Open Geostrat AI at its local workspace address." });
+  const options = videoOptions(await readPayload(request, 6_000_000));
+  if (!options) return json(response, 400, { error: "Use a shorter prompt and a supported video size, duration, and image." });
+  if (!videoReady()) return json(response, 503, { error: "The local MP4 encoder is unavailable." });
+  if (!options.image && !imageReady()) return json(response, 503, { error: "The image model is unavailable. Attach an image to create a clip." });
+  if (activeMediaJob) return json(response, 429, { error: "An image or video is rendering. Wait for it to finish or stop it before starting another." });
+
+  activeMediaJob = true;
+  const controller = new AbortController();
+  response.once("close", () => controller.abort());
+  const timeout = AbortSignal.timeout(360000);
+  try {
+    const clip = await generateVideo(options, AbortSignal.any([controller.signal, timeout]));
+    if (response.destroyed) return;
+    response.writeHead(200, { "Content-Type": "video/mp4", "Content-Length": clip.length, "Cache-Control": "no-store" });
+    response.end(clip);
+  } catch (error) {
+    if (controller.signal.aborted || response.destroyed) return;
+    console.error("Local video generation failed:", error.message);
+    json(response, 502, { error: timeout.aborted
+      ? "Video rendering timed out. Try an uploaded image or a shorter clip."
+      : "Could not render this clip. Try a shorter prompt or a different image." });
+  } finally {
+    activeMediaJob = false;
+  }
+}
+
+function deckSchema(slideCount) {
+  const text = { type: "string" };
+  return {
+    type: "object", additionalProperties: false,
+    properties: {
+      title: text, subtitle: text,
+      slides: {
+        type: "array", minItems: slideCount - 1, maxItems: slideCount - 1,
+        items: {
+          type: "object", additionalProperties: false,
+          properties: {
+            title: text,
+            points: { type: "array", minItems: 2, maxItems: 4, items: text }
+          },
+          required: ["title", "points"]
+        }
+      }
+    },
+    required: ["title", "subtitle", "slides"]
+  };
 }
 
 async function answer(request, response) {
   if (!isLocalJson(request)) {
     return json(response, 403, { error: "Open Geostrat AI from its local workspace address." });
   }
-  if (modelFailure) return json(response, 503, { error: modelFailure });
+  if (modelFailure) return json(response, 503, { error: modelFailure, retryable: Boolean(restartTimer) });
   const payload = await readPayload(request);
   const messages = readMessages(payload?.messages);
   const mode = payload?.mode || "chat";
   const limit = generationLimits.get(mode);
+  const slideCount = payload?.slideCount;
+  if (mode === "presentation" && (!Number.isInteger(slideCount) || slideCount < 3 || slideCount > 12)) {
+    return json(response, 400, { error: "Choose between 3 and 12 total slides." });
+  }
   if (!messages || !limit) return json(response, 400, { error: "The message is too large or invalid. Try a shorter prompt." });
-  if (activeJob) return json(response, 429, { error: "A local generation is already running. Wait for it to finish or stop it." });
-  activeJob = true;
+  if (activeTextJob) return json(response, 429, { error: "The local model is finishing another text request. Wait for it to finish or stop it." });
+  activeTextJob = true;
   const controller = new AbortController();
   response.once("close", () => controller.abort());
   const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(235000)]);
@@ -124,13 +199,15 @@ async function answer(request, response) {
     const upstream = await fetch(modelOrigin + "/v1/chat/completions", {
       method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + modelKey },
       body: JSON.stringify({
-        model: "geostrat-local", messages, stream: true, max_tokens: limit, temperature: mode === "web" || mode === "code" ? 0.25 : 0.65,
+        model: "geostrat-local", messages, stream: true, max_tokens: limit,
+        temperature: ["web", "code", "presentation"].includes(mode) ? 0.25 : 0.65,
+        ...(mode === "presentation" ? { response_format: { type: "json_object", schema: deckSchema(slideCount) } } : {}),
         chat_template_kwargs: { enable_thinking: false }
       }), signal
     });
     if (!upstream.ok) {
       await upstream.body?.cancel();
-      if (upstream.status === 503) return json(response, 503, { error: "The local model is still loading. Try again in a moment." });
+      if (upstream.status === 503) return json(response, 503, { error: "The local model is still loading.", retryable: true });
       if (upstream.status === 400) return json(response, 400, { error: "The conversation is too long for the local model. Try a shorter question or start a new conversation." });
       return json(response, 502, { error: "The local model could not complete the request." });
     }
@@ -138,9 +215,9 @@ async function answer(request, response) {
     await pipeline(Readable.fromWeb(upstream.body), response);
   } catch {
     if (controller.signal.aborted || response.destroyed) return;
-    if (!response.headersSent) json(response, 503, { error: "Local AI is starting or timed out. Try again in a moment." });
+    if (!response.headersSent) json(response, 503, { error: "Local AI is starting or timed out. Try again in a moment.", retryable: !runner || Boolean(restartTimer) });
   } finally {
-    activeJob = false;
+    activeTextJob = false;
   }
 }
 
@@ -153,14 +230,15 @@ async function respond(request, response) {
     return pipeline(createReadStream(path.join(__dirname, "index.html")), response);
   }
   if (request.method === "GET" && request.url === "/api/status") {
-    if (modelFailure) return json(response, 503, { ready: false, imageReady: imageReady(), error: modelFailure });
+    if (modelFailure) return json(response, 503, { ready: false, imageReady: imageReady(), videoReady: videoReady(), error: modelFailure });
     const check = await fetch(modelOrigin + "/health", { signal: AbortSignal.timeout(1500) }).catch(() => null);
     const ready = check?.ok === true;
     await check?.body?.cancel();
-    return json(response, ready ? 200 : 503, { ready, imageReady: imageReady() });
+    return json(response, ready ? 200 : 503, { ready, imageReady: imageReady(), videoReady: videoReady() });
   }
   if (request.method === "POST" && request.url === "/api/chat") return answer(request, response);
   if (request.method === "POST" && request.url === "/api/image") return picture(request, response);
+  if (request.method === "POST" && request.url === "/api/video") return video(request, response);
   return json(response, 404, { error: "Page unavailable." });
 }
 
@@ -193,6 +271,8 @@ server.listen(webPort, host, () => {
 process.on("exit", () => runner?.kill());
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => {
+    shuttingDown = true;
+    clearTimeout(restartTimer);
     runner?.kill();
     server.closeAllConnections();
     server.close();
