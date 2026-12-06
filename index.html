@@ -347,7 +347,6 @@
     #workbench-panel:not(.hidden) { display: flex; }
     @media (max-width: 1023px) {
       #sidebar { width: min(18rem, 85vw); max-height: 100dvh; }
-      #workbench-panel { position: fixed; inset: 0; z-index: 30; }
     }
     @media (max-width: 540px) {
       .workspace-hero { min-height: 0; grid-template-columns: minmax(0, 1fr); }
@@ -684,7 +683,7 @@
       #sidebar.is-open { visibility: visible; transform: translateX(0); }
       #sidebar-backdrop:not(.hidden) { display: block; position: fixed; inset: 0; z-index: 31; background: #231a33a0; }
       .mobile-sidebar-close { display: inline-flex; }
-      #workbench-panel:not(.hidden) { position: fixed; width: 100%; height: 100dvh; z-index: 30; }
+      #workbench-panel:not(.hidden) { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; }
     }
     @media (max-width: 630px) {
       :root { --ui-header: 3.65rem; }
@@ -895,9 +894,13 @@
       z-index: 100;
       display: grid;
       place-items: center;
+      align-items: safe center;
+      grid-template-columns: minmax(0, 1fr);
       isolation: isolate;
-      overflow: hidden;
-      padding: 1.25rem;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding: clamp(.65rem, 3.5vw, 1.25rem);
       text-align: center;
       color-scheme: dark;
       color: #eff6ff;
@@ -908,6 +911,7 @@
         #050817;
       transition: opacity .6s cubic-bezier(.26, .19, .46, 1) .16s, visibility 0s linear .76s;
     }
+    #startup-loader::-webkit-scrollbar { display: none; }
     #startup-loader[data-ready="true"] {
       pointer-events: none;
       opacity: 0;
@@ -943,8 +947,10 @@
     }
     .startup-copy {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       justify-items: center;
       width: min(100%, 48rem);
+      min-width: 0;
       gap: .58rem;
     }
     .startup-orbital {
@@ -1063,20 +1069,18 @@
     }
     .startup-title {
       max-width: 100%;
+      min-width: 0;
       margin: 0;
-      color: #ecf5ff;
-      font-size: clamp(2rem, 6.4vw, 4.35rem);
+      padding: .18em .15em;
+      color: #eff7ff;
+      font-size: clamp(1.5rem, 6.4vw, 4.35rem);
+      font-size: clamp(1.5rem, min(6.4vw, 10svh), 4.35rem);
       font-weight: 710;
-      line-height: 1.1;
-      letter-spacing: -.055em;
+      line-height: 1.3;
+      letter-spacing: -.035em;
       text-wrap: balance;
-    }
-    @supports (background-clip: text) {
-      .startup-title {
-        background: linear-gradient(104deg, #ffffff 14%, #d9f9ff 52%, #c3b9ff 94%);
-        background-clip: text;
-        color: transparent;
-      }
+      overflow-wrap: anywhere;
+      text-shadow: 0 2px 22px #9cbdf468;
     }
     .startup-progress {
       position: relative;
@@ -1105,6 +1109,11 @@
     @media (max-height: 480px) {
       .startup-orbital { width: clamp(6rem, 31vh, 10rem); margin-bottom: .12rem; }
       .startup-progress { margin-top: .68rem; }
+    }
+    @media (max-height: 290px) {
+      .startup-copy { gap: .3rem; }
+      .startup-orbital { width: clamp(3.4rem, 27vh, 6rem); }
+      .startup-progress { margin-top: .35rem; }
     }
 
     .response-loading { display: flex; align-items: flex-start; gap: .72rem; }
@@ -1489,6 +1498,100 @@
     @media (prefers-reduced-motion: reduce) {
       #stellar-backdrop::before { animation: none !important; }
     }
+
+    #mode-nav .workspace-group-label { margin-top: .5rem; padding-bottom: .25rem; }
+    #mode-nav .workspace-group-label:first-child { margin-top: 0; }
+    #mode-nav .hub-nav-button svg { color: var(--accent-primary); }
+    #mode-nav .mode-btn[aria-current="page"] { border-radius: .65rem; }
+    :root #starter-grid[data-compact="false"] {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: .48rem;
+    }
+    :root #starter-grid[data-compact="false"] .starter-card {
+      display: inline-flex;
+      align-items: center;
+      flex-direction: row;
+      gap: .53rem;
+      min-height: 2.82rem;
+      padding: .38rem .68rem .38rem .44rem;
+      border-radius: .72rem;
+      white-space: nowrap;
+      background: color-mix(in srgb, var(--ui-raised) 92%, transparent);
+      box-shadow: none;
+      transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    :root #starter-grid[data-compact="false"] .starter-card:hover { transform: translateY(-2px); border-color: var(--card-color, var(--accent-primary)); }
+    :root #starter-grid[data-compact="false"] .starter-icon { width: 1.65rem; height: 1.65rem; border-radius: .42rem; }
+    :root #starter-grid[data-compact="false"] .starter-icon svg { width: .93rem; height: .93rem; }
+    #starter-grid[data-compact="false"] .starter-card strong { font-size: .86rem; }
+    #starter-grid [data-tool="compare"] { --card-color: var(--accent-primary); }
+    .workspace-hub {
+      width: min(41rem, calc(100vw - 1.4rem));
+      max-width: none;
+      max-height: min(88dvh, 48rem);
+      padding: 0;
+      overscroll-behavior: contain;
+      border-radius: 1.15rem;
+    }
+    #compare-dialog { width: min(63rem, calc(100vw - 1.4rem)); }
+    .hub-header {
+      display: flex; align-items: center; justify-content: space-between; gap: .7rem;
+      padding: .82rem min(4vw, 1.3rem); border-bottom: 1px solid var(--border-color);
+      background: linear-gradient(118deg, color-mix(in srgb, var(--accent-primary) 11%, var(--ui-raised)), var(--ui-raised) 70%);
+    }
+    .hub-header h2 { display: flex; align-items: center; gap: .58rem; font-weight: 680; font-size: 1.16rem; letter-spacing: -.027em; }
+    .hub-header h2 svg { color: var(--accent-primary); width: 1.12rem; height: 1.12rem; }
+    .hub-header button { width: 2.75rem; height: 2.75rem; }
+    .hub-content { display: grid; gap: .78rem; padding: min(4vw, 1.3rem); }
+    .hub-hint, .hub-meta { color: var(--text-secondary); font-size: .86rem; line-height: 1.45; }
+    .hub-meta { font-size: .76rem; }
+    .hub-toolbar, .hub-inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: .42rem; }
+    .hub-inline-form input { flex: 1 1 12rem; }
+    .hub-button {
+      min-height: 2.75rem; padding: .42rem .7rem; border: 1px solid var(--border-color); border-radius: .58rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+      color: var(--text-primary); background: var(--bg-surface); font-size: .84rem; font-weight: 620;
+    }
+    .hub-button svg { width: .92rem; height: .92rem; }
+    .hub-button:hover:not(:disabled), .hub-row:hover { border-color: var(--accent-primary); }
+    .hub-button:disabled { opacity: .55; cursor: default; }
+    .hub-primary { background: color-mix(in srgb, var(--accent-primary) 17%, var(--bg-surface)); }
+    .hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .52rem; }
+    .hub-list { display: grid; gap: .38rem; }
+    .hub-row {
+      display: flex; align-items: center; gap: .62rem; min-width: 0; min-height: 3rem; padding: .55rem .65rem;
+      border: 1px solid var(--border-color); border-radius: .65rem; text-align: start; background: var(--bg-surface);
+    }
+    .hub-row[aria-pressed="true"] { border-color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-surface)); }
+    .hub-row svg { flex: none; width: 1rem; height: 1rem; color: var(--accent-primary); }
+    .hub-row span { min-width: 0; }
+    .hub-row strong { display: block; overflow-wrap: anywhere; font-size: .88rem; font-weight: 650; }
+    .hub-row small { display: block; margin-top: .12rem; overflow-wrap: anywhere; }
+    #project-details { border-top: 1px solid var(--border-color); padding-top: .75rem; }
+    #project-details h3, .hub-content h3 { font-size: .97rem; font-weight: 680; overflow-wrap: anywhere; }
+    #project-details > :not(:last-child) { margin-bottom: .47rem; }
+    #compare-input { display: block; min-height: 5rem; resize: vertical; margin-top: .35rem; }
+    .compare-models label { font-size: .81rem; font-weight: 650; }
+    .compare-models input { margin-top: .24rem; min-width: 0; }
+    .compare-card {
+      min-width: 0; border: 1px solid var(--border-color); border-radius: .65rem; padding: .7rem; background: var(--bg-surface);
+    }
+    .compare-card h3 { color: var(--accent-primary); margin-bottom: .45rem; }
+    .compare-card .markdown-body { font-size: .86rem; overflow-wrap: anywhere; }
+    .compare-card pre, .compare-card .katex-display { overflow-x: auto; }
+    .compare-card button { margin-top: .55rem; }
+    .workspace-hub [hidden] { display: none !important; }
+    @media (max-width: 600px) {
+      .hub-grid { grid-template-columns: 1fr; }
+      :root #starter-grid[data-compact="false"] { gap: .36rem; }
+      :root #starter-grid[data-compact="false"] .starter-card { min-height: 2.65rem; padding-inline: .36rem .58rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root #starter-grid[data-compact="false"] .starter-card { transition: none; }
+      :root #starter-grid[data-compact="false"] .starter-card:hover { transform: none; }
+    }
   </style>
   <link rel="icon" type="image/webp" href="data:image/webp;base64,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">
 </head>
@@ -1562,15 +1665,20 @@
     </div>
 
     <div class="sidebar-main">
-      <nav id="mode-nav" aria-label="Tools">
-        <div class="section-label" data-i18n="uiStudios">Tools</div>
+      <nav id="mode-nav" aria-label="Tools and workspace">
+        <div class="section-label workspace-group-label" data-i18n="uiStudios">Studios</div>
         <button type="button" class="mode-btn" data-mode="chat" aria-current="page" onclick="chooseWorkspaceMode('chat')"><i data-lucide="message-circle"></i><span data-studio-label="chat">Chat</span></button>
-        <button type="button" class="mode-btn" data-mode="image" onclick="chooseWorkspaceMode('image')"><i data-lucide="image"></i><span data-studio-label="image">Images</span></button>
-        <button type="button" class="mode-btn" data-mode="video" onclick="chooseWorkspaceMode('video')"><i data-lucide="video"></i><span data-studio-label="video">Video</span></button>
+        <button type="button" class="mode-btn" data-mode="image" onclick="chooseWorkspaceMode('image')"><i data-lucide="image"></i><span data-studio-label="image">Image Studio</span></button>
+        <button type="button" class="mode-btn" data-mode="video" onclick="chooseWorkspaceMode('video')"><i data-lucide="clapperboard"></i><span data-studio-label="video">Video Studio</span></button>
+        <button type="button" class="mode-btn" data-mode="presentation" onclick="chooseWorkspaceMode('presentation')"><i data-lucide="presentation"></i><span data-studio-label="presentation">Slides</span></button>
         <button type="button" class="mode-btn" data-mode="web" onclick="chooseWorkspaceMode('web')"><i data-lucide="panels-top-left"></i><span data-studio-label="web">Websites</span></button>
         <button type="button" class="mode-btn" data-mode="code" onclick="chooseWorkspaceMode('code')"><i data-lucide="code-xml"></i><span data-studio-label="code">Code</span></button>
-        <button type="button" class="mode-btn" data-mode="presentation" onclick="chooseWorkspaceMode('presentation')"><i data-lucide="presentation"></i><span data-studio-label="presentation">Presentations</span></button>
         <button type="button" class="mode-btn" data-mode="research" onclick="chooseWorkspaceMode('research')"><i data-lucide="chart-no-axes-column"></i><span data-studio-label="research">Research</span></button>
+        <div class="section-label workspace-group-label" data-i18n="uiWorkspaceGroup">Workspace</div>
+        <button type="button" class="mode-btn hub-nav-button" aria-haspopup="dialog" onclick="openCompare(this)"><i data-lucide="columns-2"></i><span data-i18n="uiCompare">Compare</span></button>
+        <button type="button" class="mode-btn hub-nav-button" aria-haspopup="dialog" onclick="openExperts(this)"><i data-lucide="users-round"></i><span data-i18n="uiExperts">Experts</span></button>
+        <button type="button" class="mode-btn hub-nav-button" aria-haspopup="dialog" onclick="openProjects(this)"><i data-lucide="folders"></i><span data-i18n="uiProjects">Projects</span></button>
+        <button type="button" class="mode-btn hub-nav-button" aria-haspopup="dialog" onclick="openCreationLibrary(this)"><i data-lucide="library"></i><span data-i18n="uiLibrary">Library</span></button>
         <button type="button" class="mode-btn" id="brain-games-nav" aria-haspopup="dialog" onclick="openBrainGames(this)"><i data-lucide="brain-circuit"></i><span>Brain Games</span></button>
       </nav>
       <div class="sidebar-history">
@@ -2136,6 +2244,88 @@
       </div>
     </div>
   </div>
+
+  <dialog id="experts-dialog" class="workspace-dialog workspace-hub" aria-labelledby="experts-title">
+    <header class="hub-header">
+      <h2 id="experts-title" tabindex="-1"><i data-lucide="users-round"></i>Experts</h2>
+      <form method="dialog"><button class="ui-icon" aria-label="Close Experts"><i data-lucide="x"></i></button></form>
+    </header>
+    <div class="hub-content">
+      <p class="hub-hint">Choose how the AI approaches your conversation. You can switch experts at any time.</p>
+      <div class="hub-grid" id="experts-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="projects-dialog" class="workspace-dialog workspace-hub" aria-labelledby="projects-title">
+    <header class="hub-header">
+      <h2 id="projects-title" tabindex="-1"><i data-lucide="folders"></i>Projects</h2>
+      <form method="dialog"><button class="ui-icon" aria-label="Close Projects"><i data-lucide="x"></i></button></form>
+    </header>
+    <div class="hub-content">
+      <p class="hub-hint">Group related conversations into projects saved in this browser.</p>
+      <form class="hub-inline-form" onsubmit="createProject(event)">
+        <input id="project-name" type="text" aria-label="Project name" placeholder="Project name" maxlength="64" required>
+        <button type="submit" class="hub-button hub-primary"><i data-lucide="folder-plus"></i>Create project</button>
+      </form>
+      <div id="projects-list" class="hub-list" aria-label="Your projects"></div>
+      <p id="projects-empty" class="hub-hint">Your projects will appear here.</p>
+      <section id="project-details" aria-labelledby="project-title" hidden>
+        <h3 id="project-title"></h3>
+        <div class="hub-toolbar">
+          <button type="button" class="hub-button hub-primary" onclick="newProjectChat()">New project chat</button>
+          <button type="button" id="project-move-chat" class="hub-button" onclick="moveChatToProject()"></button>
+          <button type="button" class="hub-button" onclick="removeProject()">Remove project</button>
+        </div>
+        <div id="project-chats" class="hub-list" aria-label="Project conversations"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="library-dialog" class="workspace-dialog workspace-hub" aria-labelledby="library-title">
+    <header class="hub-header">
+      <h2 id="library-title" tabindex="-1"><i data-lucide="library"></i>Library</h2>
+      <form method="dialog"><button class="ui-icon" aria-label="Close Library"><i data-lucide="x"></i></button></form>
+    </header>
+    <div class="hub-content">
+      <div class="hub-toolbar">
+        <button type="button" class="hub-button" onclick="openLibrarySection(openPromptLibrary)"><i data-lucide="bookmark"></i>Saved prompts</button>
+        <button type="button" class="hub-button" onclick="openLibrarySection(openPinnedModal)"><i data-lucide="pin"></i>Pinned replies</button>
+      </div>
+      <h3>Creations</h3>
+      <input id="library-search" type="search" aria-label="Find a creation" placeholder="Search by type or conversation" oninput="renderCreationLibrary()">
+      <div id="library-items" class="hub-list"></div>
+      <p id="library-empty" class="hub-hint">Images, videos, websites, code, and slides you create will appear here.</p>
+    </div>
+  </dialog>
+
+  <dialog id="compare-dialog" class="workspace-dialog workspace-hub" aria-labelledby="compare-title">
+    <header class="hub-header">
+      <h2 id="compare-title" tabindex="-1"><i data-lucide="columns-2"></i>Compare models</h2>
+      <form method="dialog"><button class="ui-icon" aria-label="Close Compare"><i data-lucide="x"></i></button></form>
+    </header>
+    <form class="hub-content" id="compare-form" onsubmit="compareModels(event)">
+      <p class="hub-hint">Send one prompt to two Gemini models and read their replies together.</p>
+      <div class="hub-toolbar" id="compare-connect" hidden>
+        <button type="button" class="hub-button" onclick="connectForCompare()"><i data-lucide="settings-2"></i>Connect Gemini</button>
+        <span class="hub-meta">Requires a Gemini API key with access to both models.</span>
+      </div>
+      <div class="hub-grid compare-models">
+        <label>First model <input id="compare-model-first" list="compare-suggested" maxlength="80" value="gemini-3.1-flash-lite" required spellcheck="false"></label>
+        <label>Second model <input id="compare-model-second" list="compare-suggested" maxlength="80" value="gemini-3.8-flash" required spellcheck="false"></label>
+        <datalist id="compare-suggested">
+          <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option>
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+        </datalist>
+      </div>
+      <label for="compare-input">Prompt<textarea id="compare-input" rows="3" maxlength="14000" required></textarea></label>
+      <div class="hub-toolbar">
+        <button type="submit" id="compare-submit" class="hub-button hub-primary">Compare replies</button>
+        <button type="button" id="compare-stop" class="hub-button" onclick="stopComparison()" hidden>Stop</button>
+        <p id="compare-status" class="hub-hint" role="status"></p>
+      </div>
+      <div class="hub-grid" id="compare-results" aria-label="Model replies" hidden></div>
+    </form>
+  </dialog>
 
   <dialog id="brain-games" class="workspace-dialog" aria-labelledby="brain-games-title">
     <header class="brain-header">
@@ -3236,15 +3426,21 @@ License: MIT
 };
 
 const uiLabels = {
-  en: ["Chat", "Images", "Websites", "Code", "Research", "Video", "Presentations"],
+  en: ["Chat", "Image Studio", "Websites", "Code", "Research", "Video Studio", "Slides"],
   bn: ["চ্যাট", "ছবি", "ওয়েবসাইট", "কোড", "গবেষণা", "ভিডিও", "উপস্থাপনা"],
   hi: ["चैट", "चित्र", "वेबसाइट", "कोड", "शोध", "वीडियो", "प्रस्तुतियाँ"]
 };
-const toolLabels = { en: "Tools", bn: "টুল", hi: "टूल" };
+const toolLabels = { en: "Studios", bn: "স্টুডিও", hi: "स्टूडियो" };
+const hubLabels = {
+  en: { uiWorkspaceGroup: "Workspace", uiCompare: "Compare", uiExperts: "Experts", uiProjects: "Projects", uiLibrary: "Library" },
+  bn: { uiWorkspaceGroup: "কর্মক্ষেত্র", uiCompare: "তুলনা", uiExperts: "বিশেষজ্ঞ", uiProjects: "প্রকল্প", uiLibrary: "লাইব্রেরি" },
+  hi: { uiWorkspaceGroup: "कार्यस्थान", uiCompare: "तुलना", uiExperts: "विशेषज्ञ", uiProjects: "प्रोजेक्ट", uiLibrary: "लाइब्रेरी" }
+};
 for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
   const copy = WORKSPACE_COPY[lang];
   copy.studios = uiLabels[lang];
   copy.uiStudios = toolLabels[lang];
+  Object.assign(copy, hubLabels[lang]);
   copy.short.push(content.short);
   copy.welcomeTitle.push(content.title);
   copy.welcomeDescription.push(content.description);
@@ -3259,7 +3455,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
 
     const state = {
       lang: "en", mode: "chat", reasoning: "fast", persona: "scientist",
-      sessions: [], currentSessionId: null, pinnedMessages: [], pendingAttachments: [], savedPrompts: [],
+      sessions: [], currentSessionId: null, pinnedMessages: [], pendingAttachments: [], savedPrompts: [], projects: [],
       run: null, isGenerating: false, workbenchOpen: false, workbenchType: "web",
       latestWebCode: "", latestCodeSnippet: "", latestCodeLang: "javascript",
       latestResearchData: null, generatedImages: [], generatedVideos: [], currentDeck: null, deckSlideIndex: 0, localCapabilities: null, localStatus: "starting", localStatusMessage: "", desktopApiKey: "",
@@ -3374,6 +3570,9 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         state.currentSessionId = state.sessions.some(session => session.id === saved.currentSessionId)
           ? saved.currentSessionId : state.sessions[0]?.id;
         state.profile = saved.profile || "";
+        state.projects = Array.isArray(saved.projects) ? saved.projects.filter(project =>
+          typeof project?.id === "string" && typeof project.name === "string" && project.name.trim()
+        ) : [];
         state.savedPrompts = Array.isArray(saved.savedPrompts) ? saved.savedPrompts.filter(prompt =>
           typeof prompt?.id === "string" && typeof prompt.text === "string" && MODE_NAMES.includes(prompt.mode)
         ) : [];
@@ -3419,7 +3618,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         transaction.oncomplete = updateStorageLabel;
         transaction.onabort = failure;
         transaction.objectStore("workspace").put({
-          sessions: state.sessions, currentSessionId: state.currentSessionId, savedPrompts: state.savedPrompts,
+          sessions: state.sessions, currentSessionId: state.currentSessionId, savedPrompts: state.savedPrompts, projects: state.projects,
           lang: state.lang, persona: state.persona, reasoning: state.reasoning, profile: state.profile,
           design: state.design, appearanceVersion: 1, geminiModel: state.geminiModel, grounding: state.grounding
         }, "current");
@@ -3687,7 +3886,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
 
 
     const STUDIO_ICONS = {
-      chat: "message-circle", image: "image", web: "panels-top-left", code: "code-xml", research: "chart-no-axes-column", video: "video", presentation: "presentation"
+      chat: "message-circle", image: "image", web: "panels-top-left", code: "code-xml", research: "chart-no-axes-column", video: "clapperboard", presentation: "presentation"
     };
 
     function renderStarterCards() {
@@ -3709,13 +3908,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
 
       grid.dataset.compact = String(state.mode !== "chat");
       if (state.mode === "chat") {
-        grid.innerHTML = ["image", "video", "web", "code", "presentation", "research"].map(mode => {
-          const [title, description] = copy.action[MODE_NAMES.indexOf(mode) - 1];
-          return `<button class="starter-card" type="button" data-tool="${mode}" onclick="chooseWorkspaceMode('${mode}')">
-            <span class="starter-icon"><i data-lucide="${STUDIO_ICONS[mode]}"></i></span>
-            <strong>${escapeHtml(title)}</strong><small>${escapeHtml(description)}</small>
-          </button>`;
-        }).join("");
+        grid.innerHTML = ["web", "video", "presentation", "image"].map(mode => {
+          const studio = MODE_NAMES.indexOf(mode);
+          return starterButton(STUDIO_ICONS[mode], copy.studios[studio], "chooseWorkspaceMode('" + mode + "')", mode, copy.action[studio - 1][1]);
+        }).join("") + starterButton("columns-2", copy.uiCompare, "openCompare(this)", "compare");
       } else {
         const action = {
           code: ["terminal", copy.uiManualCode, "openManualEditor('code')"],
@@ -3728,8 +3924,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       refreshIcons();
     }
 
-    function starterButton(icon, label, action) {
-      return `<button class="starter-card" type="button" onclick="${action}">
+    function starterButton(icon, label, action, tool = "", description = "") {
+      return `<button class="starter-card" type="button" data-tool="${tool}"${description ? ` title="${escapeHtml(description)}"` : ""} onclick="${action}">
         <span class="starter-icon"><i data-lucide="${icon}"></i></span><strong>${escapeHtml(label)}</strong>
       </button>`;
     }
@@ -4079,8 +4275,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
     }
 
-    function createNewSession(render = true) {
-      const newSession = { id: newWorkspaceId("session"), title: "New conversation", messages: [] };
+    function createNewSession(render = true, projectId) {
+      const newSession = { id: newWorkspaceId("session"), title: "New conversation", messages: [], projectId };
       state.sessions.unshift(newSession);
       if (render) switchSession(newSession.id);
       else state.currentSessionId = newSession.id;
@@ -4340,6 +4536,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const session = getCurrentSession();
       const index = msgIndex !== null ? msgIndex : session.messages.indexOf(msg);
       const wrapper = document.createElement("div");
+      if (!msg.isLoading) wrapper.dataset.messageIndex = String(index);
 
       if (msg.role === "user") {
         wrapper.className = "message--user";
@@ -5300,6 +5497,308 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       else startBrainRound();
     });
 
+    function openWorkspaceHub(id, trigger) {
+      const dialog = document.getElementById(id);
+      if (dialog.open) return;
+      if (narrowWorkspace.matches && document.getElementById("sidebar").classList.contains("is-open")) {
+        toggleSidebar(false, Boolean(trigger?.closest("#sidebar")));
+      }
+      closeWorkspacePopovers();
+      dialog.showModal();
+      dialog.querySelector("h2").focus();
+    }
+
+    function hubRow(icon, title, description, action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "hub-row";
+      const glyph = document.createElement("i");
+      glyph.setAttribute("data-lucide", icon);
+      glyph.setAttribute("aria-hidden", "true");
+      const details = document.createElement("span");
+      const heading = document.createElement("strong");
+      heading.textContent = title;
+      details.append(heading);
+      if (description) {
+        const caption = document.createElement("small");
+        caption.className = "hub-meta";
+        caption.textContent = description;
+        details.append(caption);
+      }
+      button.append(glyph, details);
+      button.addEventListener("click", action);
+      return button;
+    }
+
+    const EXPERTS = {
+      scientist: ["Science", "First-principles reasoning and clear scientific explanations.", "atom"],
+      strategist: ["Geopolitics", "Global affairs, India’s strategic interests, and policy analysis.", "globe"],
+      architect: ["Software architecture", "System design, software engineering, and implementation trade-offs.", "code-xml"],
+      analyst: ["Data and business", "Quantitative comparisons, economics, and decision summaries.", "chart-no-axes-column"],
+      scholar: ["Culture and language", "History, language, and the heritage of Bengal and India.", "book-open"]
+    };
+
+    function openExperts(trigger) {
+      const dialog = document.getElementById("experts-dialog");
+      const cards = Object.entries(EXPERTS).map(([expert, [name, description, icon]]) => {
+        const button = hubRow(icon, name, description, () => {
+          document.getElementById("persona-select").value = expert;
+          onPersonaChange();
+          dialog.close();
+          chooseWorkspaceMode("chat");
+        });
+        button.setAttribute("aria-pressed", String(state.persona === expert));
+        return button;
+      });
+      document.getElementById("experts-list").replaceChildren(...cards);
+      refreshIcons();
+      openWorkspaceHub("experts-dialog", trigger);
+    }
+
+    let activeProjectId;
+
+    function openProjects(trigger) {
+      renderProjects();
+      openWorkspaceHub("projects-dialog", trigger);
+    }
+
+    function renderProjects() {
+      const active = state.projects.find(project => project.id === activeProjectId) || state.projects[0];
+      activeProjectId = active?.id;
+      const list = document.getElementById("projects-list");
+      const rows = state.projects.map(project => {
+        const count = state.sessions.filter(session => session.projectId === project.id).length;
+        const row = hubRow("folder", project.name, count + (count === 1 ? " conversation" : " conversations"), () => {
+          activeProjectId = project.id;
+          renderProjects();
+          list.querySelector('[aria-pressed="true"]')?.focus();
+        });
+        row.setAttribute("aria-pressed", String(project === active));
+        return row;
+      });
+      list.replaceChildren(...rows);
+      document.getElementById("projects-empty").hidden = Boolean(active);
+      document.getElementById("project-details").hidden = !active;
+      if (active) {
+        document.getElementById("project-title").textContent = active.name;
+        const current = getCurrentSession();
+        const move = document.getElementById("project-move-chat");
+        move.disabled = !current;
+        move.textContent = current?.projectId === active.id ? "Remove current chat from project" : "Move current chat here";
+        const chats = state.sessions.filter(session => session.projectId === active.id).map(session =>
+          hubRow("message-square", session.title, session === current ? "Current conversation" : "", () => {
+            document.getElementById("projects-dialog").close();
+            switchSession(session.id);
+            document.getElementById("prompt-input").focus();
+          })
+        );
+        document.getElementById("project-chats").replaceChildren(...chats);
+      }
+      refreshIcons();
+    }
+
+    function createProject(event) {
+      event.preventDefault();
+      const input = document.getElementById("project-name");
+      const name = input.value.trim();
+      if (!name) return input.focus();
+      if (state.projects.some(project => project.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+        showToast("A project with that name already exists.");
+        return input.focus();
+      }
+      const project = { id: newWorkspaceId("project"), name };
+      state.projects.unshift(project);
+      activeProjectId = project.id;
+      input.value = "";
+      saveWorkspace();
+      renderProjects();
+      document.querySelector("#projects-list [aria-pressed='true']")?.focus();
+    }
+
+    function newProjectChat() {
+      if (!activeProjectId) return;
+      document.getElementById("projects-dialog").close();
+      createNewSession(true, activeProjectId);
+      chooseWorkspaceMode("chat");
+    }
+
+    function moveChatToProject() {
+      const chat = getCurrentSession();
+      if (!chat || !activeProjectId) return;
+      if (chat.projectId === activeProjectId) delete chat.projectId;
+      else chat.projectId = activeProjectId;
+      saveWorkspace();
+      renderProjects();
+    }
+
+    function removeProject() {
+      const project = state.projects.find(item => item.id === activeProjectId);
+      if (!project || !window.confirm("Remove “" + project.name + "”? Its conversations will stay in your history.")) return;
+      state.projects = state.projects.filter(item => item !== project);
+      for (const chat of state.sessions) {
+        if (chat.projectId === project.id) delete chat.projectId;
+      }
+      saveWorkspace();
+      renderProjects();
+      document.getElementById("project-name").focus();
+    }
+
+    function openCreationLibrary(trigger) {
+      document.getElementById("library-search").value = "";
+      renderCreationLibrary();
+      openWorkspaceHub("library-dialog", trigger);
+    }
+
+    function libraryDetails(message) {
+      if (message.imageUrl) return ["Image", "image"];
+      if (message.videoBlob instanceof Blob) return ["Video", "clapperboard"];
+      if (message.presentation) return ["Slides", "presentation", message.presentation.title];
+      if (message.webCode) return ["Website", "panels-top-left"];
+      if (message.codeSnippet) return ["Code", "code-xml"];
+      if (message.researchData) return ["Research", "chart-no-axes-column", message.researchData.title];
+      return null;
+    }
+
+    function renderCreationLibrary() {
+      const search = document.getElementById("library-search");
+      const query = search.value.trim().toLocaleLowerCase();
+      const creations = [];
+      for (const session of state.sessions) {
+        let prompt = "";
+        session.messages.forEach((message, index) => {
+          if (message.role === "user") prompt = (message.text || "").trim();
+          const details = libraryDetails(message);
+          if (details) creations.push({ session, index, details, prompt, timestamp: message.timestamp || 0 });
+        });
+      }
+      creations.sort((left, right) => right.timestamp - left.timestamp);
+      const rows = creations.flatMap(({ session, index, details: [type, icon, name], prompt }) => {
+        const title = name || prompt || session.title;
+        if (![type, title, prompt, session.title].join(" ").toLocaleLowerCase().includes(query)) return [];
+        const caption = title.length > 100 ? title.slice(0, 99) + "…" : title;
+        const description = title === session.title ? type : type + " · " + session.title;
+        return [hubRow(icon, caption, description, () => {
+          document.getElementById("library-dialog").close();
+          switchSession(session.id);
+          const message = document.querySelector("#chat-feed [data-message-index='" + index + "']");
+          if (!message) return;
+          message.tabIndex = -1;
+          message.scrollIntoView({ block: "start" });
+          message.focus({ preventScroll: true });
+        })];
+      });
+      document.getElementById("library-items").replaceChildren(...rows);
+      search.hidden = !creations.length;
+      const empty = document.getElementById("library-empty");
+      empty.hidden = Boolean(rows.length);
+      empty.textContent = query ? "No creations match your search." : "Images, videos, websites, code, and slides you create will appear here.";
+      refreshIcons();
+    }
+
+    function openLibrarySection(openSection) {
+      document.getElementById("library-dialog").close();
+      openSection();
+    }
+
+    const compareDialog = document.getElementById("compare-dialog");
+    const compareInput = document.getElementById("compare-input");
+    const compareSubmit = document.getElementById("compare-submit");
+    const compareStop = document.getElementById("compare-stop");
+    const compareStatus = document.getElementById("compare-status");
+    const compareResults = document.getElementById("compare-results");
+    let compareRun;
+
+    function updateCompareControls() {
+      document.getElementById("compare-connect").hidden = Boolean(state.desktopApiKey);
+      compareSubmit.disabled = !state.desktopApiKey || Boolean(compareRun);
+      compareStop.hidden = !compareRun;
+    }
+
+    function openCompare(trigger) {
+      if (!compareInput.value.trim()) compareInput.value = document.getElementById("prompt-input").value.trim().slice(0, compareInput.maxLength);
+      updateCompareControls();
+      openWorkspaceHub("compare-dialog", trigger);
+    }
+
+    function connectForCompare() {
+      openDesktopSetupModal(false, true);
+    }
+
+    function stopComparison() {
+      compareRun?.abort();
+    }
+
+    document.getElementById("desktop-setup-modal").addEventListener("close", () => {
+      if (compareDialog.open) updateCompareControls();
+    });
+    compareDialog.addEventListener("close", () => {
+      if (!compareDialog.open) stopComparison();
+    });
+
+    async function compareModels(event) {
+      event.preventDefault();
+      if (!state.desktopApiKey || compareRun) return;
+      const text = compareInput.value.trim();
+      if (!text) return compareInput.focus();
+      const models = ["first", "second"].map(position => document.getElementById("compare-model-" + position).value.trim());
+      if (models.some(model => !/^[a-zA-Z0-9._-]{1,80}$/.test(model))) {
+        compareStatus.textContent = "Enter valid Gemini model IDs.";
+        return;
+      }
+      if (models[0].toLowerCase() === models[1].toLowerCase()) {
+        compareStatus.textContent = "Choose two different models.";
+        return;
+      }
+      const controller = new AbortController();
+      compareRun = controller;
+      updateCompareControls();
+      compareStop.focus();
+      compareStatus.textContent = "Waiting for both models…";
+      compareResults.hidden = false;
+      compareResults.replaceChildren();
+      const payload = {
+        contents: [{ role: "user", parts: [{ text }] }],
+        systemInstruction: { parts: [{ text: "Answer clearly in the user's language. " + CHAT_EQUATION_INSTRUCTION }] }
+      };
+      const received = await Promise.all(models.map(async model => {
+        const card = document.createElement("section");
+        card.className = "compare-card";
+        const heading = document.createElement("h3");
+        heading.textContent = model;
+        const body = document.createElement("div");
+        body.className = "markdown-body";
+        body.dir = "auto";
+        body.textContent = "Waiting for a reply…";
+        card.append(heading, body);
+        compareResults.append(card);
+        try {
+          const result = await withRequestTimeout(controller.signal, 90000, signal => requestGemini(model, payload, signal));
+          const answer = geminiText(result);
+          body.innerHTML = renderSafeMarkdown(answer);
+          for (const link of body.querySelectorAll("a")) {
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+          }
+          const copy = document.createElement("button");
+          copy.type = "button";
+          copy.className = "hub-button";
+          copy.textContent = "Copy reply";
+          copy.setAttribute("aria-label", "Copy reply from " + model);
+          copy.addEventListener("click", () => copyTextToClipboard(answer));
+          card.append(copy);
+          return true;
+        } catch (error) {
+          body.textContent = controller.signal.aborted ? "Comparison stopped." : describeGenerationError(error);
+          return false;
+        }
+      }));
+      const count = received.filter(Boolean).length;
+      compareStatus.textContent = controller.signal.aborted ? "Comparison stopped." : count + " of 2 models replied.";
+      compareRun = undefined;
+      updateCompareControls();
+      if (compareDialog.open && document.activeElement === compareStop) compareSubmit.focus();
+    }
+
     function openPromptLibrary() {
       closeWorkspacePopovers();
       document.getElementById("prompt-library-search").value = "";
@@ -5414,7 +5913,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         executive: "Start with the answer, then summarize key points."
       }[state.reasoning];
       const instructions = {
-        chat: "You are Geostrat AI. Give helpful and accurate answers in the user's language. " + style + " Be honest about uncertainty and lack of web access." + CHAT_EQUATION_INSTRUCTION,
+        chat: "You are Geostrat AI. " + PERSONA_PROMPTS[state.persona] + " Give accurate answers in the user's language. " + style + " Be honest about uncertainty and lack of web access." + CHAT_EQUATION_INSTRUCTION,
         code: "Write working, self-contained " + message.codeLanguage + " code for the request. Give a brief explanation in " + language + ", then exactly one complete fenced code block with its language. Include a short runnable example when the request asks for one. For JavaScript, use standard JavaScript with console output and avoid Node, DOM, and external libraries. For HTML, include HTML, CSS and JavaScript in a single file.",
         web: "Build or revise a complete self-contained HTML5 website that satisfies the request. Include <!doctype html>, <html>, <head>, <body> and their closing tags. Use inline CSS and JavaScript with responsive layout and working requested interactions. Avoid external scripts, dependencies, network requests, localStorage and placeholders. Return only one fenced html code block, with the complete file. Keep it compact enough to finish, prioritizing requested functionality over decoration.",
         research: "Write a clear Markdown research brief in " + language + ". Include the main finding, relevant context, and limitations. You have no live web access. Use supplied evidence if available and never fabricate citations or numeric figures."
@@ -6250,6 +6749,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       { label: "Open Pinned Insights Vault", badge: "VAULT", action: () => openPinnedModal() },
       { label: "Open prompt library", badge: "PROMPTS", action: openPromptLibrary },
       { label: "Play Brain Games", badge: "GAMES", action: () => openBrainGames() },
+      { label: "Compare models", badge: "MODELS", action: () => openCompare() },
+      { label: "Choose an expert", badge: "WORKSPACE", action: () => openExperts() },
+      { label: "Open projects", badge: "WORKSPACE", action: () => openProjects() },
+      { label: "Open creation library", badge: "WORKSPACE", action: () => openCreationLibrary() },
       { label: "Copy current prompt link", badge: "PROMPTS", action: copyPromptLink },
       { label: "Export Conversation Report (.md)", badge: "EXPORT", action: () => exportSessionMarkdown() },
       { label: "Open Geostrat Design Studio", badge: "THEME", action: () => toggleDesignStudio(true) },
@@ -6300,11 +6803,11 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     // =========================================================================
     // 11. DESKTOP SETUP MODAL & CLEAN STANDALONE DOWNLOAD
     // =========================================================================
-    function openDesktopSetupModal(resumePrompt = false) {
+    function openDesktopSetupModal(resumePrompt = false, preferGemini = false) {
       if (state.isGenerating) return showToast("Stop the current response before changing engines.");
       const dialog = document.getElementById("desktop-setup-modal");
       dialog.dataset.resumePrompt = String(resumePrompt);
-      const chooseGemini = resumePrompt || (HOSTED_WORKSPACE && !state.desktopApiKey);
+      const chooseGemini = resumePrompt || preferGemini || (HOSTED_WORKSPACE && !state.desktopApiKey);
       document.getElementById("engine-choice").value = chooseGemini ? "gemini" : state.deviceChat ? "device" : state.localFallbackMode ? "local" : "gemini";
       setEngineConnectStatus("");
       document.getElementById("desktop-api-key-input").value = state.desktopApiKey;
