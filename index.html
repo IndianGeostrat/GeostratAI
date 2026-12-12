@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Geostrat AI | Research Workspace</title>
   <meta name="description" content="A multilingual workspace for chats, file analysis, website previews, and code.">
-  <meta name="geostrat-shared-ai" content="https://hosts-focus-moms-incorporate.trycloudflare.com">
+  <meta name="geostrat-shared-ai" content="https://geostrat-shared-ai.srimonbanik2007.workers.dev">
   
   <!-- Bundled utility styles -->
   <style id="utility-styles">
@@ -5207,7 +5207,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
           typeof result.models?.[name] === "string" && /^[a-zA-Z0-9._-]{1,80}$/.test(result.models[name])
         ).map(name => [name, result.models[name]]));
         if (!Object.keys(models).length) return;
-        state.sharedAi = { origin, models };
+        state.sharedAi = { origin, models, capabilities: {
+          image: result.capabilities?.image === true,
+          creativeText: result.capabilities?.creativeText === true
+        } };
         const hostedOption = document.getElementById("hosted-engine-option");
         hostedOption.hidden = hostedOption.disabled = !models.hosted;
         if (state.browserChat) {
@@ -5218,6 +5221,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
           refreshEngineStatus();
           updateInputPlaceholder();
         }
+        updateVideoEngineOptions();
       } catch {
         // Browser AI remains available if the optional shared service is offline.
       }
@@ -5299,11 +5303,15 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
 
     function workspaceEngine(mode, browserUtility = false) {
       if (browserUtility) return "local";
+      const visual = mode === "image" || mode === "video";
+      const personalGemini = !state.localFallbackMode && state.chatProvider === "gemini" && state.desktopApiKey;
+      if (visual && !state.deviceChat && !personalGemini && state.sharedAi?.capabilities?.image) return "hosted";
       if (state.localFallbackMode) {
         if (state.browserChat) return mode === "chat" ? "browser" : "device";
         return state.deviceChat ? "device" : "local";
       }
       if (state.chatProvider === "hosted" && mode !== "chat") {
+        if (!visual && state.sharedAi?.capabilities?.creativeText) return "hosted";
         return state.desktopApiKey || state.sharedAi?.models.gemini ? "gemini" : "device";
       }
       if (mode === "chat" || mode === "code" || mode === "web") return state.chatProvider;
@@ -5316,8 +5324,18 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     function requestWorkspaceReply(message, run) {
       const { engine, mode } = message;
       const signal = run.controller.signal;
+      if (mode === "video" && (engine === "hosted" || engine === "browser")) {
+        return withRequestTimeout(signal, 135000, requestSignal => generateBrowserMotionVideo(message, run, requestSignal));
+      }
       if (engine === "browser") return generateBrowserReply(message, run);
       if (engine === "hosted") {
+        if (mode === "image") return withRequestTimeout(signal, 95000, requestSignal => generateHostedImage(message, run, requestSignal));
+        if (mode === "presentation") {
+          return withRequestTimeout(signal, 95000, requestSignal => generatePresentationReply(message, run, engine, requestSignal));
+        }
+        if (mode !== "chat") {
+          return withRequestTimeout(signal, 95000, requestSignal => generateRelayReply(message, run.session, requestSignal));
+        }
         return resolveBrowserTools(message, run).then(answer => answer ||
           withRequestTimeout(signal, 65000, requestSignal => generateRelayReply(message, run.session, requestSignal)));
       }
@@ -5373,7 +5391,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const textSummary = mode === "chat" && attachments.length > 0 && attachments.every(file => !file.isImage);
       const browserUtility = forceLocal || fileImport || (mode === "research" && attachments.some(isTabularFile))
         || (textSummary && state.localFallbackMode && !hasDeviceAccess());
-      const engine = preferredEngine || workspaceEngine(mode, browserUtility);
+      let engine = preferredEngine || workspaceEngine(mode, browserUtility);
+      if (engine === "device" && mode === "video" && HOSTED_WORKSPACE && !hasDeviceAccess() && attachments.some(file => file.isImage)) {
+        engine = "browser";
+      }
       if (engine === "device" && !hasDeviceAccess()) {
         openLocalDeviceDialog();
         return;
@@ -5381,8 +5402,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       if (engine === "device" && mode === "chat" && attachments.some(file => file.isImage)) {
         return showToast("Local AI chat accepts text. Use Video Studio to animate an image or Gemini to analyze it.", "error");
       }
-      if ((engine === "browser" || engine === "hosted") && attachments.some(file => file.isImage)) {
-        return showToast("This chat engine accepts text. Choose Gemini in Engine settings to analyze images.", "error");
+      if ((engine === "browser" || engine === "hosted") && mode !== "video" && attachments.some(file => file.isImage)) {
+        return showToast("This tool accepts text with the selected engine. Choose Gemini in Engine settings for image references.", "error");
       }
       if (isCloudEngine(engine) && !hasCloudConnection(engine)) {
         openDesktopSetupModal(true, engine, engine !== state.chatProvider);
@@ -5543,7 +5564,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       }
       const connection = state.cloudRelay.models[engine] ? state.cloudRelay : state.sharedAi;
       const reply = await relayPost("chat", {
-        provider: engine, text: parts[0].text, instructions: cloudTextInstructions(mode),
+        provider: engine, mode, text: parts[0].text, instructions: cloudTextInstructions(mode),
         history: mode === "chat" ? remoteChatHistory(session, message) : [], images
       }, connection, signal);
       return { ...formatCloudReply(reply.text), model: reply.model };
@@ -6747,8 +6768,17 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         throw new Error(failure?.error || "The image generator is unavailable. Restart Geostrat AI and try again.");
       }
       if (response.headers.get("content-type") !== "image/png") throw new Error("The image generator returned an invalid file.");
-      const bitmap = await createImageBitmap(await response.blob());
-      const [width, height] = { "1:1": [512, 512], "16:9": [512, 288], "9:16": [288, 512], "4:3": [512, 384] }[message.aspect];
+      const imageUrl = await cropGeneratedImage(await response.blob(), message.aspect, "image/png");
+      return {
+        text: "Generated a " + message.aspect + " image locally with SD-Turbo. Powered by Stability AI.",
+        imageUrl, prompt: message.text, style: message.imageStyle,
+        time: new Date().toLocaleTimeString()
+      };
+    }
+
+    async function cropGeneratedImage(blob, aspect, mimeType) {
+      const bitmap = await createImageBitmap(blob);
+      const [width, height] = { "1:1": [512, 512], "16:9": [512, 288], "9:16": [288, 512], "4:3": [512, 384] }[aspect];
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
@@ -6761,9 +6791,28 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       } finally {
         bitmap.close();
       }
-      const imageUrl = canvas.toDataURL("image/png");
+      return canvas.toDataURL(mimeType, 0.94);
+    }
+
+    async function requestHostedArtwork(prompt, signal) {
+      const result = await relayPost("image", { prompt }, state.sharedAi, signal);
+      if (result.mimeType !== "image/jpeg" || typeof result.image !== "string" ||
+          result.image.length > 2_000_000 || !/^\/9j\/[\w+/]*={0,2}$/.test(result.image)) {
+        throw new Error("Geostrat AI did not return a supported picture.");
+      }
+      return fetch("data:image/jpeg;base64," + result.image, { signal }).then(response => response.blob());
+    }
+
+    async function generateHostedImage(message, run, signal) {
+      if (message.attachments.length) throw new Error("Image Studio uses a text description with Geostrat AI.");
+      if (message.text.length > 1800) throw new Error("Use an image description of up to 1,800 characters.");
+      updateDeviceProgress(run, "Generating your image with Geostrat AI…");
+      const prompt = message.text + "\nVisual style: " + message.imageStyle + ". Compose for a " +
+        message.aspect + " crop, keeping the main subject safely within the center.";
+      const artwork = await requestHostedArtwork(prompt, signal);
+      const imageUrl = await cropGeneratedImage(artwork, message.aspect, "image/jpeg");
       return {
-        text: "Generated a " + message.aspect + " image locally with SD-Turbo. Powered by Stability AI.",
+        text: "Generated a " + message.aspect + " image with FLUX.1.",
         imageUrl, prompt: message.text, style: message.imageStyle,
         time: new Date().toLocaleTimeString()
       };
@@ -6986,6 +7035,25 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       };
     }
 
+    async function generateBrowserMotionVideo(message, run, signal) {
+      const reference = videoReference(message);
+      if (!reference && message.text.length > 1800) throw new Error("Use a video description of up to 1,800 characters.");
+      if (!reference) updateDeviceProgress(run, "Creating artwork for your clip…");
+      const source = reference
+        ? await fetch(reference.dataUrl, { signal }).then(response => response.blob())
+        : await requestHostedArtwork(message.text + "\nCinematic still frame, centered subject, composed for " +
+            message.videoAspect + " framing.", signal);
+      updateDeviceProgress(run, "Preparing your MP4 video…");
+      const { renderMotionClip } = await import("./browser-video.js?v=1");
+      const videoBlob = await renderMotionClip(source, {
+        aspect: message.videoAspect, duration: message.videoDuration, motion: message.videoMotion
+      }, signal, percent => updateDeviceProgress(run, "Rendering your MP4… " + percent + "%"));
+      return {
+        text: reference ? "Created a silent camera-motion MP4 from your image." : "Created a silent camera-motion MP4 from AI-generated artwork.",
+        videoBlob, prompt: message.text
+      };
+    }
+
     function videoReference(message) {
       const images = message.attachments.filter(file => file.isImage);
       if (message.attachments.length > 1 || (message.attachments.length && !images.length)) {
@@ -7135,16 +7203,17 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max) : "";
     }
 
-    function parseDeck(text, expected, palette) {
+    function parseDeck(text, expected, palette, allowExtra = false) {
       let data;
       try { data = JSON.parse(text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "")); }
       catch { throw new Error("The model could not finish the slide outline. Try a shorter topic or fewer slides."); }
-      if (!data || !Array.isArray(data.slides) || data.slides.length !== expected - 1) {
+      const contentCount = expected - 1;
+      if (!data || !Array.isArray(data.slides) || data.slides.length < contentCount || (!allowExtra && data.slides.length > contentCount)) {
         throw new Error("The model returned an incomplete presentation. Try fewer slides.");
       }
       const title = cleanDeckText(data.title, 96);
       const subtitle = cleanDeckText(data.subtitle, 160);
-      const slides = data.slides.map(item => ({
+      const slides = data.slides.slice(0, contentCount).map(item => ({
         title: cleanDeckText(item?.title, 90),
         points: Array.isArray(item?.points) ? item.points.map(point => cleanDeckText(point, 118)).filter(Boolean).slice(0, 4) : []
       }));
@@ -7162,6 +7231,14 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
           slideCount: message.slideCount,
           onWait: status => updateDeviceProgress(run, status)
         });
+      } else if (engine === "hosted") {
+        const result = await relayPost("chat", {
+          provider: "hosted", mode: "presentation",
+          text: "Use " + (message.slideCount - 1) + " items in the slides array, plus separate title and subtitle fields for the cover.\n\n"
+            + instructions[1].content.slice(0, 7800),
+          instructions: instructions[0].content, history: [], images: []
+        }, state.sharedAi, signal);
+        text = result.text;
       } else {
         const string = { type: "STRING" };
         const schema = {
@@ -7183,7 +7260,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         }, signal);
         text = geminiText(result);
       }
-      const presentation = parseDeck(text, message.slideCount, message.deckPalette);
+      const presentation = parseDeck(text, message.slideCount, message.deckPalette, engine === "hosted");
       return { text: "Created an editable " + message.slideCount + "-slide presentation. Preview or edit it before downloading the PowerPoint.", presentation };
     }
 
@@ -7548,7 +7625,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const sharedHelp = document.getElementById("shared-engine-help");
       sharedHelp.classList.toggle("hidden", !shared);
       sharedHelp.textContent = engine === "hosted"
-        ? "Geostrat AI runs text chat online and can use Browser AI when the server is busy."
+        ? "Geostrat AI runs chat and creation tools online. Browser AI is available for text chat."
         : "This provider is connected through the website.";
       document.getElementById("browser-engine-help").classList.toggle("hidden", engine !== "browser");
       document.getElementById("gemini-fields").classList.toggle("hidden", !gemini);
@@ -7745,10 +7822,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     }
 
     function updateVideoEngineOptions() {
-      const local = workspaceEngine("video") !== "gemini";
-      document.getElementById("video-motion-wrap").classList.toggle("hidden", !local);
-      document.getElementById("video-engine-note").textContent = local
-        ? "Local videos apply camera motion to an image. The finished MP4 is silent."
+      const cameraMotion = workspaceEngine("video") !== "gemini";
+      document.getElementById("video-motion-wrap").classList.toggle("hidden", !cameraMotion);
+      document.getElementById("video-engine-note").textContent = cameraMotion
+        ? "Animate an uploaded image or AI artwork with camera motion. The MP4 is silent."
         : "Gemini Omni generates video and audio. A compatible Gemini key is required.";
     }
 

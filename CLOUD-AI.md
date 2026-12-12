@@ -2,17 +2,17 @@
 
 Open **Engine settings** to choose the model provider for Chat, Code, and Websites. **Compare** sends the same prompt to two selected models and displays each reply separately.
 
-## Public Geostrat AI chat
+## Public Geostrat AI and creative tools
 
-The website can use the installed Geostrat model through a separate Python gateway. Visitors open the website and start a text chat without entering an API key, a server address, or a Wi-Fi pairing code. Browser AI can answer if the gateway is unavailable or busy. The public gateway supports chat and text attachments, and accepts one generation at a time.
+Visitors can open the website and use Geostrat AI chat, Image Studio, Video Studio, Code, Websites, and PowerPoint with no API key or Wi-Fi pairing. The site uses the Cloudflare Worker configured by `wrangler.jsonc` for text and image generation. The deployed Worker runs independently of the Windows PC.
 
-1. Start the Local AI workspace on the host computer, then run `py -3 geostrat_public_api.py`.
-2. Publish only the gateway at `http://127.0.0.1:8792` through an HTTPS reverse proxy or tunnel. Set the origin host header to `127.0.0.1:8792`. The gateway accepts requests from `https://indiangeostrat.github.io`.
-3. Set the `geostrat-shared-ai` meta tag in `index.html` to the public HTTPS origin, without a path, and publish the page. Check that **Geostrat AI** appears in Engine settings.
+Video Studio exports a silent MP4 with push, pull, or pan motion. It can generate the source image online from a description or animate a picture selected from the device. The browser encodes the MP4 in either portrait or landscape orientation. Cloudflare's Free plan applies a daily usage limit to text and image generation. Browser AI can handle simple text when the hosted service is unavailable, and Video Studio can animate an uploaded picture locally.
 
-The current test uses a temporary Cloudflare Quick Tunnel. The endpoint depends on this PC, the Local AI workspace, the gateway, and the tunnel staying online. A named tunnel with a domain or a separately hosted model service can provide a permanent HTTPS address. See [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
+To redeploy, use Wrangler with the provided configuration and set the `geostrat-shared-ai` meta tag in `index.html` to the deployed Worker HTTPS origin. The Worker binds Cloudflare Workers AI and the two request limits defined in `wrangler.jsonc`. See [Workers AI pricing and daily allocation](https://developers.cloudflare.com/workers-ai/platform/pricing/).
 
 Open **Apps** from the composer’s **+** menu to preview a public GitHub README and attach it to a chat. The same dialog offers device sharing, a Markdown download fallback, and an email draft from the latest answer.
+
+The Python gateway is available for a PC-hosted deployment. Start the Local AI workspace, run `py -3 geostrat_public_api.py`, and expose only `http://127.0.0.1:8792` through your HTTPS proxy. Set the proxy's origin host header to `127.0.0.1:8792`. This gateway serves text chat and depends on the PC staying online.
 
 ## Shared Gemini and ChatGPT on GitHub Pages
 
