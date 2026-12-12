@@ -2,6 +2,18 @@
 
 Open **Engine settings** to choose the model provider for Chat, Code, and Websites. **Compare** sends the same prompt to two selected models and displays each reply separately.
 
+## Public Geostrat AI chat
+
+The website can use the installed Geostrat model through a separate Python gateway. Visitors open the website and start a text chat without entering an API key, a server address, or a Wi-Fi pairing code. Browser AI can answer if the gateway is unavailable or busy. The public gateway supports chat and text attachments, and accepts one generation at a time.
+
+1. Start the Local AI workspace on the host computer, then run `py -3 geostrat_public_api.py`.
+2. Publish only the gateway at `http://127.0.0.1:8792` through an HTTPS reverse proxy or tunnel. Set the origin host header to `127.0.0.1:8792`. The gateway accepts requests from `https://indiangeostrat.github.io`.
+3. Set the `geostrat-shared-ai` meta tag in `index.html` to the public HTTPS origin, without a path, and publish the page. Check that **Geostrat AI** appears in Engine settings.
+
+The current test uses a temporary Cloudflare Quick Tunnel. The endpoint depends on this PC, the Local AI workspace, the gateway, and the tunnel staying online. A named tunnel with a domain or a separately hosted model service can provide a permanent HTTPS address. See [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
+
+Open **Apps** from the composer’s **+** menu to preview a public GitHub README and attach it to a chat. The same dialog offers device sharing, a Markdown download fallback, and an email draft from the latest answer.
+
 ## Shared Gemini and ChatGPT on GitHub Pages
 
 The published website can use **Browser AI** immediately for basic text chat. The first use downloads its model. Shared Gemini and ChatGPT can also be enabled for all visitors through the HTTPS Worker in this repository.

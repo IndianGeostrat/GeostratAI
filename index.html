@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Geostrat AI | Research Workspace</title>
   <meta name="description" content="A multilingual workspace for chats, file analysis, website previews, and code.">
-  <meta name="geostrat-shared-ai" content="">
+  <meta name="geostrat-shared-ai" content="https://hosts-focus-moms-incorporate.trycloudflare.com">
   
   <!-- Bundled utility styles -->
   <style id="utility-styles">
@@ -1740,6 +1740,7 @@
           <div class="ui-popover-card" aria-label="Workspace actions">
             <button id="open-full-local-btn" type="button" class="hidden" onclick="openLocalDeviceDialog()" aria-haspopup="dialog"><i data-lucide="monitor"></i><span>Open full Local AI</span></button>
             <button type="button" onclick="toggleDesignStudio(true)"><i data-lucide="palette"></i><span data-i18n="uiAppearance">Appearance</span></button>
+            <button type="button" onclick="openApps()" aria-haspopup="dialog"><i data-lucide="plug"></i><span>Apps</span></button>
             <button type="button" onclick="openPromptLibrary()"><i data-lucide="bookmark"></i><span>Prompt library</span></button>
             <button type="button" aria-haspopup="dialog" onclick="openBrainGames(this)"><i data-lucide="brain-circuit"></i><span>Brain Games</span></button>
             <button type="button" onclick="exportSessionMarkdown()"><i data-lucide="file-text"></i><span data-i18n="uiExportChat">Export conversation</span></button>
@@ -1770,6 +1771,7 @@
                 <details class="ui-popover popover-up attach-popover">
                   <summary class="ui-icon" title="Add files or text" aria-label="Add files or text"><i data-lucide="plus"></i></summary>
                   <div class="ui-popover-card" aria-label="Attachments and text tools">
+                    <button type="button" onclick="openApps()" aria-haspopup="dialog"><i data-lucide="plug"></i><span>Apps</span></button>
                     <button type="button" onclick="openPromptLibrary()"><i data-lucide="bookmark"></i><span>Prompt library</span></button>
                     <button type="button" onclick="chooseLocalFile()"><i data-lucide="paperclip"></i><span data-i18n="uiAttachFile">Attach files</span></button>
                     <button type="button" onclick="chooseLocalFile('research')"><i data-lucide="table-2"></i><span data-i18n="quickCsv">Analyze a CSV</span></button>
@@ -2306,6 +2308,32 @@
     </div>
   </dialog>
 
+  <dialog id="apps-dialog" class="workspace-dialog workspace-hub" aria-labelledby="apps-title">
+    <header class="hub-header">
+      <h2 id="apps-title" tabindex="-1"><i data-lucide="plug"></i>Apps</h2>
+      <form method="dialog"><button class="ui-icon" aria-label="Close Apps"><i data-lucide="x"></i></button></form>
+    </header>
+    <div class="hub-content">
+      <form class="space-y-3" onsubmit="previewGitHubRepo(event)">
+        <h3 class="flex items-center gap-2"><i data-lucide="github" class="w-4 h-4"></i>GitHub</h3>
+        <label for="github-repo-input">Public repository</label>
+        <input id="github-repo-input" name="repository" spellcheck="false" autocapitalize="off" placeholder="owner/repository or GitHub URL" autocomplete="off" maxlength="220" oninput="resetGitHubPreview()" required>
+        <div class="hub-toolbar">
+          <button id="github-preview-btn" type="submit" class="hub-button">Preview README</button>
+          <button id="github-attach-btn" type="button" class="hub-button hub-primary" onclick="attachGitHubContext()" hidden>Attach to chat</button>
+        </div>
+        <p id="github-repo-status" class="hub-hint" role="status"></p>
+        <pre id="github-repo-preview" class="max-h-48 overflow-auto whitespace-pre-wrap break-words text-xs" hidden></pre>
+      </form>
+      <hr class="my-4 opacity-20">
+      <h3 class="flex items-center gap-2"><i data-lucide="share-2" class="w-4 h-4"></i>Share this conversation</h3>
+      <div class="hub-toolbar mt-2">
+        <button type="button" class="hub-button" onclick="shareAppConversation()"><i data-lucide="share-2"></i>Share to an app</button>
+        <button type="button" class="hub-button" onclick="draftAppEmail()"><i data-lucide="mail"></i>Draft email</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="compare-dialog" class="workspace-dialog workspace-hub" aria-labelledby="compare-title">
     <header class="hub-header">
       <h2 id="compare-title" tabindex="-1"><i data-lucide="columns-2"></i>Compare models</h2>
@@ -2429,6 +2457,7 @@
         <select id="engine-choice" aria-label="Engine" onchange="updateEngineForm()">
           <option value="device">Local AI</option>
           <option value="browser" id="browser-engine-option">Browser AI</option>
+          <option value="hosted" id="hosted-engine-option" disabled hidden>Geostrat AI</option>
           <option value="local">Local tools</option>
           <option value="gemini">Google Gemini</option>
           <option value="openai">ChatGPT (OpenAI)</option>
@@ -3166,7 +3195,7 @@ License: MIT
     const DEVICE_ACCESS_PAGE = document.querySelector('meta[name="geostrat-device-access"]')?.content === "enabled";
     const BROWSER_TEXT_MODEL = "gemini-3.1-flash-lite";
     const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image";
-    const ENGINE_LABELS = { gemini: "Gemini", openai: "ChatGPT", claude: "Claude", device: "Local AI", browser: "Browser AI", local: "Local tools" };
+    const ENGINE_LABELS = { hosted: "Geostrat AI", gemini: "Gemini", openai: "ChatGPT", claude: "Claude", device: "Local AI", browser: "Browser AI", local: "Local tools" };
     const APP_SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
     const MODE_NAMES = ["chat", "image", "web", "code", "research", "video", "presentation"];
     const LOCAL_UI = {
@@ -4899,18 +4928,145 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       modal.classList.remove("flex");
     }
 
-    function exportSessionMarkdown() {
-      const dialog = document.getElementById("session-dialog");
-      const session = dialog.open ? state.sessions.find(item => item.id === selectedSessionId) : getCurrentSession();
-      if (!session?.messages.length) return showToast("This conversation has no messages to export.");
+    function conversationMarkdown(session) {
       let markdown = "# " + session.title.replace(/[\r\n]+/g, " ") + "\n\n";
       for (const message of session.messages) {
         const role = message.role === "user" ? "You" : ENGINE_LABELS[message.engine] || "Geostrat AI";
         markdown += `## ${role}\n\n${message.text}\n\n`;
         if (message.attachments?.length) markdown += "Files: " + message.attachments.map(file => file.name).join(", ") + "\n\n";
       }
-      downloadText(markdown, "Geostrat-Conversation.md", "text/markdown");
+      return markdown;
+    }
+
+    function exportSessionMarkdown() {
+      const dialog = document.getElementById("session-dialog");
+      const session = dialog.open ? state.sessions.find(item => item.id === selectedSessionId) : getCurrentSession();
+      if (!session?.messages.length) return showToast("This conversation has no messages to export.");
+      downloadText(conversationMarkdown(session), "Geostrat-Conversation.md", "text/markdown");
       showToast("Conversation exported.");
+    }
+
+    let githubLookup;
+    let githubPreview;
+
+    function openApps() {
+      const dialog = document.getElementById("apps-dialog");
+      closeWorkspacePopovers();
+      if (dialog.open) return;
+      dialog.addEventListener("close", resetGitHubPreview, { once: true });
+      dialog.showModal();
+      document.getElementById("apps-title").focus();
+    }
+
+    function resetGitHubPreview() {
+      githubLookup?.abort();
+      githubLookup = undefined;
+      githubPreview = undefined;
+      document.getElementById("github-preview-btn").disabled = false;
+      document.getElementById("github-attach-btn").hidden = true;
+      const preview = document.getElementById("github-repo-preview");
+      preview.hidden = true;
+      preview.textContent = "";
+      document.getElementById("github-repo-status").textContent = "";
+    }
+
+    function githubRepository(input) {
+      let path = input.trim();
+      if (/^https?:/i.test(path)) {
+        const url = new URL(path);
+        if (url.origin !== "https://github.com" || url.username || url.password) return null;
+        path = url.pathname.replace(/^\//, "").replace(/\/$/, "");
+      }
+      const [owner, repo] = path.replace(/\.git$/i, "").split("/");
+      if (path.split("/").length !== 2 || !/^[a-z0-9][a-z0-9-]{0,38}$/i.test(owner)
+        || !/^[a-z0-9_.-]{1,100}$/i.test(repo || "") || [".", ".."].includes(repo)) return null;
+      return owner + "/" + repo;
+    }
+
+    async function previewGitHubRepo(event) {
+      event.preventDefault();
+      resetGitHubPreview();
+      const status = document.getElementById("github-repo-status");
+      let repository;
+      try {
+        repository = githubRepository(document.getElementById("github-repo-input").value);
+      } catch {}
+      if (!repository) {
+        status.textContent = "Enter a public GitHub repository as owner/repository or a repository URL.";
+        return;
+      }
+      const controller = new AbortController();
+      githubLookup = controller;
+      document.getElementById("github-preview-btn").disabled = true;
+      status.textContent = "Reading the public README…";
+      try {
+        const response = await withRequestTimeout(controller.signal, 9000, signal => fetch(
+          "https://api.github.com/repos/" + repository + "/readme",
+          { credentials: "omit", headers: { Accept: "application/vnd.github+json" }, redirect: "error", signal }
+        ));
+        if (response.status === 404) throw new Error("GitHub could not find a public README for this repository.");
+        if (response.status === 403 || response.status === 429) throw new Error("GitHub is limiting requests. Try again later.");
+        if (!response.ok) throw new Error("GitHub could not return the README. Try again later.");
+        const result = await response.json();
+        if (controller.signal.aborted) return;
+        if (result.encoding !== "base64" || typeof result.content !== "string") throw new Error("GitHub could not preview this README.");
+        const encoded = result.content.replace(/\s/g, "").slice(0, 16000);
+        const data = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+        const text = new TextDecoder().decode(data).trim();
+        if (!text) throw new Error("This README is empty.");
+        const excerpt = text.slice(0, 2800);
+        githubPreview = { repository, excerpt };
+        const preview = document.getElementById("github-repo-preview");
+        preview.textContent = excerpt;
+        preview.hidden = false;
+        document.getElementById("github-attach-btn").hidden = false;
+        status.textContent = (text.length > excerpt.length || result.content.length > 16500 ? "Preview excerpt from " : "Public README from ") + repository + ".";
+      } catch (error) {
+        if (!controller.signal.aborted) status.textContent = error instanceof TypeError || error.name === "TimeoutError"
+          ? "Could not reach GitHub. Try again later." : error.message;
+      } finally {
+        if (githubLookup === controller) {
+          githubLookup = undefined;
+          document.getElementById("github-preview-btn").disabled = false;
+        }
+      }
+    }
+
+    async function attachGitHubContext() {
+      if (!githubPreview) return;
+      const { repository, excerpt } = githubPreview;
+      const file = new File(["GitHub source: https://github.com/" + repository + "\n\n" + excerpt],
+        repository.replace("/", "-") + "-README.md", { type: "text/markdown" });
+      fileIntent = undefined;
+      document.getElementById("apps-dialog").close();
+      setMode("chat");
+      await handleFilesSelected([file]);
+      document.getElementById("prompt-input").focus();
+    }
+
+    async function shareAppConversation() {
+      const session = getCurrentSession();
+      if (!session?.messages.length) return showToast("Start a conversation to share it.");
+      const text = conversationMarkdown(session);
+      if (typeof navigator.share === "function") {
+        try {
+          await navigator.share({ title: session.title, text });
+          return;
+        } catch (error) {
+          if (error.name === "AbortError") return;
+        }
+      }
+      downloadText(text, "Geostrat-Conversation.md", "text/markdown");
+      showToast("Conversation downloaded for sharing.");
+    }
+
+    function draftAppEmail() {
+      const session = getCurrentSession();
+      const reply = session?.messages.findLast(item => item.role === "assistant" && item.text && !item.isError);
+      if (!reply) return showToast("Ask a question before drafting an email from an answer.");
+      const body = encodeURIComponent(reply.text);
+      if (body.length > 4000) return showToast("This reply is too long for an email link. Share the conversation instead.");
+      location.href = "mailto:?subject=" + encodeURIComponent(session.title) + "&body=" + body;
     }
 
     function enhanceCodeBlocksWithCopyButtons(container) {
@@ -5031,7 +5187,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     }
 
     function isCloudEngine(engine) {
-      return engine === "gemini" || engine === "openai" || engine === "claude";
+      return ["gemini", "openai", "claude", "hosted"].includes(engine);
     }
 
     function hasCloudConnection(engine) {
@@ -5047,13 +5203,15 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       if (!origin) return;
       try {
         const result = await relayPost("status", {}, { origin }, AbortSignal.timeout(3500));
-        const models = Object.fromEntries(["gemini", "openai"].filter(name =>
+        const models = Object.fromEntries(["gemini", "openai", "hosted"].filter(name =>
           typeof result.models?.[name] === "string" && /^[a-zA-Z0-9._-]{1,80}$/.test(result.models[name])
         ).map(name => [name, result.models[name]]));
         if (!Object.keys(models).length) return;
         state.sharedAi = { origin, models };
+        const hostedOption = document.getElementById("hosted-engine-option");
+        hostedOption.hidden = hostedOption.disabled = !models.hosted;
         if (state.browserChat) {
-          state.chatProvider = models.gemini ? "gemini" : "openai";
+          state.chatProvider = models.hosted ? "hosted" : models.gemini ? "gemini" : "openai";
           state.browserChat = false;
           state.localFallbackMode = false;
           if (models.gemini) state.geminiModel = models.gemini;
@@ -5145,6 +5303,9 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         if (state.browserChat) return mode === "chat" ? "browser" : "device";
         return state.deviceChat ? "device" : "local";
       }
+      if (state.chatProvider === "hosted" && mode !== "chat") {
+        return state.desktopApiKey || state.sharedAi?.models.gemini ? "gemini" : "device";
+      }
       if (mode === "chat" || mode === "code" || mode === "web") return state.chatProvider;
       if (!state.desktopApiKey && ["image", "video"].includes(mode)) return "device";
       if (state.sharedAi?.models.gemini) return "gemini";
@@ -5156,6 +5317,10 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const { engine, mode } = message;
       const signal = run.controller.signal;
       if (engine === "browser") return generateBrowserReply(message, run);
+      if (engine === "hosted") {
+        return resolveBrowserTools(message, run).then(answer => answer ||
+          withRequestTimeout(signal, 65000, requestSignal => generateRelayReply(message, run.session, requestSignal)));
+      }
       if (engine === "openai" || engine === "claude") {
         return withRequestTimeout(signal, 90000, requestSignal => generateRelayReply(message, run.session, requestSignal));
       }
@@ -5180,12 +5345,14 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
         : HOSTED_WORKSPACE && !DEVICE_ACCESS_PAGE && typeof Worker === "function" ? "browser" : "";
       if (!fallback) return false;
       message.engine = fallback;
-      state.localFallbackMode = true;
-      state.deviceChat = fallback === "device";
-      state.browserChat = fallback === "browser";
-      refreshEngineStatus();
-      updateVideoEngineOptions();
-      updateInputPlaceholder();
+      if (engine !== "hosted") {
+        state.localFallbackMode = true;
+        state.deviceChat = fallback === "device";
+        state.browserChat = fallback === "browser";
+        refreshEngineStatus();
+        updateVideoEngineOptions();
+        updateInputPlaceholder();
+      }
       showToast(describeGenerationError(error, engine) + " Continuing with " + ENGINE_LABELS[fallback] + ".");
       return true;
     }
@@ -5214,8 +5381,8 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       if (engine === "device" && mode === "chat" && attachments.some(file => file.isImage)) {
         return showToast("Local AI chat accepts text. Use Video Studio to animate an image or Gemini to analyze it.", "error");
       }
-      if (engine === "browser" && attachments.some(file => file.isImage)) {
-        return showToast("Browser AI accepts text. Choose Gemini in Engine settings to analyze images.", "error");
+      if ((engine === "browser" || engine === "hosted") && attachments.some(file => file.isImage)) {
+        return showToast("This chat engine accepts text. Choose Gemini in Engine settings to analyze images.", "error");
       }
       if (isCloudEngine(engine) && !hasCloudConnection(engine)) {
         openDesktopSetupModal(true, engine, engine !== state.chatProvider);
@@ -6255,7 +6422,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     let phoneLink = "";
     let browserWorker;
 
-    async function generateBrowserReply(message, run) {
+    async function resolveBrowserTools(message, run) {
       const signal = run.controller.signal;
       if (!message.attachments.length) {
         const tools = await import("./browser-ai-tools.js?v=1");
@@ -6277,6 +6444,13 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
           return { text: "I couldn’t verify that answer. Try a more specific topic, such as “What is the capital of West Bengal?”" };
         }
       }
+      return null;
+    }
+
+    async function generateBrowserReply(message, run) {
+      const answer = await resolveBrowserTools(message, run);
+      if (answer) return answer;
+      const signal = run.controller.signal;
       const history = recentDeviceTurns(message, run.session);
       const notes = message.attachments.filter(file => !file.isImage).map(file => file.textContent || "").join("\n").slice(0, 1800);
       const content = [message.text.slice(0, 3200), notes].filter(Boolean).join("\n\n");
@@ -7287,6 +7461,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       { label: "Switch to Research", badge: "ENGINE", action: () => setMode("research") },
       { label: "Open Pinned Insights Vault", badge: "VAULT", action: () => openPinnedModal() },
       { label: "Open prompt library", badge: "PROMPTS", action: openPromptLibrary },
+      { label: "Open Apps", badge: "APPS", action: openApps },
       { label: "Play Brain Games", badge: "GAMES", action: () => openBrainGames() },
       { label: "Compare models", badge: "MODELS", action: () => openCompare() },
       { label: "Choose an expert", badge: "WORKSPACE", action: () => openExperts() },
@@ -7370,7 +7545,11 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
       const gemini = engine === "gemini";
       const relay = engine === "openai" || engine === "claude";
       const shared = Boolean(state.sharedAi?.models[engine]);
-      document.getElementById("shared-engine-help").classList.toggle("hidden", !shared);
+      const sharedHelp = document.getElementById("shared-engine-help");
+      sharedHelp.classList.toggle("hidden", !shared);
+      sharedHelp.textContent = engine === "hosted"
+        ? "Geostrat AI runs text chat online and can use Browser AI when the server is busy."
+        : "This provider is connected through the website.";
       document.getElementById("browser-engine-help").classList.toggle("hidden", engine !== "browser");
       document.getElementById("gemini-fields").classList.toggle("hidden", !gemini);
       document.getElementById("cloud-fields").classList.toggle("hidden", !relay || shared);
