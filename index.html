@@ -550,6 +550,11 @@
     #home-tools { display: none; }
     #chat-column[data-empty="true"] #home-tools { display: block; margin: .62rem 0 auto; padding: 0 1.2rem 2.2rem; }
     #starter-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: var(--ui-content); margin: auto; gap: .56rem; }
+    .welcome-sponsor { max-width: var(--ui-content); margin: .9rem auto 0; padding: .65rem .85rem; border: 1px solid var(--border-color); border-radius: .7rem; background: var(--bg-surface); }
+    .welcome-sponsor span { display: block; font-size: .72rem; color: var(--text-secondary); }
+    .welcome-sponsor a { display: inline-block; color: var(--text-primary); font-size: .89rem; font-weight: 680; text-underline-offset: .2em; overflow-wrap: anywhere; }
+    .welcome-sponsor a:hover { text-decoration: underline; }
+    .welcome-sponsor p { margin: .13rem 0 0; color: var(--text-secondary); font-size: .8rem; overflow-wrap: anywhere; }
     #starter-grid[data-compact="true"] { display: flex; flex-wrap: wrap; justify-content: center; }
     .starter-card {
       display: flex; flex-direction: column; gap: .54rem; align-items: flex-start; min-width: 0;
@@ -1740,6 +1745,7 @@
           <div class="ui-popover-card" aria-label="Workspace actions">
             <button id="open-full-local-btn" type="button" class="hidden" onclick="openLocalDeviceDialog()" aria-haspopup="dialog"><i data-lucide="monitor"></i><span>Open full Local AI</span></button>
             <button type="button" onclick="toggleDesignStudio(true)"><i data-lucide="palette"></i><span data-i18n="uiAppearance">Appearance</span></button>
+            <a href="https://indiangeostrat.github.io/GeostratAI/guide.html" target="_blank" rel="noopener"><i data-lucide="book-open"></i><span>Guide &amp; privacy</span></a>
             <button type="button" onclick="openApps()" aria-haspopup="dialog"><i data-lucide="plug"></i><span>Apps</span></button>
             <button type="button" onclick="openPromptLibrary()"><i data-lucide="bookmark"></i><span>Prompt library</span></button>
             <button type="button" aria-haspopup="dialog" onclick="openBrainGames(this)"><i data-lucide="brain-circuit"></i><span>Brain Games</span></button>
@@ -1895,6 +1901,11 @@
 
         <section id="home-tools" aria-label="Get started">
           <div id="starter-grid"></div>
+          <aside id="welcome-sponsor" class="welcome-sponsor" aria-label="Sponsored" hidden>
+            <span>Sponsored</span>
+            <a id="welcome-sponsor-link" target="_blank" rel="sponsored noopener noreferrer"></a>
+            <p id="welcome-sponsor-description"></p>
+          </aside>
         </section>
       </div>
 
@@ -3562,6 +3573,22 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     let fileIntent;
     let selectedSessionId;
 
+    const WELCOME_SPONSOR = null;
+
+    function renderWelcomeSponsor() {
+      if (!HOSTED_WORKSPACE || !WELCOME_SPONSOR) return;
+      const { name, description, url } = WELCOME_SPONSOR;
+      if (!name?.trim() || !description?.trim()) return;
+      let destination;
+      try { destination = new URL(url); } catch { return; }
+      if (destination.protocol !== "https:" || destination.username || destination.password) return;
+      const link = document.getElementById("welcome-sponsor-link");
+      link.href = destination.href;
+      link.textContent = name;
+      document.getElementById("welcome-sponsor-description").textContent = description;
+      document.getElementById("welcome-sponsor").hidden = false;
+    }
+
     function refreshIcons() {
       if (typeof lucide !== "undefined" && typeof lucide.createIcons === "function") {
         lucide.createIcons();
@@ -3574,6 +3601,7 @@ for (const [lang, content] of Object.entries(PRESENTATION_COPY)) {
     window.addEventListener("DOMContentLoaded", async () => {
       await restoreWorkspace();
       applyDesignToDOM();
+      renderWelcomeSponsor();
       if (!state.sessions.length) createNewSession(false);
       renderSessionList();
       renderCurrentSessionMessages();

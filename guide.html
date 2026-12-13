@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical guide to Geostrat AI chat, image generation, video, and editable presentations.">
+  <meta name="google-adsense-account" content="">
+  <title>Geostrat AI Guide</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #eef5fa;
+      --muted: #b5c6d3;
+      --accent: #99e5df;
+      --rule: #2b3c50;
+      --surface: #142236;
+      background: #0c1524;
+      color: var(--ink);
+      font-family: system-ui, sans-serif;
+      line-height: 1.65;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: var(--accent); text-underline-offset: .19em; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: .22rem; }
+    .shell { width: min(100% - 2rem, 52rem); margin-inline: auto; }
+    .masthead { border-bottom: 1px solid var(--rule); }
+    .masthead .shell, footer .shell {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: .6rem 1rem; padding-block: .9rem;
+    }
+    .brand { color: var(--ink); font-weight: 720; text-decoration: none; }
+    .hero { padding-block: clamp(2rem, 8vw, 4.4rem) 1.8rem; }
+    h1, h2, h3 { line-height: 1.18; text-wrap: balance; }
+    h1 { font-size: clamp(2.25rem, 7vw, 4.05rem); letter-spacing: -.06em; margin: 0 0 .65rem; }
+    h2 { font-size: clamp(1.35rem, 4vw, 1.9rem); letter-spacing: -.035em; margin: 0 0 .75rem; }
+    h3 { font-size: 1.03rem; margin: 1.15rem 0 .4rem; }
+    p { max-width: 68ch; margin: 0 0 .9rem; color: var(--muted); }
+    .jump-links { display: flex; flex-wrap: wrap; gap: .55rem 1rem; margin-top: 1.1rem; }
+    .topic { border-top: 1px solid var(--rule); padding-block: 1.6rem; scroll-margin-top: 1rem; }
+    blockquote {
+      margin: 1rem 0;
+      padding: .75rem .9rem;
+      border-inline-start: .2rem solid var(--accent);
+      border-radius: .35rem .6rem .6rem .35rem;
+      background: var(--surface);
+    }
+    ol { padding-inline-start: 1.35rem; margin-block: .6rem 1rem; color: var(--muted); }
+    li + li { margin-top: .45rem; }
+    .ad-placement { margin: 2rem 0; padding: .9rem 0; border-block: 1px solid var(--rule); }
+    .ad-placement p { margin: 0 0 .55rem; font-size: .82rem; }
+    ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
+    footer { border-top: 1px solid var(--rule); color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell">
+      <a class="brand" href="./">Geostrat AI</a>
+      <a href="./">Open the workspace</a>
+    </div>
+  </header>
+  <main class="shell">
+    <header class="hero">
+      <h1>Geostrat AI Guide</h1>
+      <p>Work through an example in chat, generate artwork for a short video, or turn a set of notes into slides you can edit.</p>
+      <nav class="jump-links" aria-label="On this page">
+        <a href="#chat">Chat</a>
+        <a href="#visuals">Image and video</a>
+        <a href="#slides">Presentations</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+    </header>
+
+    <article id="chat" class="topic">
+      <h2>Ask a question you can check</h2>
+      <p>Start with the question, then explain what you need the answer for. A short definition helps when you're learning a term. A worked example is more useful when you're practising a method.</p>
+      <blockquote>Explain how rainbows form for a class of 12-year-olds. Give one everyday example of light being split into colours.</blockquote>
+      <p>For a follow-up, ask it to explain the step you found unclear. When a reply includes a source link, open it before quoting a date or statistic. For a calculation, write the expression with parentheses so it's clear which operations come first.</p>
+      <h3>Give the assistant a document to work from</h3>
+      <p>Choose <strong>Attach files</strong> from the <strong>+</strong> menu. Then say what to extract rather than asking for a general summary. For a public GitHub project, <strong>Apps</strong> lets you preview its README before attaching it.</p>
+      <blockquote>From the attached notes, list the decisions and the questions still open. Identify any action with no named owner.</blockquote>
+    </article>
+
+    <aside id="guide-ad" class="ad-placement" aria-label="Advertisements" hidden>
+      <p>Advertisements</p>
+      <ins class="adsbygoogle" style="display:block" data-ad-slot="" data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+    </aside>
+
+    <article id="visuals" class="topic">
+      <h2>Make artwork for a short video</h2>
+      <p>Start in <strong>Images</strong>. Describe a subject, the setting, and the direction of the light. In prompt settings, choose the aspect ratio that matches where you plan to use the image. Leave room around the subject if you expect to crop or zoom in.</p>
+      <blockquote>A single red kite drifting above a river at dusk. Wide sky and soft evening light. Keep the kite near the centre with room around it.</blockquote>
+      <ol>
+        <li>Save the generated image when you have the composition you want.</li>
+        <li>Choose <strong>Videos</strong>, attach the image, and open prompt settings. Choose portrait for a phone or landscape for a wide player.</li>
+        <li>Use <strong>Push in</strong> to draw attention toward the subject, <strong>Pull back</strong> to reveal more of the scene, or <strong>Pan across</strong> to follow a horizontal line. Preview the silent MP4 before saving it.</li>
+      </ol>
+      <p>You can also start with a video prompt. The studio generates artwork and applies the selected camera motion to the still image.</p>
+    </article>
+
+    <article id="slides" class="topic">
+      <h2>Turn notes into editable slides</h2>
+      <p>Choose <strong>Presentations</strong> and tell the assistant who the audience is, what they should learn, and how many slides you need. Count the title slide when you specify the total. Add the figures or source notes you want included.</p>
+      <blockquote>Create a 5-slide presentation for a school science club. Cover the problem, the materials, the method, and one way to check the result. Use plain language.</blockquote>
+      <p>Read the preview slide by slide. Replace general claims with examples you can explain aloud, and check each number against your notes. Choose <strong>Download PowerPoint</strong> to keep editing the deck in a presentation app.</p>
+    </article>
+
+    <section id="privacy" class="topic" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">Privacy and advertising</h2>
+      <p>Geostrat AI stores workspace settings and conversation history in your browser. You can clear that history from the workspace menu. When you use an online AI provider, the prompt, relevant conversation context, and any attachments needed for the request are sent to the selected service. The public hosted engine uses Cloudflare. Common fact lookups may send a topic to Wikipedia or Wikidata.</p>
+      <p>GitHub hosts these pages. The GitHub import tool requests a public README when you ask it to preview one. Sharing hands a copy to the app you choose. Sponsored links open the advertiser’s site.</p>
+      <p>If Google ads are enabled on this guide, Google and its ad partners may receive browser and network information, including your IP address. They may set or read cookies or use web beacons for ad delivery and measurement. See <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from sites that use its services</a>.</p>
+    </section>
+  </main>
+  <footer>
+    <div class="shell"><span>Geostrat AI</span><a href="./">Back to the workspace</a></div>
+  </footer>
+  <script>
+    (() => {
+      const publisher = document.querySelector('meta[name="google-adsense-account"]').content.trim();
+      const placement = document.getElementById("guide-ad");
+      const unit = placement.querySelector("ins.adsbygoogle");
+      if (!/^ca-pub-\d{16}$/.test(publisher) || !/^\d{5,15}$/.test(unit.dataset.adSlot)) return;
+
+      unit.dataset.adClient = publisher;
+      const adScript = document.createElement("script");
+      adScript.async = true;
+      adScript.crossOrigin = "anonymous";
+      adScript.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + publisher;
+      adScript.addEventListener("error", () => { placement.hidden = true; });
+      const statusObserver = new MutationObserver(() => {
+        if (unit.dataset.adStatus !== "unfilled") return;
+        placement.hidden = true;
+        statusObserver.disconnect();
+      });
+      statusObserver.observe(unit, { attributes: true, attributeFilter: ["data-ad-status"] });
+      placement.hidden = false;
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+      document.head.append(adScript);
+    })();
+  </script>
+</body>
+</html>
