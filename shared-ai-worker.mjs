@@ -152,8 +152,9 @@ async function providerError(response, name, headers) {
 
 export default {
   async fetch(request, env) {
-    const origin = env.SITE_ORIGIN || DEFAULT_ORIGIN;
-    if (request.headers.get("Origin") !== origin) {
+    const origin = request.headers.get("Origin");
+    const allowedOrigins = (env.SITE_ORIGIN || DEFAULT_ORIGIN).split(",").map(value => value.trim());
+    if (!origin || !allowedOrigins.includes(origin)) {
       return reply({ error: "Open the Geostrat AI website to use this service." }, 403, { "Cache-Control": "no-store" });
     }
     const headers = { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };

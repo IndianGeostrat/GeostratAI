@@ -4,6 +4,10 @@ Open **Engine settings** to choose the model provider for Chat, Code, and Websit
 
 ## Public Geostrat AI and creative tools
 
+[Geostrat AI on Cloudflare Pages](https://geostratai.pages.dev/) is a free public address. The [GitHub Pages address](https://indiangeostrat.github.io/GeostratAI/) also uses the same hosted AI service. The Worker config lists both allowed site origins.
+
+The Cloudflare Pages site uses Direct Upload. To refresh it, upload the published `index.html`, `guide.html`, `browser-ai-tools.js`, `browser-ai-worker.js`, and `browser-video.js` files to the `geostratai` project.
+
 Visitors can open the website and use Geostrat AI chat, Image Studio, Video Studio, Code, Websites, and PowerPoint with no API key or Wi-Fi pairing. The site uses the Cloudflare Worker configured by `wrangler.jsonc` for text and image generation. The deployed Worker runs independently of the Windows PC.
 
 Video Studio exports a silent MP4 with push, pull, or pan motion. It can generate the source image online from a description or animate a picture selected from the device. The browser encodes the MP4 in either portrait or landscape orientation. Cloudflare's Free plan applies a daily usage limit to text and image generation. Browser AI can handle simple text when the hosted service is unavailable, and Video Studio can animate an uploaded picture locally.
