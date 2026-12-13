@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-12",
   "ai": { "binding": "AI" },
   "vars": {
-    "SITE_ORIGIN": "https://indiangeostrat.github.io,https://geostratai.pages.dev"
+    "SITE_ORIGIN": "https://indiangeostrat.github.io,https://geostratai.pages.dev,https://geostratai.dpdns.org"
   },
   "ratelimits": [
     { "name": "VISITOR_BUDGET", "namespace_id": "87191", "simple": { "limit": 6, "period": 60 } },
