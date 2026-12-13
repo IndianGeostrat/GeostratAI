@@ -4,7 +4,7 @@ Open **Engine settings** to choose the model provider for Chat, Code, and Websit
 
 ## Public Geostrat AI and creative tools
 
-[Geostrat AI on Cloudflare Pages](https://geostratai.pages.dev/) is a free public address. The [GitHub Pages address](https://indiangeostrat.github.io/GeostratAI/) also uses the same hosted AI service. The Worker config lists both allowed site origins.
+[Geostrat AI](https://geostratai.dpdns.org/) uses the same hosted AI service as the [Cloudflare Pages address](https://geostratai.pages.dev/) and the [GitHub Pages address](https://indiangeostrat.github.io/GeostratAI/). The Worker config lists all three allowed site origins.
 
 The Cloudflare Pages site uses Direct Upload. To refresh it, upload the published `index.html`, `guide.html`, `browser-ai-tools.js`, `browser-ai-worker.js`, and `browser-video.js` files to the `geostratai` project.
 
