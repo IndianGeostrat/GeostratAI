@@ -6,10 +6,20 @@ const { createServer } = require("node:http");
 const MAX_BODY_BYTES = 7 * 1024 * 1024;
 const STATUS_PATH = "/api/cloud/status";
 const CHAT_PATH = "/api/cloud/chat";
+const GEMINI_PATH = "/api/cloud/gemini";
+const TTS_PATH = "/api/cloud/tts";
 const PROVIDERS = {
+  gemini: { key: "GEMINI_API_KEY", model: "GEOSTRAT_GEMINI_MODEL", defaultModel: "gemini-3.8-flash", label: "Gemini" },
   openai: { key: "OPENAI_API_KEY", model: "GEOSTRAT_OPENAI_MODEL", defaultModel: "gpt-5.4-mini", label: "ChatGPT" },
   claude: { key: "ANTHROPIC_API_KEY", model: "GEOSTRAT_CLAUDE_MODEL", defaultModel: "claude-sonnet-5-5", label: "Claude" }
 };
+const ALLOWED_GEMINI_MODELS = new Set([
+  "gemini-3.8-flash", "gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon",
+  "gemini-3.5-flash-lite", "gemini-3.1-flash-lite",
+  "gemini-3.1-flash-image", "gemini-nano-banana-2.1", "gemini-nano-banana-3"
+]);
+const GEMINI_IMAGE_MODELS = new Set(["gemini-3.1-flash-image", "gemini-nano-banana-2.1", "gemini-nano-banana-3"]);
+const GEMINI_TTS_VOICES = new Set(["Kore", "Zephyr", "Puck", "Charon", "Aoede", "Sulafat", "Achird", "Sadaltager"]);
 
 function sendJson(response, status, body) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -61,6 +71,20 @@ function validPrompt(payload) {
 
 function providerRequest(payload, model, key) {
   const { text, instructions, history, images } = payload;
+  if (payload.provider === "gemini") {
+    return {
+      url: "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
+      headers: { "x-goog-api-key": key },
+      body: {
+        systemInstruction: { parts: [{ text: instructions }] },
+        contents: [
+          ...history.map(({ role, text: turnText }) => ({ role: role === "user" ? "user" : "model", parts: [{ text: turnText }] })),
+          { role: "user", parts: [{ text }, ...images.map(({ mimeType, data }) => ({ inlineData: { mimeType, data } }))] }
+        ],
+        generationConfig: { maxOutputTokens: 6000 }
+      }
+    };
+  }
   if (payload.provider === "openai") {
     return {
       url: "https://api.openai.com/v1/responses",
@@ -92,6 +116,12 @@ function providerRequest(payload, model, key) {
 }
 
 function answerText(provider, data) {
+  if (provider === "gemini") {
+    return (data.candidates?.[0]?.content?.parts || [])
+      .filter(part => !part.thought && typeof part.text === "string")
+      .map(part => part.text)
+      .join("\n").trim();
+  }
   if (provider === "openai") {
     return (data.output || []).filter(item => item.type === "message")
       .flatMap(item => item.content || [])
@@ -117,7 +147,7 @@ function createCloudHandler({ siteOrigin, accessToken, local = false, env = proc
   let recent = [];
 
   return async function handleCloud(request, response) {
-    if (![STATUS_PATH, CHAT_PATH].includes(request.url)) return sendJson(response, 404, { error: "AI route not found." });
+    if (![STATUS_PATH, CHAT_PATH, GEMINI_PATH, TTS_PATH].includes(request.url)) return sendJson(response, 404, { error: "AI route not found." });
     if (request.headers.origin !== siteOrigin) return sendJson(response, 403, { error: "This site is not allowed to use the AI server." });
     response.setHeader("X-Content-Type-Options", "nosniff");
     if (!local) {
@@ -142,9 +172,116 @@ function createCloudHandler({ siteOrigin, accessToken, local = false, env = proc
       .map(([provider, settings]) => [provider, env[settings.model]?.trim() || settings.defaultModel]));
     if (request.url === STATUS_PATH) {
       request.resume();
-      return sendJson(response, 200, { models });
+      return sendJson(response, 200, {
+        models,
+        capabilities: { geminiImage: Boolean(models.gemini), geminiTts: Boolean(models.gemini) }
+      });
     }
     const payload = await readBody(request);
+    if (request.url === GEMINI_PATH) {
+      const configured = models.gemini;
+      if (!configured) return sendJson(response, 503, { error: "Gemini has no API key configured on the AI server." });
+      const inner = payload?.payload;
+      const requestedModel = typeof payload?.model === "string" && (payload.model === configured || ALLOWED_GEMINI_MODELS.has(payload.model))
+        ? payload.model : configured;
+      if (!inner || !Array.isArray(inner.contents) || !inner.contents.length || inner.contents.length > 12) {
+        return sendJson(response, 400, { error: "Use a valid Gemini prompt." });
+      }
+      const isImage = GEMINI_IMAGE_MODELS.has(requestedModel);
+      const structured = !isImage && inner.generationConfig?.responseMimeType === "application/json";
+      const aspectRatio = inner.generationConfig?.imageConfig?.aspectRatio;
+      const validAspect = typeof aspectRatio === "string" && /^(?:1:1|16:9|9:16|4:3|3:4)$/.test(aspectRatio);
+      const useSearch = !isImage && !structured && Array.isArray(inner.tools) && inner.tools.some(t => t?.google_search);
+      const stream = payload.stream === true && !structured && !isImage;
+      const action = stream ? "streamGenerateContent?alt=sse" : "generateContent";
+      const controller = new AbortController();
+      response.once("close", () => controller.abort());
+      const timeout = AbortSignal.timeout(82000);
+      try {
+        const upstream = await fetchProvider(
+          "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(requestedModel) + ":" + action,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": env[PROVIDERS.gemini.key].trim() },
+            body: JSON.stringify({
+              contents: inner.contents,
+              ...(inner.systemInstruction && { systemInstruction: inner.systemInstruction }),
+              ...(useSearch && { tools: [{ google_search: {} }] }),
+              generationConfig: isImage
+                ? { responseModalities: ["IMAGE"], ...(validAspect && { imageConfig: { aspectRatio } }) }
+                : {
+                    maxOutputTokens: 6000,
+                    ...(structured && { responseMimeType: "application/json", responseSchema: inner.generationConfig.responseSchema })
+                  }
+            }),
+            signal: AbortSignal.any([controller.signal, timeout])
+          }
+        );
+        if (!upstream.ok) {
+          await upstream.body?.cancel();
+          const [status, error] = upstreamError(upstream.status, "Gemini");
+          return sendJson(response, status, { error });
+        }
+        response.writeHead(200, {
+          "Content-Type": stream ? "text/event-stream; charset=utf-8" : "application/json; charset=utf-8",
+          "Cache-Control": "no-store"
+        });
+        const reader = upstream.body.getReader();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          response.write(value);
+        }
+        return response.end();
+      } catch {
+        if (controller.signal.aborted || response.destroyed) return;
+        return sendJson(response, timeout.aborted ? 504 : 502, {
+          error: timeout.aborted ? "Gemini took too long to reply." : "Could not reach Gemini. Try again shortly."
+        });
+      }
+    }
+    if (request.url === TTS_PATH) {
+      if (!models.gemini) return sendJson(response, 503, { error: "Gemini has no API key configured on the AI server." });
+      if (!textWithin(payload?.text, 3500)) return sendJson(response, 400, { error: "Use shorter text for speech synthesis." });
+      const voice = GEMINI_TTS_VOICES.has(payload.voice) ? payload.voice : "Kore";
+      const style = typeof payload.style === "string" && payload.style.trim() && payload.style.length <= 120
+        ? payload.style.trim() : "clear and natural";
+      const controller = new AbortController();
+      response.once("close", () => controller.abort());
+      const timeout = AbortSignal.timeout(45000);
+      try {
+        const upstream = await fetchProvider("https://generativelanguage.googleapis.com/v1beta/interactions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": env[PROVIDERS.gemini.key].trim() },
+          body: JSON.stringify({
+            model: "gemini-3.8-flash-tts",
+            input: [{ type: "user_input", content: [{ type: "text", text: payload.text.trim(), annotations: [{ type: "speech_metadata", style }] }] }],
+            response_format: { type: "audio" },
+            generation_config: { speech_config: [{ voice }] }
+          }),
+          signal: AbortSignal.any([controller.signal, timeout])
+        });
+        if (!upstream.ok) {
+          await upstream.body?.cancel();
+          const [status, error] = upstreamError(upstream.status, "Gemini");
+          return sendJson(response, status, { error });
+        }
+        const data = await upstream.json();
+        const audioPart = (data.steps || [])
+          .filter(step => step.type === "model_output")
+          .flatMap(step => step.content || [])
+          .findLast(item => item.type === "audio" && typeof item.data === "string");
+        if (!audioPart?.data || audioPart.data.length > 25_000_000) {
+          return sendJson(response, 502, { error: "Gemini TTS did not return playable audio." });
+        }
+        return sendJson(response, 200, { data: audioPart.data, mimeType: audioPart.mime_type || "audio/wav" });
+      } catch {
+        if (controller.signal.aborted || response.destroyed) return;
+        return sendJson(response, timeout.aborted ? 504 : 502, {
+          error: timeout.aborted ? "Gemini took too long to reply." : "Could not reach Gemini. Try again shortly."
+        });
+      }
+    }
     if (!validPrompt(payload)) return sendJson(response, 400, { error: "Use a shorter question and up to three PNG, JPEG, or WebP images under 5 MB combined." });
     const { provider } = payload;
     const model = models[provider];
@@ -197,4 +334,4 @@ if (require.main === module) {
   server.listen(Number(process.env.PORT || 8080), "0.0.0.0", () => console.log("Geostrat AI server is ready."));
 }
 
-module.exports = { createCloudHandler, STATUS_PATH, CHAT_PATH };
+module.exports = { createCloudHandler, STATUS_PATH, CHAT_PATH, GEMINI_PATH, TTS_PATH };

@@ -1,26 +1,56 @@
-const ENCODER_URL = "https://cdn.jsdelivr.net/npm/h264-mp4-encoder@1.0.12/embuild/dist/h264-mp4-encoder.web.js";
+const ENCODER_URL = new URL("./vendor/h264-mp4-encoder.web.js", import.meta.url).href;
+const CDN_ENCODER_URL = "https://cdn.jsdelivr.net/npm/h264-mp4-encoder@1.0.12/embuild/dist/h264-mp4-encoder.web.js";
 const ENCODER_INTEGRITY = "sha384-6NZ5RcUgpHzi0/ouwZRpgRLOXAWfPdQlDj+KVSTn18Zds1Igbs/gVio8A8NG97x1";
-const SIZES = { "16:9": [640, 360], "9:16": [360, 640] };
+const SIZES = {
+  standard: { "16:9": [640, 360], "9:16": [360, 640] },
+  hd: { "16:9": [1280, 720], "9:16": [720, 1280] }
+};
 const FPS = 24;
 let encoderLibrary;
 
-function loadEncoder() {
-  encoderLibrary ??= new Promise((resolve, reject) => {
+function loadEncoderScript(url) {
+  return new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = ENCODER_URL;
+    script.src = url;
     script.integrity = ENCODER_INTEGRITY;
     script.crossOrigin = "anonymous";
     script.onload = () => {
       if (typeof window.HME?.createH264MP4Encoder === "function") resolve(window.HME);
       else reject(new Error("This browser could not initialize the video encoder."));
     };
-    script.onerror = () => reject(new Error("The video encoder could not load. Check your internet connection and try again."));
+    script.onerror = () => {
+      script.remove();
+      reject(new Error("The video encoder could not load. Check your internet connection and try again."));
+    };
     document.head.append(script);
-  }).catch(error => {
+  });
+}
+
+function loadEncoder() {
+  encoderLibrary ??= loadEncoderScript(ENCODER_URL).catch(() => loadEncoderScript(CDN_ENCODER_URL)).catch(error => {
     encoderLibrary = undefined;
     throw error;
   });
   return encoderLibrary;
+}
+
+async function videoImage(blob) {
+  if (typeof createImageBitmap === "function") {
+    const bitmap = await createImageBitmap(blob).catch(() => null);
+    if (bitmap) return bitmap;
+  }
+  const url = URL.createObjectURL(blob);
+  const image = new Image();
+  try {
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error("Use a PNG, JPEG, or WebP image for the video reference."));
+      image.src = url;
+    });
+    return image;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 function drawFrame(context, bitmap, width, height, step, motion) {
@@ -36,25 +66,35 @@ function drawFrame(context, bitmap, width, height, step, motion) {
   context.drawImage(bitmap, x, y, drawWidth, drawHeight);
 }
 
-export async function renderMotionClip(image, { aspect, duration, motion }, signal, onProgress) {
-  if (!Object.hasOwn(SIZES, aspect) || ![4, 6, 8].includes(duration) || !["push", "pull", "pan"].includes(motion)) {
+async function addSoundtrack(video, duration, signal) {
+  const [module, response] = await Promise.all([
+    import("./vendor/encode-mp4/remux.js"),
+    fetch(new URL("./soundtracks/ambient-" + duration + ".m4a", import.meta.url), { signal })
+  ]);
+  if (!response.ok) throw new Error("The soundtrack could not load. Choose Silent to export without audio.");
+  const score = new Uint8Array(await response.arrayBuffer());
+  signal.throwIfAborted();
+  return module.remux(video, score);
+}
+
+export async function renderMotionClip(image, { aspect, duration, motion, quality = "standard", soundtrack = "none" }, signal, onProgress) {
+  if (!Object.hasOwn(SIZES, quality) || !Object.hasOwn(SIZES[quality], aspect) || ![4, 6, 8].includes(duration) || !["push", "pull", "pan"].includes(motion)) {
     throw new Error("Choose a supported duration, orientation, and camera motion.");
   }
-  const library = await loadEncoder();
   signal.throwIfAborted();
-  const bitmap = await createImageBitmap(image).catch(() => {
-    throw new Error("Use a PNG, JPEG, or WebP image for the video reference.");
-  });
+  const bitmap = await videoImage(image);
   let encoder;
   const filename = "geostrat-" + crypto.randomUUID() + ".mp4";
   try {
     signal.throwIfAborted();
-    const [width, height] = SIZES[aspect];
+    const [width, height] = SIZES[quality][aspect];
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const context = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
     if (!context) throw new Error("This browser could not prepare the video canvas.");
+    const library = await loadEncoder();
+    signal.throwIfAborted();
     encoder = await library.createH264MP4Encoder();
     encoder.outputFilename = filename;
     encoder.width = width;
@@ -78,9 +118,10 @@ export async function renderMotionClip(image, { aspect, duration, motion }, sign
     if (data.length < 16 || String.fromCharCode(...data.subarray(4, 8)) !== "ftyp") {
       throw new Error("The video encoder returned an invalid MP4.");
     }
-    return new Blob([data], { type: "video/mp4" });
+    const output = soundtrack === "ambient" ? await addSoundtrack(data, duration, signal) : data;
+    return new Blob([output], { type: "video/mp4" });
   } finally {
-    bitmap.close();
+    bitmap.close?.();
     if (encoder) {
       try { encoder.FS.unlink(filename); } catch {}
       encoder.delete();

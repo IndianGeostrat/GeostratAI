@@ -15,3 +15,15 @@ Site approval and actual ad fills are determined by Google. If the workspace bec
 ## Direct sponsorship
 
 Agree on the placement and payment with the advertiser. Set `WELCOME_SPONSOR` in `index.html` to an object with `name`, `description`, and `url` for the advertiser's approved public HTTPS destination. The card is labelled Sponsored and appears on the welcome screen before a conversation begins.
+
+## Donations
+
+The **Donate** option opens a support dialog. Configure either `geostrat-donation-upi` for a direct merchant UPI payment or `geostrat-donation-checkout` for hosted checkout.
+
+The current dialog uses a QR-only image regenerated from the payment code supplied by the site owner. It displays the scannable code and a save button without the profile image, name, or written UPI ID from the original artwork. An approved merchant link supersedes the QR when configured.
+
+For direct UPI, set `geostrat-donation-upi` in `index.html` to the reusable `upi://pay` link issued by the approved business payment provider. Confirm that UPI apps and payment receipts identify the approved business. The dialog opens the UPI link on a compatible device and shows its business UPI ID for manual entry. [Google Pay merchant UPI verification](https://support.google.com/console/answer/10945206?hl=en)
+
+To enable checkout, use an approved, reusable merchant payment page that accepts Google Pay. Review the payer-facing checkout, Google Pay confirmation, and receipt to confirm that they show the approved business name. Set the `geostrat-donation-checkout` meta tag in `index.html` to the public HTTPS payment-page link and publish the workspace. Keep all merchant credentials in the payment provider’s dashboard. [Google Pay for Indian merchants](https://developers.google.com/pay/india/api/web/getting-started)
+
+Personal Google Pay transfers display the bank-registered name to the payer under NPCI beneficiary-name rules. [NPCI UPI circular](https://www.npci.org.in/uploads/UPI_OC_No_101_A_FY_2025_26_Strengthening_beneficiary_name_verification_and_display_during_UPI_transactions_eb7bd7ed72.pdf)

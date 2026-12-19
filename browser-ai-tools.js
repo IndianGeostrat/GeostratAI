@@ -2,6 +2,25 @@ const DIGIT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seve
 const PRECEDENCE = { "+": 1, "-": 1, "*": 2, "/": 2, "^": 3 };
 const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
+export function asksWestBengalChiefMinister(prompt) {
+  const text = prompt.normalize("NFKC").toLowerCase().trim();
+  const past = /\b(?:who was|former|first|since \d{4}|in \d{4}|previous)\b|সাবেক|প্রাক্তন|প্রথম|ছিলেন|पूर्व|पहले|था\s/u.test(text);
+  const followUp = /\b(?:powers|duties|eligibility|responsibilities|what did|said|say|says|news|latest|update|policy|speech|decision|announc\w*)\b|কী বলেছেন|কি বলেছেন|সংবাদ|সর্বশেষ|क्या कहा|ताज़ा/u.test(text);
+  return !past && !followUp && /\b(?:west bengal|wb|bengal)\b|পশ্চিমবঙ্গ|বাংলা|पश्चिम बंगाल/u.test(text) &&
+    /\b(?:chief minister|c\.?m\.?)\b|মুখ্যমন্ত্রী|मुख्यमंत्री/u.test(text);
+}
+
+export function needsLiveData(prompt) {
+  const text = prompt.normalize("NFKC").toLowerCase();
+  if (asksWestBengalChiefMinister(text)) return true;
+  if (/\b(?:what(?:'s|’s| is) (?:happening|going on) (?:in|with)|update me on|recent updates? on|this morning in)\b|(?:এখন|আজ)\s+কী\s+ঘটছে|(?:अभी|आज)\s+क्या\s+हो\s+रहा/iu.test(text)) return true;
+  return /\b(?:current affairs|breaking news|latest|right now|this week|this month|as of today|today(?:'s|’s)?\s+(?:news|weather|headlines|updates?|price|score)|recent developments|recent news|what happened today|most recent|live updates?|so far|(?:status|update|news|forecast|result|score|price|toll)\b.{0,65}\b(?:today|tonight|now|currently))\b/u.test(text) ||
+    /\b(?:current|present|sitting|incumbent)\s+(?:\p{L}+\s+){0,2}(?:chief minister|governor|prime minister|president|mayor|minister|leader|price|rate|weather|score)\b/u.test(text) ||
+    (/\b(?:chief minister|prime minister|president|governor|(?:wb|bengal) cm)\b/u.test(text) && /\b(?:announc\w*|say|says|said|respond\w*|statement|decision|speech)\b/u.test(text)) ||
+    /\b(?:who(?:'s| is))\s+(?:the\s+)?(?:\p{L}+\s+){0,2}(?:chief minister|prime minister|president|governor|mayor)\s+(?:of|in)\b/u.test(text) ||
+    /সাম্প্রতিক|সর্বশেষ|এখনও\s*কত|বর্তমান\s*(?:মুখ্যমন্ত্রী|প্রধানমন্ত্রী|রাষ্ট্রপতি|খবর)|আজকের\s*(?:খবর|আবহাওয়া|সংবাদ|ফল|দাম)|ताज़ा|नवीनतम|वर्तमान\s*(?:मुख्यमंत्री|प्रधानमंत्री|राष्ट्रपति)|आज\s+(?:की\s+(?:खबर|ख़बर)|का\s+(?:मौसम|भाव|स्कोर))/u.test(text);
+}
+
 function fraction(numerator, denominator = 1n) {
   if (!denominator) throw new RangeError("Division by zero is undefined.");
   if (denominator < 0n) return fraction(-numerator, -denominator);
@@ -166,6 +185,20 @@ async function wikiRequest(endpoint, params, signal) {
   return result;
 }
 
+export async function findWikipediaSources(prompt, language, signal) {
+  const locale = ["en", "bn", "hi"].includes(language) ? language : "en";
+  const topic = prompt.trim().replace(/^(?:(?:please )?(?:search (?:the web|wikipedia) for|tell me about|what (?:is|are)|who (?:is|was)|research|find sources (?:on|for)|show me sources (?:on|for))\s+)/i, "")
+    .replace(/[?？]+$/, "").trim().slice(0, 180);
+  if (topic.length < 2) return [];
+  const result = await wikiRequest(`https://${locale}.wikipedia.org/w/api.php`, {
+    action: "query", list: "search", srsearch: topic, srlimit: "4"
+  }, signal);
+  const hits = result.query?.search || [];
+  return hits.slice(0, 4).map(({ pageid, title, snippet }) => ({
+    pageid, title, snippet: typeof snippet === "string" ? snippet.replace(/<[^>]*>/g, " ").slice(0, 430) : ""
+  }));
+}
+
 async function entityProperty(item, property, language, signal) {
   if (!/^Q\d+$/.test(item)) return null;
   const data = await wikiRequest(WIKIDATA, { action: "wbgetclaims", entity: item, property }, signal);
@@ -195,13 +228,14 @@ export async function lookupBrowserFact({ topic, property, language }, signal) {
   const redirect = query?.redirects?.find(item => normalizeTitle(item.from) === title);
   const page = query?.pages?.find(item => normalizeTitle(item.title) === normalizeTitle(redirect?.to || title));
   if (!page || !Number.isInteger(page.pageid) || page.pageprops?.disambiguation !== undefined) return null;
-  const wikipedia = "[Wikipedia · " + markdownText(page.title) + "](" + host + "/?curid=" + page.pageid + ")";
+  const wikipedia = { title: "Wikipedia · " + page.title, url: host + "/?curid=" + page.pageid };
   if (property === "definition") {
     const extract = page.extract?.trim().split("\n").filter(Boolean).join(" ");
-    return extract ? { text: markdownText(extract) + "\n\n" + wikipedia, model: "Wikipedia" } : null;
+    return extract ? { text: markdownText(extract), sources: [wikipedia], model: "Wikipedia" } : null;
   }
   const item = page.pageprops?.wikibase_item;
   const answer = await entityProperty(item, property, language, signal);
   if (!answer) return null;
-  return { text: "**" + answer + "**\n\n" + wikipedia + " · [Wikidata](https://www.wikidata.org/wiki/" + item + "#" + property + ")", model: "Wikidata" };
+  return { text: "**" + answer + "**", sources: [wikipedia,
+    { title: "Wikidata", url: "https://www.wikidata.org/wiki/" + item + "#" + property }], model: "Wikidata" };
 }

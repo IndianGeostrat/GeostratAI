@@ -6,6 +6,26 @@ Open **Start Geostrat AI.cmd**. The workspace opens at `http://127.0.0.1:8787/` 
 
 Local video adds camera motion to an uploaded image or to an image generated on the computer. The MP4 is silent. Local chat accepts text and text files. To analyze attached pictures, choose a vision-capable cloud provider in Engine settings.
 
+## Call Local AI from Python
+
+Open **Start Geostrat AI API.cmd**. It starts the Python API and launches the Local AI workspace if needed. The API runs on this computer and uses the installed Local AI model. It uses the Python standard library and requires no API key.
+
+- `GET http://127.0.0.1:8791/health` reports whether the model is ready. A 503 response means the workspace is starting or unavailable.
+- `POST http://127.0.0.1:8791/api/chat` accepts `{"text": "Your question"}` and returns `{"text": "The answer", "model": "geostrat-local"}`. For a conversation, send `messages` with an optional system turn and alternating user and assistant turns, ending with the new user turn.
+
+```python
+import json
+from urllib.request import Request, urlopen
+
+request = Request(
+    "http://127.0.0.1:8791/api/chat",
+    data=json.dumps({"text": "What is the capital of West Bengal?"}).encode("utf-8"),
+    headers={"Content-Type": "application/json"},
+)
+with urlopen(request, timeout=245) as response:
+    print(json.load(response)["text"])
+```
+
 ## On a phone or another computer on the same Wi-Fi
 
 1. Keep **Start Geostrat AI.cmd** running on the computer with the models.

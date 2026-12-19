@@ -3,11 +3,15 @@
   "main": "shared-ai-worker.mjs",
   "compatibility_date": "2026-12-12",
   "ai": { "binding": "AI" },
+  "d1_databases": [
+    { "binding": "FEEDBACK_DB", "database_name": "geostrat-feedback", "database_id": "b0bea7af-26e6-452c-836e-894008fd0d90" }
+  ],
   "vars": {
-    "SITE_ORIGIN": "https://indiangeostrat.github.io,https://geostratai.pages.dev,https://geostratai.dpdns.org"
+    "SITE_ORIGIN": "https://indiangeostrat.github.io,https://geostratai.pages.dev,https://geostratai.dpdns.org,https://indiangeostrat.work.gd"
   },
   "ratelimits": [
     { "name": "VISITOR_BUDGET", "namespace_id": "87191", "simple": { "limit": 6, "period": 60 } },
-    { "name": "SITE_BUDGET", "namespace_id": "87192", "simple": { "limit": 30, "period": 60 } }
+    { "name": "SITE_BUDGET", "namespace_id": "87192", "simple": { "limit": 30, "period": 60 } },
+    { "name": "FEEDBACK_BUDGET", "namespace_id": "87193", "simple": { "limit": 8, "period": 60 } }
   ]
 }

@@ -4,11 +4,33 @@ Open **Engine settings** to choose the model provider for Chat, Code, and Websit
 
 ## Public Geostrat AI and creative tools
 
-[Geostrat AI](https://geostratai.dpdns.org/) uses the same hosted AI service as the [Cloudflare Pages address](https://geostratai.pages.dev/) and the [GitHub Pages address](https://indiangeostrat.github.io/GeostratAI/). The Worker config lists all three allowed site origins.
+[Geostrat AI](https://geostratai.dpdns.org/) uses the same hosted AI service as the [Cloudflare Pages address](https://geostratai.pages.dev/) and the [GitHub Pages address](https://indiangeostrat.github.io/GeostratAI/). The [Indian Geostrat](https://indiangeostrat.work.gd/) widget uses the same service for hosted chat. Its full studio link opens the Geostrat AI workspace.
 
-The Cloudflare Pages site uses Direct Upload. To refresh it, upload the published `index.html`, `guide.html`, `browser-ai-tools.js`, `browser-ai-worker.js`, and `browser-video.js` files to the `geostratai` project.
+The Cloudflare Pages site uses Direct Upload. To refresh it, upload `index.html`, `guide.html`, `privacy.html`, `terms.html`, `browser-ai-tools.js`, `browser-ai-worker.js`, `browser-video.js`, and the browser video encoder and license in `vendor` to the `geostratai` project.
+
+## Accounts
+
+The account site uses its own Cloudflare Pages project at `accounts.geostratai.dpdns.org`. It stores passkey public keys, revocable sessions, and profile details in the `ACCOUNTS_DB` D1 binding. Email, age range, and profile picture are optional. Workspace conversations and creations stay in browser storage.
+
+The account application is built separately from the workspace. From `accounts`, run `npm ci` and `npm run build -- <output-directory>`. Upload the resulting directory to the account Pages project. Apply `accounts/schema.sql` to its D1 database before the first deployment and configure `ACCOUNTS_DB` as a production binding.
+
+For an existing database, apply the pending SQL files in `accounts/migrations` in order before deploying the account build. The workspace account summary contains only the signed-in display name.
+
+Create a Managed Cloudflare Turnstile widget for `accounts.geostratai.dpdns.org`. Set `TURNSTILE_SITE_KEY` and the encrypted `TURNSTILE_SECRET` in the account Pages project, then deploy. The account Worker checks the verification token before starting a sign-up or provider sign-in.
+
+Each sign-in button appears after its provider is configured in the account Pages project. Register the matching web callback with the provider and save client secrets as encrypted variables. Existing passkey and provider accounts are matched by their own credentials.
+
+| Provider | Account Pages variables | Web callback |
+| --- | --- | --- |
+| Google | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | `https://accounts.geostratai.dpdns.org/api/account/oauth/google/callback` |
+| Microsoft | `MICROSOFT_OAUTH_CLIENT_ID`, `MICROSOFT_OAUTH_CLIENT_SECRET` | `https://accounts.geostratai.dpdns.org/api/account/oauth/microsoft/callback` |
+| Apple | `APPLE_OAUTH_CLIENT_ID` (Services ID), `APPLE_OAUTH_TEAM_ID`, `APPLE_OAUTH_KEY_ID`, `APPLE_OAUTH_PRIVATE_KEY` | `https://accounts.geostratai.dpdns.org/api/account/oauth/apple/callback` |
+
+Select both organizational and personal Microsoft accounts for the Microsoft app registration. Apple requires a Sign in with Apple–enabled primary app and an associated Services ID. The account Worker signs Apple client secrets using the encrypted `.p8` key.
 
 Visitors can open the website and use Geostrat AI chat, Image Studio, Video Studio, Code, Websites, and PowerPoint with no API key or Wi-Fi pairing. The site uses the Cloudflare Worker configured by `wrangler.jsonc` for text and image generation. The deployed Worker runs independently of the Windows PC.
+
+The hosted engine uses the current India Standard Time date. Chat accepts one image for visual questions. In Chat and Research, **Automatic** checks official records and recent news for current-affairs questions. **Check live sources** starts a lookup for a topic you choose, and **Wikipedia background** adds encyclopedia sources. Recent-news searches use public Google News and Bing News feeds. The default **Bengali-first · Left-liberal** analysis perspective can be changed to **Nonpartisan** in prompt settings. **Compare** offers hosted Granite and GPT-OSS alongside configured cloud providers.
 
 Video Studio exports a silent MP4 with push, pull, or pan motion. It can generate the source image online from a description or animate a picture selected from the device. The browser encodes the MP4 in either portrait or landscape orientation. Cloudflare's Free plan applies a daily usage limit to text and image generation. Browser AI can handle simple text when the hosted service is unavailable, and Video Studio can animate an uploaded picture locally.
 
